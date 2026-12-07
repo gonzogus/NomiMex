@@ -44,9 +44,4 @@
     <None Include="..\BaseDatos\NomiMex_DatosIniciales.sql" Link="script\NomiMex_DatosIniciales.sql" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
-  <!-- Preparación opcional para el ejercicio siguiente; no forma parte del instalador de cinco pasos. -->
-  <ItemGroup>
-    <None Include="..\BaseDatos\NomiMex_Semillas_SAT_2027.sql" Link="script\NomiMex_Semillas_SAT_2027.sql" CopyToOutputDirectory="PreserveNewest" />
-  </ItemGroup>
-
 </Project>

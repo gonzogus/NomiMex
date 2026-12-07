@@ -208,7 +208,7 @@ namespace NomiMex.Datos
                       AND user_type_id = TYPE_ID(N'tinyint')
                       AND is_nullable = 0
                 )
-                    THROW 51120, 'Actualice CatSatCodigoPostal con NomiMex_Actualizacion_CodigoPostal.sql antes de importar.', 1;
+                    THROW 51120, 'CatSatCodigoPostal no tiene el esquema vigente; instale la base con los scripts actuales antes de importar.', 1;
 
                 CREATE TABLE #CodigosPostalesFuente (
                     Clave NVARCHAR(5) NOT NULL PRIMARY KEY,

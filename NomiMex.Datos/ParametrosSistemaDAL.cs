@@ -100,15 +100,14 @@ namespace NomiMex.Datos
         }
 
         /// <summary>
-        /// Reserva de forma atómica el siguiente folio CFDI dentro de la transacción del timbrado y devuelve la serie y el folio
-        /// asignados. Dos timbrados concurrentes nunca reciben el mismo folio.
+        /// Reserva de forma atómica el siguiente folio CFDI dentro de la transacción del sellado y devuelve la serie y el folio
+        /// asignados. Formato: serie de una letra (A-Z) y folio de seis dígitos AA#### (año de emisión y consecutivo), p. ej. 260001-A.
+        /// Al agotar AA9999 continúa con la siguiente letra; cada año nuevo reinicia en AA0001 con la serie A.
+        /// Dos sellados concurrentes nunca reciben el mismo folio.
         /// </summary>
         public static void TomarFolioSiguiente(SqlConnection cn, SqlTransaction tx, out string serie, out int folio)
         {
-            DataTable t = AccesoDatos.Consultar(cn, tx,
-                "UPDATE dbo.CatParametrosSistema SET CfdiFolioSiguiente = CfdiFolioSiguiente + 1, FechaUltimaModificacion = SYSUTCDATETIME() " +
-                "OUTPUT deleted.CfdiSerieDefault AS Serie, deleted.CfdiFolioSiguiente AS Folio " +
-                "WHERE IdParametro = (SELECT MIN(IdParametro) FROM dbo.CatParametrosSistema)");
+            DataTable t = AccesoDatos.Consultar(cn, tx, SqlTomarFolio, AccesoDatos.Parametro("@Fecha", DateTime.Today));
             if (t.Rows.Count != 1)
             {
                 throw new ExcepcionDatos("No están configurados los parámetros del sistema (serie y folio CFDI).");
@@ -116,5 +115,20 @@ namespace NomiMex.Datos
             serie = Fila.Obtener<string>(t.Rows[0], "Serie");
             folio = Fila.Obtener<int>(t.Rows[0], "Folio");
         }
+
+        private const string SqlTomarFolio =
+            "DECLARE @Id int, @Serie nvarchar(25), @Folio int, @Base int = (YEAR(@Fecha) % 100) * 10000; " +
+            "SELECT TOP 1 @Id = IdParametro, @Serie = UPPER(LTRIM(RTRIM(CfdiSerieDefault))), @Folio = CfdiFolioSiguiente " +
+            "FROM dbo.CatParametrosSistema WITH (UPDLOCK, HOLDLOCK) ORDER BY IdParametro; " +
+            "IF @Id IS NULL RETURN; " +
+            "IF @Serie = 'Z' AND @Folio = @Base + 10000 THROW 51073, N'Se agotaron los folios del año (serie Z, consecutivo 9999).', 1; " +
+            "IF @Serie IS NULL OR @Serie NOT LIKE '[A-Z]' OR LEN(@Serie) <> 1 OR @Folio NOT BETWEEN @Base + 1 AND @Base + 9999 " +
+            "    SELECT @Serie = 'A', @Folio = @Base + 1; " +
+            "DECLARE @SerieSig nvarchar(25) = @Serie, @FolioSig int = @Folio + 1; " +
+            "IF @Folio = @Base + 9999 AND @Serie <> 'Z' " +
+            "    SELECT @SerieSig = CHAR(ASCII(@Serie) + 1), @FolioSig = @Base + 1; " +
+            "UPDATE dbo.CatParametrosSistema SET CfdiSerieDefault = @SerieSig, CfdiFolioSiguiente = @FolioSig, " +
+            "    FechaUltimaModificacion = SYSUTCDATETIME() WHERE IdParametro = @Id; " +
+            "SELECT @Serie AS Serie, @Folio AS Folio;";
     }
 }

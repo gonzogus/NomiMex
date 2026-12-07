@@ -13,8 +13,8 @@
 -- mismo orden (ConfiguracionBLL.CrearBaseDatosDesdeScripts). Si se agrega o quita un paso,
 -- actualice ambos lugares.
 --
--- NomiMex_Mas-Farmacia.sql (empresa de ejemplo) NO forma parte de la instalación: es opcional
--- y se ejecuta a mano, después, sobre la base donde se quiera cargar.
+-- Esta carpeta contiene solo los scripts de instalación. Las empresas y datos de cada cliente se capturan
+-- desde la aplicación una vez instalada la base.
 -- ==============================================================================
 :ON ERROR EXIT
 

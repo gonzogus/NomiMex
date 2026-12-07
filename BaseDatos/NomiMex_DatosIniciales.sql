@@ -264,14 +264,21 @@ GO
 
 DECLARE @Anio INT = YEAR(GETDATE());
 
-EXEC dbo.sp_GenerarDiasFestivosLey @Anio = @Anio;
-
+-- Se preparan el año en curso y el siguiente (ejercicio y festivos) para poder generar sus periodos con anticipación.
 -- Reducción gradual de la jornada semanal: transitorio tercero del decreto DOF 03/03/2026.
-IF NOT EXISTS (SELECT 1 FROM dbo.CatEjercicioFiscal WHERE Anio = @Anio)
-    INSERT INTO dbo.CatEjercicioFiscal (Anio, Estatus, JornadaSemanalHoras)
-    VALUES (@Anio, 'ABIERTO',
-        CASE WHEN @Anio >= 2030 THEN 40 WHEN @Anio = 2029 THEN 42 WHEN @Anio = 2028 THEN 44
-             WHEN @Anio = 2027 THEN 46 ELSE 48 END);
+DECLARE @AnioEjercicio INT = @Anio;
+WHILE @AnioEjercicio <= @Anio + 1
+BEGIN
+    EXEC dbo.sp_GenerarDiasFestivosLey @Anio = @AnioEjercicio;
+
+    IF NOT EXISTS (SELECT 1 FROM dbo.CatEjercicioFiscal WHERE Anio = @AnioEjercicio)
+        INSERT INTO dbo.CatEjercicioFiscal (Anio, Estatus, JornadaSemanalHoras)
+        VALUES (@AnioEjercicio, 'ABIERTO',
+            CASE WHEN @AnioEjercicio >= 2030 THEN 40 WHEN @AnioEjercicio = 2029 THEN 42 WHEN @AnioEjercicio = 2028 THEN 44
+                 WHEN @AnioEjercicio = 2027 THEN 46 ELSE 48 END);
+
+    SET @AnioEjercicio += 1;
+END;
 
 IF @Anio = 2026 AND NOT EXISTS (SELECT 1 FROM dbo.CatTablaISR t
                INNER JOIN dbo.CatEjercicioFiscal e ON e.EjercicioId = t.EjercicioId
@@ -281,6 +288,11 @@ BEGIN
 END
 ELSE IF @Anio <> 2026
     PRINT 'No se cargaron tarifas fiscales del año en curso: incorpore los datos oficiales antes de calcular nómina.';
+
+-- Parámetros del sistema: numeración CFDI con serie A-Z y folio AA#### (año + consecutivo), p. ej. 260001-A.
+IF NOT EXISTS (SELECT 1 FROM dbo.CatParametrosSistema)
+    INSERT INTO dbo.CatParametrosSistema (CfdiSerieDefault, CfdiFolioSiguiente)
+    VALUES (N'A', (@Anio % 100) * 10000 + 1);
 GO
 
 PRINT ' [5/5] Usuario administrador inicial...';

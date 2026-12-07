@@ -35,8 +35,8 @@ namespace NomiMex.Entidades.Catalogos
         {
             DiasRetencionLogs = 90;
             ModoTimbradoPruebas = true;
-            CfdiSerieDefault = "N";
-            CfdiFolioSiguiente = 1;
+            CfdiSerieDefault = "A";
+            CfdiFolioSiguiente = DateTime.Today.Year % 100 * 10000 + 1;
             SeguridadMaxIntentos = 5;
             SeguridadMinutosSesion = 480;
             ZonaHoraria = "America/Mexico_City";
