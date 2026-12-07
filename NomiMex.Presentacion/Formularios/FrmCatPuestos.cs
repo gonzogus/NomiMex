@@ -38,7 +38,7 @@ namespace NomiMex.Presentacion.Formularios
             {
                 _empresaId = SesionActual.ExigirEmpresaSeleccionada();
                 new PrerrequisitosNomina().ExigirEmpresaActiva(_empresaId);
-                LblEmpresaActual.Text = SesionActual.NombreEmpresa;
+                lblEmpresaActual.Text = SesionActual.NombreEmpresa;
                 CargarPuestos();
                 SeleccionarPrimerPuestoOVacio();
             }
@@ -58,18 +58,18 @@ namespace NomiMex.Presentacion.Formularios
 
         private void AplicarFiltro()
         {
-            List<CatPuesto> filtrados = _puestoBll.Filtrar(_puestos, TxtBuscar.Text);
-            DgvPuestos.DataSource = filtrados;
-            LblConteo.Text = filtrados.Count + " de " + _puestos.Count + " registros";
+            List<CatPuesto> filtrados = _puestoBll.Filtrar(_puestos, txtBuscar.Text);
+            dgvPuestos.DataSource = filtrados;
+            lblConteo.Text = filtrados.Count + " de " + _puestos.Count + " registros";
         }
 
         private void SeleccionarPrimerPuestoOVacio()
         {
-            if (DgvPuestos.Rows.Count > 0)
+            if (dgvPuestos.Rows.Count > 0)
             {
-                DgvPuestos.ClearSelection();
-                DgvPuestos.Rows[0].Selected = true;
-                if (DgvPuestos.Rows[0].DataBoundItem is CatPuesto fila)
+                dgvPuestos.ClearSelection();
+                dgvPuestos.Rows[0].Selected = true;
+                if (dgvPuestos.Rows[0].DataBoundItem is CatPuesto fila)
                 {
                     CargarFormulario(fila);
                 }
@@ -83,12 +83,12 @@ namespace NomiMex.Presentacion.Formularios
 
         private void SeleccionarPuestoPorId(int puestoId)
         {
-            for (int i = 0; i < DgvPuestos.Rows.Count; i++)
+            for (int i = 0; i < dgvPuestos.Rows.Count; i++)
             {
-                if (DgvPuestos.Rows[i].DataBoundItem is CatPuesto fila && fila.PuestoId == puestoId)
+                if (dgvPuestos.Rows[i].DataBoundItem is CatPuesto fila && fila.PuestoId == puestoId)
                 {
-                    DgvPuestos.ClearSelection();
-                    DgvPuestos.Rows[i].Selected = true;
+                    dgvPuestos.ClearSelection();
+                    dgvPuestos.Rows[i].Selected = true;
                     CargarFormulario(fila);
                     EstablecerModoFormulario(ModoFormulario.Visualizacion);
                     return;
@@ -101,22 +101,22 @@ namespace NomiMex.Presentacion.Formularios
         {
             SesionActual.ExigirEmpresa(puesto.EmpresaId);
             _puestoIdSeleccionado = puesto.PuestoId;
-            TxtClave.Text = puesto.Clave;
-            TxtDescripcion.Text = puesto.Descripcion;
-            TxtSalarioMin.Text = puesto.SalarioBandaMin.HasValue ? puesto.SalarioBandaMin.Value.ToString("0.00##") : string.Empty;
-            TxtSalarioMax.Text = puesto.SalarioBandaMax.HasValue ? puesto.SalarioBandaMax.Value.ToString("0.00##") : string.Empty;
-            ChkActivo.Checked = puesto.Activo;
+            txtClave.Text = puesto.Clave;
+            txtDescripcion.Text = puesto.Descripcion;
+            txtSalarioMin.Text = puesto.SalarioBandaMin.HasValue ? puesto.SalarioBandaMin.Value.ToString("0.00##") : string.Empty;
+            txtSalarioMax.Text = puesto.SalarioBandaMax.HasValue ? puesto.SalarioBandaMax.Value.ToString("0.00##") : string.Empty;
+            chkActivo.Checked = puesto.Activo;
         }
 
         private void LimpiarFormulario()
         {
             _puestoIdSeleccionado = 0;
-            TxtClave.Clear();
-            TxtDescripcion.Clear();
-            TxtSalarioMin.Clear();
-            TxtSalarioMax.Clear();
-            ChkActivo.Checked = true;
-            DgvPuestos.ClearSelection();
+            txtClave.Clear();
+            txtDescripcion.Clear();
+            txtSalarioMin.Clear();
+            txtSalarioMax.Clear();
+            chkActivo.Checked = true;
+            dgvPuestos.ClearSelection();
         }
 
         private void EstablecerModoFormulario(ModoFormulario modo)
@@ -129,13 +129,13 @@ namespace NomiMex.Presentacion.Formularios
 
             EnableControles(habilitarCampos);
 
-            BtnNuevo.Enabled = !habilitarCampos && puedeEscribir && hayEmpresa;
-            BtnGuardar.Enabled = habilitarCampos && puedeEscribir;
-            BtnEditar.Enabled = !habilitarCampos && haySeleccion && puedeEscribir;
-            BtnEliminar.Enabled = !habilitarCampos && haySeleccion && puedeEscribir;
-            BtnCancelarEdicion.Enabled = habilitarCampos;
+            btnNuevo.Enabled = !habilitarCampos && puedeEscribir && hayEmpresa;
+            btnGuardar.Enabled = habilitarCampos && puedeEscribir;
+            btnEditar.Enabled = !habilitarCampos && haySeleccion && puedeEscribir;
+            btnEliminar.Enabled = !habilitarCampos && haySeleccion && puedeEscribir;
+            btnCancelarEdicion.Enabled = habilitarCampos;
 
-            GrpDatos.Text = modo switch
+            grpDatos.Text = modo switch
             {
                 ModoFormulario.Nuevo => "Nuevo puesto",
                 ModoFormulario.Edicion => "Editando puesto",
@@ -145,11 +145,11 @@ namespace NomiMex.Presentacion.Formularios
 
         private void EnableControles(bool habilitar)
         {
-            TxtClave.Enabled = habilitar;
-            TxtDescripcion.Enabled = habilitar;
-            TxtSalarioMin.Enabled = habilitar;
-            TxtSalarioMax.Enabled = habilitar;
-            ChkActivo.Enabled = habilitar;
+            txtClave.Enabled = habilitar;
+            txtDescripcion.Enabled = habilitar;
+            txtSalarioMin.Enabled = habilitar;
+            txtSalarioMax.Enabled = habilitar;
+            chkActivo.Enabled = habilitar;
         }
 
         private CatPuesto LeerFormulario()
@@ -159,22 +159,22 @@ namespace NomiMex.Presentacion.Formularios
             {
                 PuestoId = _puestoIdSeleccionado,
                 EmpresaId = _empresaId,
-                Clave = TxtClave.Text,
-                Descripcion = TxtDescripcion.Text,
-                SalarioBandaMin = Validador.DecimalOpcional(TxtSalarioMin.Text, "Salario mínimo"),
-                SalarioBandaMax = Validador.DecimalOpcional(TxtSalarioMax.Text, "Salario máximo"),
-                Activo = ChkActivo.Checked
+                Clave = txtClave.Text,
+                Descripcion = txtDescripcion.Text,
+                SalarioBandaMin = Validador.DecimalOpcional(txtSalarioMin.Text, "Salario mínimo"),
+                SalarioBandaMax = Validador.DecimalOpcional(txtSalarioMax.Text, "Salario máximo"),
+                Activo = chkActivo.Checked
             };
         }
 
-        private void BtnNuevo_Click(object sender, EventArgs e)
+        private void btnNuevo_Click(object sender, EventArgs e)
         {
             try
             {
                 SesionActual.ExigirEmpresa(_empresaId);
                 LimpiarFormulario();
                 EstablecerModoFormulario(ModoFormulario.Nuevo);
-                TxtClave.Focus();
+                txtClave.Focus();
             }
             catch (Exception ex)
             {
@@ -182,7 +182,7 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void BtnGuardar_Click(object sender, EventArgs e)
+        private void btnGuardar_Click(object sender, EventArgs e)
         {
             try
             {
@@ -216,7 +216,7 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void BtnEditar_Click(object sender, EventArgs e)
+        private void btnEditar_Click(object sender, EventArgs e)
         {
             if (_puestoIdSeleccionado <= 0)
             {
@@ -225,10 +225,10 @@ namespace NomiMex.Presentacion.Formularios
             }
 
             EstablecerModoFormulario(ModoFormulario.Edicion);
-            TxtClave.Focus();
+            txtClave.Focus();
         }
 
-        private void BtnEliminar_Click(object sender, EventArgs e)
+        private void btnEliminar_Click(object sender, EventArgs e)
         {
             try
             {
@@ -238,7 +238,7 @@ namespace NomiMex.Presentacion.Formularios
                     return;
                 }
 
-                if (!Mensajes.Confirmar("El puesto se marcará como inactivo (eliminación lógica). ¿Desea continuar?", "Catálogo de puestos"))
+                if (!Mensajes.ConfirmarAccionCritica("El puesto se marcará como inactivo (eliminación lógica). ¿Desea continuar?", "Catálogo de puestos"))
                 {
                     return;
                 }
@@ -255,7 +255,7 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void BtnCancelarEdicion_Click(object sender, EventArgs e)
+        private void btnCancelarEdicion_Click(object sender, EventArgs e)
         {
             try
             {
@@ -275,7 +275,7 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void TxtBuscar_TextChanged(object sender, EventArgs e)
+        private void txtBuscar_TextChanged(object sender, EventArgs e)
         {
             try
             {
@@ -287,7 +287,7 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void DgvPuestos_CellClick(object sender, DataGridViewCellEventArgs e)
+        private void dgvPuestos_CellClick(object sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0)
             {
@@ -304,7 +304,7 @@ namespace NomiMex.Presentacion.Formularios
                     }
                 }
 
-                if (DgvPuestos.Rows[e.RowIndex].DataBoundItem is not CatPuesto puesto)
+                if (dgvPuestos.Rows[e.RowIndex].DataBoundItem is not CatPuesto puesto)
                 {
                     return;
                 }
@@ -318,14 +318,14 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void DgvPuestos_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
+        private void dgvPuestos_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
         {
             if (e.RowIndex < 0)
             {
                 return;
             }
 
-            CatPuesto puesto = DgvPuestos.Rows[e.RowIndex].DataBoundItem as CatPuesto;
+            CatPuesto puesto = dgvPuestos.Rows[e.RowIndex].DataBoundItem as CatPuesto;
             if (puesto != null && !puesto.Activo)
             {
                 e.CellStyle.ForeColor = Color.Gray;

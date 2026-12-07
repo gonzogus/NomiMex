@@ -55,6 +55,7 @@ namespace NomiMex.Fase1.Tests
             Probar("Validación estricta del catálogo SAT", ValidacionCatalogoSat);
             Probar("Catálogos de nómina y vigencia global", CatalogosNominaSat);
             Probar("Importación de códigos postales en dos partes", CodigosPostalesSat);
+            Probar("Vista previa de cambios del catálogo SAT", VistaPreviaCatalogoSat);
             Probar("Rejillas y enlace de periodicidades", RejillasEmpresa);
             Probar("Rejillas de empleados y nómina", RejillasEmpleadosNomina);
             Probar("Conservación del turno al editar empleado", TurnoEmpleado);
@@ -84,6 +85,13 @@ namespace NomiMex.Fase1.Tests
             Probar("Cancelación segura de horas extra agrupadas", HorasExtraAgrupadas);
             Probar("Aviso de pago en otro ejercicio", AvisoPagoOtroEjercicio);
             Probar("Validación y permisos de turnos", ValidacionTurnos);
+            Probar("Etapas guiadas del proceso de nómina", EtapasFlujoNomina);
+            Probar("Situación del trabajador en el expediente", SituacionTrabajador);
+            Probar("Validación en vivo del editor de fórmulas", EditorFormulas);
+            Probar("Filtros y subtotales de la lista de raya", FiltrosListaRaya);
+            Probar("Homogeneidad de formularios", HomogeneidadFormularios);
+            Probar("Ventana principal respeta la barra de tareas", VentanaPrincipalRespetaBarraTareas);
+            Probar("Menú lateral agrupado en secciones plegables", MenuLateralPorSecciones);
             if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("NOMIMEX_TEST_SQL")))
                 Console.WriteLine("OMITIDA: integración SQL (defina NOMIMEX_TEST_SQL para tempdb).");
             else
@@ -326,6 +334,61 @@ namespace NomiMex.Fase1.Tests
             InvocarEstatico(typeof(CatalogoSatBLL), "ExigirImportacionCompatible", DescriptorSat("CODIGO_POSTAL"));
         }
 
+        private static void VistaPreviaCatalogoSat()
+        {
+            var actual = new DataTable();
+            actual.Columns.Add("Clave", typeof(string));
+            actual.Columns.Add("Descripcion", typeof(string));
+            actual.Columns.Add("FechaInicioVigencia", typeof(DateTime));
+            actual.Columns.Add("PorcentajeVariacion", typeof(decimal));
+            actual.Columns.Add("Activo", typeof(bool));
+            actual.Columns.Add("SoloEnBase", typeof(string));
+            actual.Rows.Add("001", "Sueldos", new DateTime(2022, 1, 1), 0.35m, true, "x");
+            actual.Rows.Add("002", "Gratificación", new DateTime(2022, 1, 1), 0.3500m, true, "x");
+            actual.Rows.Add("003", "Aguinaldo", new DateTime(2022, 1, 1), 1m, true, "x");
+            actual.Rows.Add("004", "Baja", new DateTime(2022, 1, 1), 1m, false, "x");
+
+            var entrantes = new DataTable();
+            entrantes.Columns.Add("Clave", typeof(object));
+            entrantes.Columns.Add("Descripcion", typeof(object));
+            entrantes.Columns.Add("FechaInicioVigencia", typeof(object));
+            entrantes.Columns.Add("PorcentajeVariacion", typeof(object));
+            entrantes.Columns.Add("Activo", typeof(object));
+            entrantes.Rows.Add("001", "Sueldos ", new DateTime(2022, 1, 1, 0, 0, 0), 0.350m, true);
+            entrantes.Rows.Add("002", "Gratificación anual", new DateTime(2022, 1, 1), 0.35m, true);
+            entrantes.Rows.Add("005", "Nueva", new DateTime(2026, 1, 1), DBNull.Value, true);
+            entrantes.Rows.Add("005", "Nueva corregida", new DateTime(2026, 1, 1), DBNull.Value, true);
+
+            var vista = new VistaPreviaImportacionSat();
+            InvocarEstatico(typeof(CatalogoSatBLL), "CompararConActual", vista, actual, entrantes, "Descripcion", false);
+            if (vista.Nuevos != 1 || vista.Modificados != 2 || vista.SinCambios != 1 || vista.AusentesEnArchivo != 1)
+                throw new Exception(string.Format("Conteos inesperados: N={0} M={1} S={2} A={3}",
+                    vista.Nuevos, vista.Modificados, vista.SinCambios, vista.AusentesEnArchivo));
+            CambioCatalogoSat cambio = vista.Cambios.Single(c => c.Clave == "002");
+            if (cambio.Tipo != CambioCatalogoSat.Modificado || cambio.DescripcionActual != "Gratificación" ||
+                cambio.Detalle.IndexOf("Descripcion", StringComparison.Ordinal) < 0 ||
+                cambio.Detalle.IndexOf("PorcentajeVariacion", StringComparison.Ordinal) >= 0)
+                throw new Exception("El detalle del cambio no refleja solo la descripción: " + cambio.Detalle);
+            if (!vista.HayCambios || vista.ListaTruncada)
+                throw new Exception("La vista previa debe tener cambios completos listados.");
+
+            var estados = new DataTable();
+            estados.Columns.Add("Clave", typeof(string));
+            estados.Columns.Add("ClavePais", typeof(string));
+            estados.Columns.Add("Descripcion", typeof(string));
+            estados.Rows.Add("AGU", "MEX", "Aguascalientes");
+            var estadosArchivo = new DataTable();
+            estadosArchivo.Columns.Add("Clave", typeof(object));
+            estadosArchivo.Columns.Add("ClavePais", typeof(object));
+            estadosArchivo.Columns.Add("Descripcion", typeof(object));
+            estadosArchivo.Rows.Add("AGU", "MEX", "Aguascalientes");
+            estadosArchivo.Rows.Add("AGU", "USA", "Augusta");
+            var vistaEstados = new VistaPreviaImportacionSat();
+            InvocarEstatico(typeof(CatalogoSatBLL), "CompararConActual", vistaEstados, estados, estadosArchivo, "Descripcion", true);
+            if (vistaEstados.Nuevos != 1 || vistaEstados.SinCambios != 1 || vistaEstados.Modificados != 0)
+                throw new Exception("Los estados deben distinguirse por clave y país.");
+        }
+
         private static void CodigosPostalesSat()
         {
             DataTable parte1 = TablaCodigoPostalSat();
@@ -551,6 +614,85 @@ namespace NomiMex.Fase1.Tests
             tabla.Rows.Add(encabezado);
         }
 
+        private static void HomogeneidadFormularios()
+        {
+            string raiz = AppDomain.CurrentDomain.BaseDirectory;
+            while (raiz != null && !File.Exists(Path.Combine(raiz, "NomiMex.sln")))
+                raiz = Path.GetDirectoryName(raiz.TrimEnd(Path.DirectorySeparatorChar));
+            if (raiz == null) throw new Exception("No se encontró la raíz del repositorio.");
+            string carpeta = Path.Combine(raiz, "NomiMex.Presentacion", "Formularios");
+            var prefijos = new HashSet<string> { "bs", "btn", "chk", "clb", "cmb", "cms", "col", "dgv", "dtp", "err", "fbd", "grp",
+                "lbl", "lnk", "lst", "mnu", "nud", "ofd", "pdg", "pic", "pnl", "ppd", "prn", "rdo", "spl", "tab", "tlp", "txt" };
+            var fallas = new List<string>();
+
+            foreach (string disenador in Directory.GetFiles(carpeta, "*.Designer.cs"))
+            {
+                string formulario = Path.GetFileName(disenador).Replace(".Designer.cs", "");
+                string diseno = File.ReadAllText(disenador);
+                string codigo = File.ReadAllText(Path.Combine(carpeta, formulario + ".cs"));
+
+                foreach (Match campo in Regex.Matches(diseno, @"^\s*(?:private|internal|public|protected) [\w\.]+ (\w+);", RegexOptions.Multiline))
+                {
+                    string nombre = campo.Groups[1].Value;
+                    if (nombre != "components" && !prefijos.Contains(Regex.Match(nombre, "^[a-z]+").Value))
+                        fallas.Add(formulario + ": prefijo no estándar en " + nombre);
+                }
+
+                if (!Regex.IsMatch(diseno, @"this\.Font = new (?:System\.Drawing\.)?Font\(""Segoe UI"""))
+                    fallas.Add(formulario + ": la fuente del formulario no es Segoe UI");
+                foreach (Match fuente in Regex.Matches(diseno + codigo, @"Font\(""([^""]+)"""))
+                    if (fuente.Groups[1].Value != "Segoe UI")
+                        fallas.Add(formulario + ": tipografía no institucional " + fuente.Groups[1].Value);
+                if (!diseno.Contains("this.pnlEncabezado.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(44)))), ((int)(((byte)(89)))))") ||
+                    !diseno.Contains("this.lblTitulo.Text") ||
+                    !diseno.Contains("this.pnlLineaEncabezado.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(135)))), ((int)(((byte)(90)))))"))
+                    fallas.Add(formulario + ": falta el encabezado institucional");
+
+                foreach (Match rejilla in Regex.Matches(diseno, @"^\s*private System\.Windows\.Forms\.DataGridView (\w+);", RegexOptions.Multiline))
+                {
+                    string dgv = rejilla.Groups[1].Value;
+                    if (!EstiloRejilla(diseno, dgv, "AlternatingRowsDefaultCellStyle", 244, 246, 249) ||
+                        !EstiloRejilla(diseno, dgv, "ColumnHeadersDefaultCellStyle", 15, 44, 89))
+                        fallas.Add(formulario + ": estilo de rejilla no estándar en " + dgv);
+                }
+
+                foreach (Match manejador in Regex.Matches(codigo, @"void (\w+_\w+)\(object sender"))
+                {
+                    string nombre = manejador.Groups[1].Value;
+                    if (!diseno.Contains(nombre) && Regex.Matches(codigo, @"\b" + nombre + @"\b").Count < 2)
+                        fallas.Add(formulario + ": manejador sin enlazar " + nombre);
+                }
+
+                if (codigo.Contains("MessageBox.Show") || diseno.Contains("MessageBox.Show"))
+                    fallas.Add(formulario + ": usa MessageBox.Show en lugar de Mensajes");
+                if (Regex.IsMatch(codigo, @"\bSql(?:Connection|Command|DataAdapter)\b"))
+                    fallas.Add(formulario + ": contiene acceso directo a SQL");
+
+                var indices = Regex.Matches(diseno, @"this\.(\w+)\.TabIndex = (\d+);").Cast<Match>()
+                    .GroupBy(m => m.Groups[1].Value).ToDictionary(g => g.Key, g => g.Last().Groups[2].Value);
+                foreach (var padre in Regex.Matches(diseno, @"this\.(?:(\w+)\.)?Controls\.Add\(this\.(\w+)\);").Cast<Match>()
+                    .GroupBy(m => m.Groups[1].Value))
+                {
+                    var repetidos = padre.Select(m => m.Groups[2].Value).Distinct().Where(indices.ContainsKey)
+                        .GroupBy(h => indices[h]).Where(g => g.Count() > 1).Select(g => string.Join("/", g));
+                    foreach (string grupo in repetidos)
+                        fallas.Add(formulario + ": TabIndex repetido en " + (padre.Key == "" ? "el formulario" : padre.Key) + ": " + grupo);
+                }
+            }
+
+            if (fallas.Count > 0)
+                throw new Exception("Formularios fuera del estándar:" + Environment.NewLine + string.Join(Environment.NewLine, fallas));
+        }
+
+        private static bool EstiloRejilla(string diseno, string dgv, string estilo, int r, int g, int b)
+        {
+            string color = ".BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(" + r + ")))), ((int)(((byte)(" + g + ")))), ((int)(((byte)(" + b + ")))))";
+            if (diseno.Contains("this." + dgv + "." + estilo + color))
+                return true;
+            Match variable = Regex.Match(diseno, @"this\." + dgv + @"\." + estilo + @" = (\w+);");
+            return variable.Success && diseno.Contains(variable.Groups[1].Value + color);
+        }
+
         private static void RejillasEmpresa()
         {
             FieldInfo cadena = typeof(ConexionBD).GetField("_cadenaConexion", BindingFlags.Static | BindingFlags.NonPublic);
@@ -606,14 +748,14 @@ namespace NomiMex.Fase1.Tests
                             new ItemCatalogo { Id = 43, Descripcion = "Turno histórico (inactivo)" }
                         });
                         tipo.GetMethod("MostrarTurnos", campos).Invoke(formulario, new object[] { 42 });
-                        foreach (string nombre in new[] { "CmbEstatus", "CmbSexo", "CmbEstadoCivil", "CmbZonaSMG" })
+                        foreach (string nombre in new[] { "cmbEstatus", "cmbSexo", "cmbEstadoCivil", "cmbZonaSMG" })
                             ((ComboBox)tipo.GetField(nombre, campos).GetValue(formulario)).Items.Add(string.Empty);
-                        ((TextBox)tipo.GetField("TxtSalarioDiario", campos).GetValue(formulario)).Text = "500";
+                        ((TextBox)tipo.GetField("txtSalarioDiario", campos).GetValue(formulario)).Text = "500";
                         var expediente = (EmpleadoExpediente)tipo.GetMethod("LeerFormulario", campos).Invoke(formulario, null);
                         if (expediente.Empleado.TurnoId != 42)
                             throw new Exception("La edición elimina el turno existente.");
                         tipo.GetMethod("LimpiarFormulario", campos).Invoke(formulario, null);
-                        ((TextBox)tipo.GetField("TxtSalarioDiario", campos).GetValue(formulario)).Text = "500";
+                        ((TextBox)tipo.GetField("txtSalarioDiario", campos).GetValue(formulario)).Text = "500";
                         expediente = (EmpleadoExpediente)tipo.GetMethod("LeerFormulario", campos).Invoke(formulario, null);
                         if (expediente.Empleado.TurnoId.HasValue)
                             throw new Exception("El turno anterior se propagó a un empleado nuevo.");
@@ -622,7 +764,7 @@ namespace NomiMex.Fase1.Tests
                         if (expediente.Empleado.TurnoId != 43)
                             throw new Exception("No se conserva un turno histórico inactivo.");
                         tipo.GetMethod("MostrarTurnos", campos).Invoke(formulario, new object[] { null });
-                        var combo = (ComboBox)tipo.GetField("CmbTurno", campos).GetValue(formulario);
+                        var combo = (ComboBox)tipo.GetField("cmbTurno", campos).GetValue(formulario);
                         if (combo.Items.Cast<ItemCatalogo>().Any(t => t.Id == 43))
                             throw new Exception("Un turno inactivo quedó disponible para otro empleado.");
                     }
@@ -640,9 +782,9 @@ namespace NomiMex.Fase1.Tests
             {
                 using (var empleados = new FrmCatEmpleados())
                 {
-                    var lista = (DataGridView)empleados.Controls.Find("DgvEmpleados", true).Single();
-                    var percepciones = (DataGridView)empleados.Controls.Find("DgvIncidenciasFijas", true).Single();
-                    var deducciones = (DataGridView)empleados.Controls.Find("DgvDeduccionesFijas", true).Single();
+                    var lista = (DataGridView)empleados.Controls.Find("dgvEmpleados", true).Single();
+                    var percepciones = (DataGridView)empleados.Controls.Find("dgvIncidenciasFijas", true).Single();
+                    var deducciones = (DataGridView)empleados.Controls.Find("dgvDeduccionesFijas", true).Single();
                     if (lista.AutoGenerateColumns || lista.Columns.Count != 5 ||
                         lista.Columns[1].DataPropertyName != "NombreCompleto")
                         throw new Exception("La lista de empleados perdió sus columnas enlazadas.");
@@ -659,9 +801,9 @@ namespace NomiMex.Fase1.Tests
 
                 using (var nomina = new FrmProcNomina())
                 {
-                    var periodos = (DataGridView)nomina.Controls.Find("DgvPeriodosFiscal", true).Single();
-                    var percepciones = (DataGridView)nomina.Controls.Find("DgvPercepciones", true).Single();
-                    var deducciones = (DataGridView)nomina.Controls.Find("DgvDeducciones", true).Single();
+                    var periodos = (DataGridView)nomina.Controls.Find("dgvPeriodosFiscal", true).Single();
+                    var percepciones = (DataGridView)nomina.Controls.Find("dgvPercepciones", true).Single();
+                    var deducciones = (DataGridView)nomina.Controls.Find("dgvDeducciones", true).Single();
                     if (periodos.AutoGenerateColumns || periodos.Columns.Count != 4 ||
                         periodos.Columns[3].DataPropertyName != "EstatusGeneral" ||
                         periodos.Columns[1].DefaultCellStyle.Format != "dd/MM/yyyy")
@@ -674,7 +816,7 @@ namespace NomiMex.Fase1.Tests
                             grid.Columns[3].Visible || grid.Columns[4].Visible || grid.Columns[6].Visible)
                             throw new Exception("La rejilla del recibo no conserva sus columnas o visibilidad inicial.");
                     }
-                    ((CheckBox)nomina.Controls.Find("ChkVerImpuestos", true).Single()).Checked = true;
+                    ((CheckBox)nomina.Controls.Find("chkVerImpuestos", true).Single()).Checked = true;
                     if (!percepciones.Columns[3].Visible || !deducciones.Columns[6].Visible)
                         throw new Exception("El control de impuestos no actualiza las dos rejillas.");
                 }
@@ -823,24 +965,24 @@ namespace NomiMex.Fase1.Tests
                         tipo.GetMethod("MostrarBanco", campos).Invoke(formulario, new object[] { 2 });
                         tipo.GetMethod("MostrarFormasPago", campos).Invoke(formulario, new object[] { "04" });
                         tipo.GetMethod("MostrarPeriodicidades", campos).Invoke(formulario, new object[] { 2 });
-                        foreach (string nombre in new[] { "CmbEstatus", "CmbSexo", "CmbEstadoCivil", "CmbZonaSMG" })
+                        foreach (string nombre in new[] { "cmbEstatus", "cmbSexo", "cmbEstadoCivil", "cmbZonaSMG" })
                             ((ComboBox)tipo.GetField(nombre, campos).GetValue(formulario)).Items.Add(string.Empty);
-                        ((TextBox)tipo.GetField("TxtSalarioDiario", campos).GetValue(formulario)).Text = "500";
-                        ((TextBox)tipo.GetField("TxtCLABE", campos).GetValue(formulario)).Text = "012345678901234567";
+                        ((TextBox)tipo.GetField("txtSalarioDiario", campos).GetValue(formulario)).Text = "500";
+                        ((TextBox)tipo.GetField("txtCLABE", campos).GetValue(formulario)).Text = "012345678901234567";
                         var expediente = (EmpleadoExpediente)tipo.GetMethod("LeerFormulario", campos).Invoke(formulario, null);
                         if (expediente.Cuenta.BancoId != 2 || expediente.Cuenta.ClaveFormaPago != "04" ||
                             expediente.Contrato.PeriodicidadPagoId != 2)
                             throw new Exception("La edición perdió datos históricos de la cuenta o del contrato.");
 
                         tipo.GetMethod("LimpiarFormulario", campos).Invoke(formulario, null);
-                        var bancos = (ComboBox)tipo.GetField("CmbBanco", campos).GetValue(formulario);
-                        var formas = (ComboBox)tipo.GetField("CmbFormaPago", campos).GetValue(formulario);
-                        var periodicidades = (ComboBox)tipo.GetField("CmbTipoPeriodo", campos).GetValue(formulario);
+                        var bancos = (ComboBox)tipo.GetField("cmbBanco", campos).GetValue(formulario);
+                        var formas = (ComboBox)tipo.GetField("cmbFormaPago", campos).GetValue(formulario);
+                        var periodicidades = (ComboBox)tipo.GetField("cmbTipoPeriodo", campos).GetValue(formulario);
                         if (bancos.Items.Cast<ItemCatalogo>().Any(b => b.Id == 2) ||
                             formas.Items.Cast<ItemCatalogo>().Any(f => f.Clave == "04") ||
                             periodicidades.Items.Cast<ItemCatalogo>().Any(p => p.Id == 2))
                             throw new Exception("Una opción inactiva quedó disponible para otro empleado.");
-                        ((TextBox)tipo.GetField("TxtSalarioDiario", campos).GetValue(formulario)).Text = "500";
+                        ((TextBox)tipo.GetField("txtSalarioDiario", campos).GetValue(formulario)).Text = "500";
                         expediente = (EmpleadoExpediente)tipo.GetMethod("LeerFormulario", campos).Invoke(formulario, null);
                         if (expediente.Cuenta.BancoId.HasValue || expediente.Cuenta.ClaveFormaPago != null)
                             throw new Exception("La cuenta anterior se propagó a un empleado nuevo.");
@@ -866,9 +1008,9 @@ namespace NomiMex.Fase1.Tests
                         tipo.GetField("_empleadoIdSeleccionado", campos).SetValue(formulario, 1);
                         MethodInfo modo = tipo.GetMethod("EstablecerModoFormulario", campos);
                         modo.Invoke(formulario, new[] { Enum.Parse(modo.GetParameters()[0].ParameterType, "Visualizacion") });
-                        var baja = formulario.Controls.Find("BtnBajaFiniquito", true).Single();
-                        var creditos = formulario.Controls.Find("BtnCreditos", true).Single();
-                        var descripcion = formulario.Controls.Find("LblDescSeparacion", true).Single();
+                        var baja = formulario.Controls.Find("btnBajaFiniquito", true).Single();
+                        var creditos = formulario.Controls.Find("btnCreditos", true).Single();
+                        var descripcion = formulario.Controls.Find("lblDescSeparacion", true).Single();
                         if (baja.Enabled || !creditos.Enabled ||
                             descripcion.Text.IndexOf("finiquito o la liquidación", StringComparison.OrdinalIgnoreCase) < 0)
                             throw new Exception("Los permisos o avisos del proceso de baja son incorrectos.");
@@ -3128,6 +3270,52 @@ namespace NomiMex.Fase1.Tests
             });
         }
 
+        private static void VentanaPrincipalRespetaBarraTareas()
+        {
+            using (var principal = new FrmPrincipal())
+            {
+                // Sin MaximizeBox Windows maximiza a pantalla completa y la barra de tareas tapa los botones inferiores.
+                if (!principal.MaximizeBox) throw new Exception("FrmPrincipal debe conservar MaximizeBox para maximizar al área de trabajo.");
+                if (principal.WindowState != FormWindowState.Maximized) throw new Exception("FrmPrincipal debe abrir maximizada.");
+            }
+        }
+
+        private static void MenuLateralPorSecciones()
+        {
+            using (var principal = new FrmPrincipal())
+            {
+                BindingFlags campos = BindingFlags.Instance | BindingFlags.NonPublic;
+                Func<string, Control> control = nombre => (Control)typeof(FrmPrincipal).GetField(nombre, campos).GetValue(principal);
+                MethodInfo estado = typeof(Control).GetMethod("GetState", campos, null, new[] { typeof(int) }, null);
+                Func<string, bool> visible = nombre => (bool)estado.Invoke(control(nombre), new object[] { 0x2 });
+                Action<string> permitir = nombre => typeof(FrmPrincipal).GetMethod("Permitir", campos)
+                    .Invoke(principal, new object[] { control(nombre), true });
+                MethodInfo aplicar = typeof(FrmPrincipal).GetMethod("AplicarMenu", campos);
+                var secciones = (System.Collections.IDictionary)typeof(FrmPrincipal).GetField("_secciones", campos).GetValue(principal);
+
+                foreach (Control boton in control("pnlNav").Controls)
+                {
+                    if (!(boton is Button) || boton.Name == "btnNomina" || secciones.Contains(boton)) continue;
+                    int veces = 0;
+                    foreach (Button[] opciones in secciones.Values) veces += Array.IndexOf(opciones, boton) >= 0 ? 1 : 0;
+                    if (veces != 1) throw new Exception(boton.Name + " debe pertenecer a exactamente una sección del menú.");
+                }
+
+                permitir("btnPeriodos");
+                permitir("btnEmpleados");
+                aplicar.Invoke(principal, null);
+                if (!visible("btnPeriodos") || visible("btnEmpleados")) throw new Exception("La sección Nómina debe iniciar abierta y las demás plegadas.");
+                if (visible("btnSeccionImss") || !visible("btnSeccionCatalogos")) throw new Exception("Las secciones sin opciones permitidas deben ocultarse.");
+                if (visible("btnDispersion")) throw new Exception("Una opción sin permiso no debe mostrarse.");
+
+                typeof(FrmPrincipal).GetMethod("btnSeccion_Click", campos).Invoke(principal, new object[] { control("btnSeccionCatalogos"), EventArgs.Empty });
+                if (!visible("btnEmpleados") || visible("btnPeriodos")) throw new Exception("Abrir una sección debe plegar la anterior.");
+
+                typeof(FrmPrincipal).GetMethod("MarcarBotonActivo", campos).Invoke(principal, new object[] { control("btnPeriodos") });
+                if (!visible("btnPeriodos")) throw new Exception("La sección de la opción activa debe abrirse.");
+            }
+        }
+
         private static void RespaldoEnCurso()
         {
             using (var principal = new FrmPrincipal())
@@ -3162,8 +3350,8 @@ namespace NomiMex.Fase1.Tests
         {
             using (var configuracion = new FrmConfiguracion(false))
             {
-                var aviso = configuracion.Controls.Find("LblMinutosInactividad", true).Single();
-                var campo = configuracion.Controls.Find("NudMinutosInactividad", true).Single();
+                var aviso = configuracion.Controls.Find("lblMinutosInactividad", true).Single();
+                var campo = configuracion.Controls.Find("nudMinutosInactividad", true).Single();
                 if (campo.Enabled || aviso.Text.IndexOf("pendiente", StringComparison.OrdinalIgnoreCase) < 0)
                     throw new Exception("La configuración presenta el bloqueo como disponible.");
                 if (aviso.Right >= campo.Left) throw new Exception("El aviso de bloqueo se superpone al campo.");
@@ -3177,7 +3365,7 @@ namespace NomiMex.Fase1.Tests
             {
                 using (var nomina = new FrmProcNomina())
                 {
-                    var cerrar = nomina.Controls.Find("BtnCerrarNomina", true).Single();
+                    var cerrar = nomina.Controls.Find("btnCerrarNomina", true).Single();
                     if (cerrar.Text.IndexOf("timbrar", StringComparison.OrdinalIgnoreCase) >= 0)
                         throw new Exception("El cierre se presenta incorrectamente como timbrado.");
                 }
@@ -3711,6 +3899,98 @@ namespace NomiMex.Fase1.Tests
                 throw new Exception("Neto negativo y salario bajo el mínimo son críticos.");
             if (variacion.NivelAlerta != AnalizadorPrenomina.Aviso || variacion.Alertas.Split('\n').Length != 3)
                 throw new Exception("Sin días, descuentos > 50% y variación de -50% deben ser 3 avisos: " + variacion.Alertas);
+        }
+
+        private static void EtapasFlujoNomina()
+        {
+            var esperado = new Dictionary<string, int>
+            {
+                { string.Empty, FlujoNomina.PasoPeriodo },
+                { EstatusPeriodo.Creado, FlujoNomina.PasoIncidencias },
+                { EstatusPeriodo.Prenomina, FlujoNomina.PasoRevision },
+                { EstatusPeriodo.Calculado, FlujoNomina.PasoCierre },
+                { EstatusPeriodo.Autorizado, FlujoNomina.PasoCierre },
+                { EstatusPeriodo.Cerrado, FlujoNomina.PasoTimbrado },
+                { EstatusPeriodo.Timbrado, FlujoNomina.Terminado },
+                { EstatusPeriodo.Cancelado, FlujoNomina.Cancelado }
+            };
+            foreach (KeyValuePair<string, int> caso in esperado)
+                if (FlujoNomina.PasoActual(caso.Key) != caso.Value)
+                    throw new Exception("Etapa incorrecta para '" + caso.Key + "'.");
+            if (FlujoNomina.PasoActual(null) != FlujoNomina.PasoPeriodo ||
+                FlujoNomina.SiguienteAccion(EstatusPeriodo.Calculado).IndexOf("Reabrir cálculo", StringComparison.Ordinal) < 0 ||
+                FlujoNomina.SiguienteAccion(EstatusPeriodo.Cerrado).IndexOf("CFDI", StringComparison.Ordinal) < 0)
+                throw new Exception("La siguiente acción sugerida no corresponde al estatus.");
+
+            using (var formulario = new FrmProcNomina())
+            {
+                MethodInfo flujo = typeof(FrmProcNomina).GetMethod("ActualizarFlujo", BindingFlags.Instance | BindingFlags.NonPublic);
+                flujo.Invoke(formulario, new object[] { EstatusPeriodo.Prenomina });
+                Control revision = formulario.Controls.Find("lblPasoRevision", true).Single();
+                Control incidencias = formulario.Controls.Find("lblPasoIncidencias", true).Single();
+                if (!incidencias.Text.StartsWith("✓") || revision.Text.StartsWith("✓") || !revision.Font.Underline)
+                    throw new Exception("La franja de etapas no marca concluidas y actual.");
+            }
+        }
+
+        private static void SituacionTrabajador()
+        {
+            DateTime hoy = new DateTime(2026, 5, 15);
+            var sinNovedad = new SituacionEmpleado
+            {
+                DiasVacacionesDisponibles = 12, CreditosInfonavit = 1, Prestamos = 2, SaldoCreditos = 1500m,
+                Periodicidad = "Semanal", PeriodicidadConfigurada = true, DiaDescanso = 7, CalculaSeptimoDia = true
+            };
+            List<RenglonSituacion> renglones = EmpleadoBLL.DescribirSituacion(sinNovedad, hoy);
+            string texto = string.Join("|", renglones.Select(r => r.Tema + ":" + r.Detalle));
+            if (renglones.Any(r => r.Alerta) || texto.IndexOf("12 días", StringComparison.Ordinal) < 0 ||
+                texto.IndexOf("INFONAVIT 1", StringComparison.Ordinal) < 0 || texto.IndexOf("Préstamos 2", StringComparison.Ordinal) < 0 ||
+                texto.IndexOf("Domingo, heredado de Semanal", StringComparison.Ordinal) < 0 || texto.IndexOf("FONACOT", StringComparison.Ordinal) >= 0)
+                throw new Exception("Resumen incorrecto: " + texto);
+
+            var conAlertas = new SituacionEmpleado
+            {
+                IncapacidadVigenteHasta = hoy.AddDays(3), IncapacidadVigenteTipo = "Enfermedad general",
+                Periodicidad = "Quincenal", PeriodicidadConfigurada = false
+            };
+            renglones = EmpleadoBLL.DescribirSituacion(conAlertas, hoy);
+            if (!renglones.Single(r => r.Tema == "Incapacidad").Alerta || !renglones.Single(r => r.Tema == "Descanso").Alerta)
+                throw new Exception("Incapacidad vigente y periodicidad sin configurar deben alertar.");
+            if (EmpleadoBLL.DescribirSituacion(new SituacionEmpleado(), hoy).Single(r => r.Tema == "Descanso").Detalle.IndexOf("contrato", StringComparison.Ordinal) < 0)
+                throw new Exception("Sin contrato activo debe explicarse el origen del descanso.");
+        }
+
+        private static void EditorFormulas()
+        {
+            ResultadoValidacionFormula valida = FormulaCatalogoBLL.Validar("MIN(@SALARIO_DIARIO * @DIAS_PAGADOS, @TOPE) + 1");
+            if (!valida.Valida || !valida.Variables.SequenceEqual(new[] { "SALARIO_DIARIO", "DIAS_PAGADOS", "TOPE" }))
+                throw new Exception("La expresión válida debe aceptarse con sus variables: " + valida.Mensaje);
+            ResultadoValidacionFormula invalida = FormulaCatalogoBLL.Validar("(@SALARIO_DIARIO * 2");
+            if (invalida.Valida || invalida.Mensaje.IndexOf("La expresión", StringComparison.Ordinal) != 0)
+                throw new Exception("La expresión incompleta debe rechazarse con mensaje claro: " + invalida.Mensaje);
+            if (!FormulaCatalogoBLL.Menciona("@ISR_TARIFA - 1", "ISR_TARIFA") || !FormulaCatalogoBLL.Menciona("MAX(isr_tarifa,0)", "ISR_TARIFA") ||
+                FormulaCatalogoBLL.Menciona("@ISR_TARIFA_ANUAL", "ISR_TARIFA") || FormulaCatalogoBLL.Menciona("@X_ISR_TARIFA", "ISR_TARIFA"))
+                throw new Exception("La detección de usos debe respetar los límites del nombre.");
+        }
+
+        private static void FiltrosListaRaya()
+        {
+            var recibos = new List<ReciboListado>
+            {
+                new ReciboListado { EmpleadoId = 1, NumeroEmpleado = "001", NombreEmpleado = "José Pérez", Departamento = "Ventas", CentroCosto = "CC1", TotalPercepciones = 1000m, TotalDeducciones = 100m, NetoPagar = 900m },
+                new ReciboListado { EmpleadoId = 2, NumeroEmpleado = "002", NombreEmpleado = "Ana Ruiz", Departamento = "ventas", CentroCosto = null, TotalPercepciones = 500m, TotalDeducciones = 50m, NetoPagar = 450m },
+                new ReciboListado { EmpleadoId = 3, NumeroEmpleado = "003", NombreEmpleado = "Luis Gómez", Departamento = null, CentroCosto = "CC1", TotalPercepciones = 300m, TotalDeducciones = 0m, NetoPagar = 300m }
+            };
+            if (FiltroListaRaya.Filtrar(recibos, "jose", null, null).Single().EmpleadoId != 1)
+                throw new Exception("La búsqueda debe ignorar acentos y mayúsculas.");
+            if (FiltroListaRaya.Filtrar(recibos, null, "VENTAS", FiltroListaRaya.Todos).Count != 2 ||
+                FiltroListaRaya.Filtrar(recibos, null, FiltroListaRaya.Todos, FiltroListaRaya.SinCentroCosto).Single().EmpleadoId != 2)
+                throw new Exception("Los filtros por departamento y centro de costo son incorrectos.");
+            List<TotalGrupoListaRaya> porDepto = FiltroListaRaya.Totalizar(recibos, false);
+            TotalGrupoListaRaya ventas = porDepto.Single(t => string.Equals(t.Grupo, "Ventas", StringComparison.OrdinalIgnoreCase));
+            if (porDepto.Count != 2 || ventas.Trabajadores != 2 || ventas.Neto != 1350m ||
+                porDepto.Single(t => t.Grupo == FiltroListaRaya.SinDepartamento).Percepciones != 300m)
+                throw new Exception("Los subtotales por departamento son incorrectos.");
         }
     }
 }

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -8,7 +8,7 @@ namespace NomiMex.Presentacion.Formularios
     {
         private System.ComponentModel.IContainer components = null;
 
-        private Panel pnlHeader;
+        private Panel pnlEncabezado;
         private Label lblTitulo;
         private Label lblSubtitulo;
 
@@ -59,6 +59,7 @@ namespace NomiMex.Presentacion.Formularios
         private Label lblTotalIsr;
         private Label lblTotalNeto;
         private Label lblNotaEstimacion;
+        private System.Windows.Forms.Panel pnlLineaEncabezado;
 
         protected override void Dispose(bool disposing)
         {
@@ -71,7 +72,8 @@ namespace NomiMex.Presentacion.Formularios
 
         private void InitializeComponent()
         {
-            this.pnlHeader = new System.Windows.Forms.Panel();
+            this.pnlLineaEncabezado = new System.Windows.Forms.Panel();
+            this.pnlEncabezado = new System.Windows.Forms.Panel();
             this.lblSubtitulo = new System.Windows.Forms.Label();
             this.lblTitulo = new System.Windows.Forms.Label();
             this.grpParametros = new System.Windows.Forms.GroupBox();
@@ -118,7 +120,7 @@ namespace NomiMex.Presentacion.Formularios
             this.lblTotalIsr = new System.Windows.Forms.Label();
             this.lblTotalNeto = new System.Windows.Forms.Label();
             this.lblNotaEstimacion = new System.Windows.Forms.Label();
-            this.pnlHeader.SuspendLayout();
+            this.pnlEncabezado.SuspendLayout();
             this.grpParametros.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.nudEjercicio)).BeginInit();
             this.grpDestino.SuspendLayout();
@@ -126,38 +128,45 @@ namespace NomiMex.Presentacion.Formularios
             this.pnlTotales.SuspendLayout();
             this.SuspendLayout();
             //
-            // pnlHeader
+            // pnlEncabezado
             //
-            this.pnlHeader.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(44)))), ((int)(((byte)(89)))));
-            this.pnlHeader.Controls.Add(this.lblSubtitulo);
-            this.pnlHeader.Controls.Add(this.lblTitulo);
-            this.pnlHeader.Dock = System.Windows.Forms.DockStyle.Top;
-            this.pnlHeader.Location = new System.Drawing.Point(0, 0);
-            this.pnlHeader.Name = "pnlHeader";
-            this.pnlHeader.Size = new System.Drawing.Size(1280, 58);
-            this.pnlHeader.TabIndex = 4;
+            this.pnlEncabezado.Controls.Add(this.pnlLineaEncabezado);
+            this.pnlEncabezado.Controls.Add(this.lblSubtitulo);
+            this.pnlEncabezado.Controls.Add(this.lblTitulo);
+            this.pnlEncabezado.Dock = System.Windows.Forms.DockStyle.Top;
+            this.pnlEncabezado.Location = new System.Drawing.Point(0, 0);
+            this.pnlEncabezado.Name = "pnlEncabezado";
+            this.pnlEncabezado.TabIndex = 0;
+            this.pnlEncabezado.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(44)))), ((int)(((byte)(89)))));
+            this.pnlEncabezado.Size = new System.Drawing.Size(1280, 64);
+            this.pnlLineaEncabezado.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(135)))), ((int)(((byte)(90)))));
+            this.pnlLineaEncabezado.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.pnlLineaEncabezado.Location = new System.Drawing.Point(0, 61);
+            this.pnlLineaEncabezado.Name = "pnlLineaEncabezado";
+            this.pnlLineaEncabezado.Size = new System.Drawing.Size(1280, 3);
+            this.pnlLineaEncabezado.TabIndex = 2;
             //
             // lblSubtitulo
             //
             this.lblSubtitulo.AutoSize = true;
-            this.lblSubtitulo.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            this.lblSubtitulo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(210)))), ((int)(((byte)(224)))), ((int)(((byte)(245)))));
-            this.lblSubtitulo.Location = new System.Drawing.Point(15, 34);
             this.lblSubtitulo.Name = "lblSubtitulo";
             this.lblSubtitulo.Size = new System.Drawing.Size(600, 15);
             this.lblSubtitulo.TabIndex = 0;
             this.lblSubtitulo.Text = "LFT Art. 87 · LISR Art. 93 fracc. XIV · Los importes se calculan con las fórmulas del catálogo (CatFormulaCalculo)";
+            this.lblSubtitulo.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.lblSubtitulo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(203)))), ((int)(((byte)(213)))), ((int)(((byte)(225)))));
+            this.lblSubtitulo.Location = new System.Drawing.Point(21, 38);
             //
             // lblTitulo
             //
             this.lblTitulo.AutoSize = true;
-            this.lblTitulo.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
-            this.lblTitulo.ForeColor = System.Drawing.Color.White;
-            this.lblTitulo.Location = new System.Drawing.Point(14, 8);
             this.lblTitulo.Name = "lblTitulo";
             this.lblTitulo.Size = new System.Drawing.Size(300, 25);
             this.lblTitulo.TabIndex = 1;
             this.lblTitulo.Text = "Cálculo de Aguinaldo (SAT 002)";
+            this.lblTitulo.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
+            this.lblTitulo.ForeColor = System.Drawing.Color.White;
+            this.lblTitulo.Location = new System.Drawing.Point(20, 8);
             //
             // grpParametros
             //
@@ -179,7 +188,7 @@ namespace NomiMex.Presentacion.Formularios
             this.grpParametros.Name = "grpParametros";
             this.grpParametros.Padding = new System.Windows.Forms.Padding(10, 3, 10, 3);
             this.grpParametros.Size = new System.Drawing.Size(1280, 96);
-            this.grpParametros.TabIndex = 0;
+            this.grpParametros.TabIndex = 1;
             this.grpParametros.TabStop = false;
             this.grpParametros.Text = "1. Cálculo";
             //
@@ -210,7 +219,7 @@ namespace NomiMex.Presentacion.Formularios
             this.lblEjercicio.Location = new System.Drawing.Point(496, 28);
             this.lblEjercicio.Name = "lblEjercicio";
             this.lblEjercicio.Size = new System.Drawing.Size(54, 15);
-            this.lblEjercicio.TabIndex = 2;
+            this.lblEjercicio.TabIndex = 1;
             this.lblEjercicio.Text = "Ejercicio:";
             //
             // nudEjercicio
@@ -229,7 +238,7 @@ namespace NomiMex.Presentacion.Formularios
             0});
             this.nudEjercicio.Name = "nudEjercicio";
             this.nudEjercicio.Size = new System.Drawing.Size(70, 23);
-            this.nudEjercicio.TabIndex = 3;
+            this.nudEjercicio.TabIndex = 2;
             this.nudEjercicio.Value = new decimal(new int[] {
             2026,
             0,
@@ -245,7 +254,7 @@ namespace NomiMex.Presentacion.Formularios
             this.lblFechaCorte.Location = new System.Drawing.Point(646, 28);
             this.lblFechaCorte.Name = "lblFechaCorte";
             this.lblFechaCorte.Size = new System.Drawing.Size(87, 15);
-            this.lblFechaCorte.TabIndex = 4;
+            this.lblFechaCorte.TabIndex = 3;
             this.lblFechaCorte.Text = "Fecha de corte:";
             //
             // dtpFechaCorte
@@ -255,7 +264,7 @@ namespace NomiMex.Presentacion.Formularios
             this.dtpFechaCorte.Location = new System.Drawing.Point(739, 24);
             this.dtpFechaCorte.Name = "dtpFechaCorte";
             this.dtpFechaCorte.Size = new System.Drawing.Size(108, 23);
-            this.dtpFechaCorte.TabIndex = 5;
+            this.dtpFechaCorte.TabIndex = 4;
             this.dtpFechaCorte.ValueChanged += new System.EventHandler(this.dtpFechaCorte_ValueChanged);
             //
             // chkDescontarFaltas
@@ -266,7 +275,7 @@ namespace NomiMex.Presentacion.Formularios
             this.chkDescontarFaltas.Location = new System.Drawing.Point(868, 26);
             this.chkDescontarFaltas.Name = "chkDescontarFaltas";
             this.chkDescontarFaltas.Size = new System.Drawing.Size(182, 19);
-            this.chkDescontarFaltas.TabIndex = 6;
+            this.chkDescontarFaltas.TabIndex = 5;
             this.chkDescontarFaltas.Text = "Descontar faltas / retardos registrados";
             this.chkDescontarFaltas.UseVisualStyleBackColor = true;
             this.chkDescontarFaltas.CheckedChanged += new System.EventHandler(this.chkDescontarFaltas_CheckedChanged);
@@ -281,7 +290,7 @@ namespace NomiMex.Presentacion.Formularios
             this.chkTodosEmpleados.Location = new System.Drawing.Point(17, 62);
             this.chkTodosEmpleados.Name = "chkTodosEmpleados";
             this.chkTodosEmpleados.Size = new System.Drawing.Size(187, 19);
-            this.chkTodosEmpleados.TabIndex = 7;
+            this.chkTodosEmpleados.TabIndex = 6;
             this.chkTodosEmpleados.Text = "Calcular toda la plantilla activa";
             this.chkTodosEmpleados.UseVisualStyleBackColor = true;
             this.chkTodosEmpleados.CheckedChanged += new System.EventHandler(this.chkTodosEmpleados_CheckedChanged);
@@ -294,7 +303,7 @@ namespace NomiMex.Presentacion.Formularios
             this.lblEmpleado.Location = new System.Drawing.Point(226, 63);
             this.lblEmpleado.Name = "lblEmpleado";
             this.lblEmpleado.Size = new System.Drawing.Size(63, 15);
-            this.lblEmpleado.TabIndex = 8;
+            this.lblEmpleado.TabIndex = 7;
             this.lblEmpleado.Text = "Empleado:";
             //
             // cmbEmpleado
@@ -306,21 +315,23 @@ namespace NomiMex.Presentacion.Formularios
             this.cmbEmpleado.Location = new System.Drawing.Point(294, 59);
             this.cmbEmpleado.Name = "cmbEmpleado";
             this.cmbEmpleado.Size = new System.Drawing.Size(332, 23);
-            this.cmbEmpleado.TabIndex = 9;
+            this.cmbEmpleado.TabIndex = 8;
             //
             // btnCalcular
             //
-            this.btnCalcular.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(44)))), ((int)(((byte)(89)))));
-            this.btnCalcular.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnCalcular.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.btnCalcular.ForeColor = System.Drawing.Color.White;
             this.btnCalcular.Location = new System.Drawing.Point(649, 56);
             this.btnCalcular.Name = "btnCalcular";
             this.btnCalcular.Size = new System.Drawing.Size(198, 30);
-            this.btnCalcular.TabIndex = 10;
+            this.btnCalcular.TabIndex = 9;
             this.btnCalcular.Text = "Calcular aguinaldo";
-            this.btnCalcular.UseVisualStyleBackColor = false;
             this.btnCalcular.Click += new System.EventHandler(this.btnCalcular_Click);
+            this.btnCalcular.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(43)))), ((int)(((byte)(108)))), ((int)(((byte)(176)))));
+            this.btnCalcular.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnCalcular.FlatAppearance.BorderSize = 0;
+            this.btnCalcular.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnCalcular.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.btnCalcular.ForeColor = System.Drawing.Color.White;
+            this.btnCalcular.UseVisualStyleBackColor = false;
             //
             // grpDestino
             //
@@ -338,7 +349,7 @@ namespace NomiMex.Presentacion.Formularios
             this.grpDestino.Name = "grpDestino";
             this.grpDestino.Padding = new System.Windows.Forms.Padding(10, 3, 10, 3);
             this.grpDestino.Size = new System.Drawing.Size(1280, 96);
-            this.grpDestino.TabIndex = 1;
+            this.grpDestino.TabIndex = 2;
             this.grpDestino.TabStop = false;
             this.grpDestino.Text = "2. Envío a nómina";
             //
@@ -368,32 +379,36 @@ namespace NomiMex.Presentacion.Formularios
             //
             // btnNuevoPeriodo
             //
-            this.btnNuevoPeriodo.BackColor = System.Drawing.Color.White;
-            this.btnNuevoPeriodo.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnNuevoPeriodo.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.btnNuevoPeriodo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(44)))), ((int)(((byte)(89)))));
             this.btnNuevoPeriodo.Location = new System.Drawing.Point(576, 21);
             this.btnNuevoPeriodo.Name = "btnNuevoPeriodo";
             this.btnNuevoPeriodo.Size = new System.Drawing.Size(212, 30);
             this.btnNuevoPeriodo.TabIndex = 2;
             this.btnNuevoPeriodo.Text = "+ Nuevo periodo extraordinario…";
-            this.btnNuevoPeriodo.UseVisualStyleBackColor = false;
             this.btnNuevoPeriodo.Click += new System.EventHandler(this.btnNuevoPeriodo_Click);
+            this.btnNuevoPeriodo.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(43)))), ((int)(((byte)(108)))), ((int)(((byte)(176)))));
+            this.btnNuevoPeriodo.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnNuevoPeriodo.FlatAppearance.BorderSize = 0;
+            this.btnNuevoPeriodo.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnNuevoPeriodo.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.btnNuevoPeriodo.ForeColor = System.Drawing.Color.White;
+            this.btnNuevoPeriodo.UseVisualStyleBackColor = false;
             //
             // btnEnviarNomina
             //
-            this.btnEnviarNomina.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(135)))), ((int)(((byte)(90)))));
             this.btnEnviarNomina.Enabled = false;
-            this.btnEnviarNomina.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnEnviarNomina.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.btnEnviarNomina.ForeColor = System.Drawing.Color.White;
             this.btnEnviarNomina.Location = new System.Drawing.Point(800, 21);
             this.btnEnviarNomina.Name = "btnEnviarNomina";
             this.btnEnviarNomina.Size = new System.Drawing.Size(250, 30);
             this.btnEnviarNomina.TabIndex = 3;
             this.btnEnviarNomina.Text = "Enviar seleccionados al periodo";
-            this.btnEnviarNomina.UseVisualStyleBackColor = false;
             this.btnEnviarNomina.Click += new System.EventHandler(this.btnEnviarNomina_Click);
+            this.btnEnviarNomina.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(135)))), ((int)(((byte)(90)))));
+            this.btnEnviarNomina.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnEnviarNomina.FlatAppearance.BorderSize = 0;
+            this.btnEnviarNomina.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnEnviarNomina.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.btnEnviarNomina.ForeColor = System.Drawing.Color.White;
+            this.btnEnviarNomina.UseVisualStyleBackColor = false;
             //
             // lblAyudaDestino
             //
@@ -410,65 +425,82 @@ namespace NomiMex.Presentacion.Formularios
             // btnExportarExcel
             //
             this.btnExportarExcel.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnExportarExcel.BackColor = System.Drawing.Color.White;
             this.btnExportarExcel.Enabled = false;
-            this.btnExportarExcel.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnExportarExcel.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.btnExportarExcel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(44)))), ((int)(((byte)(89)))));
             this.btnExportarExcel.Location = new System.Drawing.Point(1038, 58);
             this.btnExportarExcel.Name = "btnExportarExcel";
             this.btnExportarExcel.Size = new System.Drawing.Size(124, 30);
             this.btnExportarExcel.TabIndex = 5;
             this.btnExportarExcel.Text = "Exportar a Excel";
-            this.btnExportarExcel.UseVisualStyleBackColor = false;
             this.btnExportarExcel.Click += new System.EventHandler(this.btnExportarExcel_Click);
+            this.btnExportarExcel.BackColor = System.Drawing.Color.White;
+            this.btnExportarExcel.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnExportarExcel.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(203)))), ((int)(((byte)(213)))), ((int)(((byte)(225)))));
+            this.btnExportarExcel.FlatAppearance.BorderSize = 1;
+            this.btnExportarExcel.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnExportarExcel.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.btnExportarExcel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.btnExportarExcel.UseVisualStyleBackColor = false;
             //
             // btnCerrar
             //
             this.btnCerrar.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnCerrar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(242)))), ((int)(((byte)(245)))));
-            this.btnCerrar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnCerrar.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.btnCerrar.ForeColor = System.Drawing.Color.Black;
             this.btnCerrar.Location = new System.Drawing.Point(1172, 58);
             this.btnCerrar.Name = "btnCerrar";
             this.btnCerrar.Size = new System.Drawing.Size(94, 30);
             this.btnCerrar.TabIndex = 6;
             this.btnCerrar.Text = "Cerrar";
-            this.btnCerrar.UseVisualStyleBackColor = false;
             this.btnCerrar.Click += new System.EventHandler(this.btnCerrar_Click);
+            this.btnCerrar.BackColor = System.Drawing.Color.White;
+            this.btnCerrar.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnCerrar.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(203)))), ((int)(((byte)(213)))), ((int)(((byte)(225)))));
+            this.btnCerrar.FlatAppearance.BorderSize = 1;
+            this.btnCerrar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnCerrar.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.btnCerrar.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.btnCerrar.UseVisualStyleBackColor = false;
             //
             // dgvResultados
             //
             this.dgvResultados.AllowUserToAddRows = false;
             this.dgvResultados.AllowUserToDeleteRows = false;
-            this.dgvResultados.AllowUserToResizeRows = false;
             this.dgvResultados.AutoGenerateColumns = false;
             this.dgvResultados.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
-            this.dgvResultados.AlternatingRowsDefaultCellStyle.BackColor = System.Drawing.Color.FromArgb(250, 251, 253);
-            this.dgvResultados.BackgroundColor = System.Drawing.Color.White;
-            this.dgvResultados.BorderStyle = System.Windows.Forms.BorderStyle.None;
-            this.dgvResultados.ColumnHeadersDefaultCellStyle.BackColor = System.Drawing.Color.FromArgb(244, 247, 252);
-            this.dgvResultados.ColumnHeadersDefaultCellStyle.ForeColor = System.Drawing.Color.FromArgb(15, 44, 89);
-            this.dgvResultados.ColumnHeadersDefaultCellStyle.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.dgvResultados.ColumnHeadersDefaultCellStyle.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.dgvResultados.ColumnHeadersHeight = 38;
-            this.dgvResultados.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             this.dgvResultados.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
                 this.colSeleccionado, this.colNumeroEmpleado, this.colNombreCompleto, this.colFechaIngreso,
                 this.colDiasTrabajados, this.colDiasFaltas, this.colDiasLey, this.colDiasProporcionales,
                 this.colSalarioDiario, this.colAguinaldoBruto, this.colAguinaldoExento, this.colAguinaldoGravado,
                 this.colIsrEstimado, this.colNetoEstimado, this.colEstado });
             this.dgvResultados.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.dgvResultados.EnableHeadersVisualStyles = false;
             this.dgvResultados.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.dgvResultados.Location = new System.Drawing.Point(0, 250);
             this.dgvResultados.MultiSelect = false;
             this.dgvResultados.Name = "dgvResultados";
-            this.dgvResultados.RowHeadersVisible = false;
             this.dgvResultados.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.dgvResultados.Size = new System.Drawing.Size(1280, 410);
-            this.dgvResultados.TabIndex = 2;
+            this.dgvResultados.TabIndex = 3;
+            this.dgvResultados.AllowUserToResizeRows = false;
+            this.dgvResultados.BackgroundColor = System.Drawing.Color.White;
+            this.dgvResultados.BorderStyle = System.Windows.Forms.BorderStyle.None;
+            this.dgvResultados.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.SingleHorizontal;
+            this.dgvResultados.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
+            this.dgvResultados.ColumnHeadersHeight = 38;
+            this.dgvResultados.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+            this.dgvResultados.EnableHeadersVisualStyles = false;
+            this.dgvResultados.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(226)))), ((int)(((byte)(232)))), ((int)(((byte)(240)))));
+            this.dgvResultados.RowHeadersVisible = false;
+            this.dgvResultados.RowTemplate.Height = 28;
+            this.dgvResultados.ColumnHeadersDefaultCellStyle.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(44)))), ((int)(((byte)(89)))));
+            this.dgvResultados.ColumnHeadersDefaultCellStyle.ForeColor = System.Drawing.Color.White;
+            this.dgvResultados.ColumnHeadersDefaultCellStyle.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.dgvResultados.ColumnHeadersDefaultCellStyle.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(44)))), ((int)(((byte)(89)))));
+            this.dgvResultados.ColumnHeadersDefaultCellStyle.SelectionForeColor = System.Drawing.Color.White;
+            this.dgvResultados.DefaultCellStyle.BackColor = System.Drawing.Color.White;
+            this.dgvResultados.DefaultCellStyle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.dgvResultados.DefaultCellStyle.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.dgvResultados.DefaultCellStyle.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(43)))), ((int)(((byte)(108)))), ((int)(((byte)(176)))));
+            this.dgvResultados.DefaultCellStyle.SelectionForeColor = System.Drawing.Color.White;
+            this.dgvResultados.AlternatingRowsDefaultCellStyle.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(244)))), ((int)(((byte)(246)))), ((int)(((byte)(249)))));
             //
             // Columnas de resultados
             //
@@ -618,7 +650,7 @@ namespace NomiMex.Presentacion.Formularios
             this.pnlTotales.Location = new System.Drawing.Point(0, 660);
             this.pnlTotales.Name = "pnlTotales";
             this.pnlTotales.Size = new System.Drawing.Size(1280, 60);
-            this.pnlTotales.TabIndex = 3;
+            this.pnlTotales.TabIndex = 4;
             //
             // lblTotalEmpleados
             //
@@ -700,14 +732,15 @@ namespace NomiMex.Presentacion.Formularios
             //
             // FrmCalculoAguinaldo
             //
+            this.CancelButton = this.btnCerrar;
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.None;
-            this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(241)))), ((int)(((byte)(245)))), ((int)(((byte)(249)))));
-            this.ClientSize = new System.Drawing.Size(1280, 720);
+            this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(244)))), ((int)(((byte)(246)))), ((int)(((byte)(249)))));
+            this.ClientSize = new System.Drawing.Size(1280, 726);
             this.Controls.Add(this.dgvResultados);
             this.Controls.Add(this.pnlTotales);
             this.Controls.Add(this.grpDestino);
             this.Controls.Add(this.grpParametros);
-            this.Controls.Add(this.pnlHeader);
+            this.Controls.Add(this.pnlEncabezado);
             this.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.MinimizeBox = false;
             this.MinimumSize = new System.Drawing.Size(1040, 560);
@@ -716,8 +749,8 @@ namespace NomiMex.Presentacion.Formularios
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
             this.Text = "NomiMex - Cálculo de Aguinaldo (Clave SAT 002)";
             this.Load += new System.EventHandler(this.FrmCalculoAguinaldo_Load);
-            this.pnlHeader.ResumeLayout(false);
-            this.pnlHeader.PerformLayout();
+            this.pnlEncabezado.ResumeLayout(false);
+            this.pnlEncabezado.PerformLayout();
             this.grpParametros.ResumeLayout(false);
             this.grpParametros.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.nudEjercicio)).EndInit();

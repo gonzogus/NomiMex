@@ -53,18 +53,18 @@ namespace NomiMex.Presentacion.Formularios
 
         private void AplicarFiltro()
         {
-            List<CatCentroCosto> filtrados = _centroCostoBll.Filtrar(_centrosCosto, TxtBuscar.Text);
-            DgvCentrosCosto.DataSource = filtrados;
-            LblConteo.Text = filtrados.Count + " de " + _centrosCosto.Count + " registros";
+            List<CatCentroCosto> filtrados = _centroCostoBll.Filtrar(_centrosCosto, txtBuscar.Text);
+            dgvCentrosCosto.DataSource = filtrados;
+            lblConteo.Text = filtrados.Count + " de " + _centrosCosto.Count + " registros";
         }
 
         private void SeleccionarPrimeroOVacio()
         {
-            if (DgvCentrosCosto.Rows.Count > 0)
+            if (dgvCentrosCosto.Rows.Count > 0)
             {
-                DgvCentrosCosto.ClearSelection();
-                DgvCentrosCosto.Rows[0].Selected = true;
-                if (DgvCentrosCosto.Rows[0].DataBoundItem is CatCentroCosto fila)
+                dgvCentrosCosto.ClearSelection();
+                dgvCentrosCosto.Rows[0].Selected = true;
+                if (dgvCentrosCosto.Rows[0].DataBoundItem is CatCentroCosto fila)
                 {
                     CargarFormulario(fila);
                 }
@@ -78,12 +78,12 @@ namespace NomiMex.Presentacion.Formularios
 
         private void SeleccionarPorId(int centroCostoId)
         {
-            for (int i = 0; i < DgvCentrosCosto.Rows.Count; i++)
+            for (int i = 0; i < dgvCentrosCosto.Rows.Count; i++)
             {
-                if (DgvCentrosCosto.Rows[i].DataBoundItem is CatCentroCosto fila && fila.CentroCostoId == centroCostoId)
+                if (dgvCentrosCosto.Rows[i].DataBoundItem is CatCentroCosto fila && fila.CentroCostoId == centroCostoId)
                 {
-                    DgvCentrosCosto.ClearSelection();
-                    DgvCentrosCosto.Rows[i].Selected = true;
+                    dgvCentrosCosto.ClearSelection();
+                    dgvCentrosCosto.Rows[i].Selected = true;
                     CargarFormulario(fila);
                     EstablecerModoFormulario(ModoFormulario.Visualizacion);
                     return;
@@ -95,18 +95,18 @@ namespace NomiMex.Presentacion.Formularios
         private void CargarFormulario(CatCentroCosto centroCosto)
         {
             _centroCostoIdSeleccionado = centroCosto.CentroCostoId;
-            TxtClave.Text = centroCosto.Clave;
-            TxtDescripcion.Text = centroCosto.Descripcion;
-            ChkActivo.Checked = centroCosto.Activo;
+            txtClave.Text = centroCosto.Clave;
+            txtDescripcion.Text = centroCosto.Descripcion;
+            chkActivo.Checked = centroCosto.Activo;
         }
 
         private void LimpiarFormulario()
         {
             _centroCostoIdSeleccionado = 0;
-            TxtClave.Clear();
-            TxtDescripcion.Clear();
-            ChkActivo.Checked = true;
-            DgvCentrosCosto.ClearSelection();
+            txtClave.Clear();
+            txtDescripcion.Clear();
+            chkActivo.Checked = true;
+            dgvCentrosCosto.ClearSelection();
         }
 
         private void EstablecerModoFormulario(ModoFormulario modo)
@@ -118,13 +118,13 @@ namespace NomiMex.Presentacion.Formularios
 
             EnableControles(habilitarCampos);
 
-            BtnNuevo.Enabled = !habilitarCampos && puedeEscribir;
-            BtnGuardar.Enabled = habilitarCampos && puedeEscribir;
-            BtnEditar.Enabled = !habilitarCampos && haySeleccion && puedeEscribir;
-            BtnEliminar.Enabled = !habilitarCampos && haySeleccion && puedeEscribir;
-            BtnCancelarEdicion.Enabled = habilitarCampos;
+            btnNuevo.Enabled = !habilitarCampos && puedeEscribir;
+            btnGuardar.Enabled = habilitarCampos && puedeEscribir;
+            btnEditar.Enabled = !habilitarCampos && haySeleccion && puedeEscribir;
+            btnEliminar.Enabled = !habilitarCampos && haySeleccion && puedeEscribir;
+            btnCancelarEdicion.Enabled = habilitarCampos;
 
-            GrpDatos.Text = modo switch
+            grpDatos.Text = modo switch
             {
                 ModoFormulario.Nuevo => "Nuevo centro de costo",
                 ModoFormulario.Edicion => "Editando centro de costo",
@@ -134,9 +134,9 @@ namespace NomiMex.Presentacion.Formularios
 
         private void EnableControles(bool habilitar)
         {
-            TxtClave.Enabled = habilitar;
-            TxtDescripcion.Enabled = habilitar;
-            ChkActivo.Enabled = habilitar;
+            txtClave.Enabled = habilitar;
+            txtDescripcion.Enabled = habilitar;
+            chkActivo.Enabled = habilitar;
         }
 
         private CatCentroCosto LeerFormulario()
@@ -144,19 +144,19 @@ namespace NomiMex.Presentacion.Formularios
             return new CatCentroCosto
             {
                 CentroCostoId = _centroCostoIdSeleccionado,
-                Clave = TxtClave.Text,
-                Descripcion = TxtDescripcion.Text,
-                Activo = ChkActivo.Checked
+                Clave = txtClave.Text,
+                Descripcion = txtDescripcion.Text,
+                Activo = chkActivo.Checked
             };
         }
 
-        private void BtnNuevo_Click(object sender, EventArgs e)
+        private void btnNuevo_Click(object sender, EventArgs e)
         {
             try
             {
                 LimpiarFormulario();
                 EstablecerModoFormulario(ModoFormulario.Nuevo);
-                TxtClave.Focus();
+                txtClave.Focus();
             }
             catch (Exception ex)
             {
@@ -164,7 +164,7 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void BtnGuardar_Click(object sender, EventArgs e)
+        private void btnGuardar_Click(object sender, EventArgs e)
         {
             try
             {
@@ -198,7 +198,7 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void BtnEditar_Click(object sender, EventArgs e)
+        private void btnEditar_Click(object sender, EventArgs e)
         {
             if (_centroCostoIdSeleccionado <= 0)
             {
@@ -207,10 +207,10 @@ namespace NomiMex.Presentacion.Formularios
             }
 
             EstablecerModoFormulario(ModoFormulario.Edicion);
-            TxtClave.Focus();
+            txtClave.Focus();
         }
 
-        private void BtnEliminar_Click(object sender, EventArgs e)
+        private void btnEliminar_Click(object sender, EventArgs e)
         {
             try
             {
@@ -220,7 +220,7 @@ namespace NomiMex.Presentacion.Formularios
                     return;
                 }
 
-                if (!Mensajes.Confirmar("El centro de costo se marcará como inactivo (eliminación lógica). ¿Desea continuar?", "Catálogo de centros de costo"))
+                if (!Mensajes.ConfirmarAccionCritica("El centro de costo se marcará como inactivo (eliminación lógica). ¿Desea continuar?", "Catálogo de centros de costo"))
                 {
                     return;
                 }
@@ -237,7 +237,7 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void BtnCancelarEdicion_Click(object sender, EventArgs e)
+        private void btnCancelarEdicion_Click(object sender, EventArgs e)
         {
             try
             {
@@ -257,7 +257,7 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void TxtBuscar_TextChanged(object sender, EventArgs e)
+        private void txtBuscar_TextChanged(object sender, EventArgs e)
         {
             try
             {
@@ -269,7 +269,7 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void DgvCentrosCosto_CellClick(object sender, DataGridViewCellEventArgs e)
+        private void dgvCentrosCosto_CellClick(object sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0)
             {
@@ -286,7 +286,7 @@ namespace NomiMex.Presentacion.Formularios
                     }
                 }
 
-                if (DgvCentrosCosto.Rows[e.RowIndex].DataBoundItem is not CatCentroCosto centroCosto)
+                if (dgvCentrosCosto.Rows[e.RowIndex].DataBoundItem is not CatCentroCosto centroCosto)
                 {
                     return;
                 }
@@ -300,14 +300,14 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void DgvCentrosCosto_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
+        private void dgvCentrosCosto_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
         {
             if (e.RowIndex < 0)
             {
                 return;
             }
 
-            CatCentroCosto centroCosto = DgvCentrosCosto.Rows[e.RowIndex].DataBoundItem as CatCentroCosto;
+            CatCentroCosto centroCosto = dgvCentrosCosto.Rows[e.RowIndex].DataBoundItem as CatCentroCosto;
             if (centroCosto != null && !centroCosto.Activo)
             {
                 e.CellStyle.ForeColor = Color.Gray;

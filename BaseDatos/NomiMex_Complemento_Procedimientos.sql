@@ -68,21 +68,41 @@ BEGIN
         RAISERROR('Credenciales inválidas.', 16, 1); RETURN;
     END
 
-    IF @Activo = 0 OR @Bloqueado = 1
+    IF @Activo = 0
     BEGIN
         INSERT INTO dbo.LogAuth (UsuarioId, Evento, Exitoso, Detalle, IpOrigen, UserAgent)
-        VALUES (@UsuarioId, 'LOGIN_BLOQUEADO', 0, 'Cuenta inactiva o bloqueada.', @IpOrigen, @UserAgent);
-        RAISERROR('Usuario inactivo o bloqueado.', 16, 1); RETURN;
+        VALUES (@UsuarioId, 'LOGIN_BLOQUEADO', 0, 'Cuenta inactiva.', @IpOrigen, @UserAgent);
+        RAISERROR('El usuario está inactivo. Solicite al administrador que lo reactive.', 16, 1); RETURN;
+    END
+
+    IF @Bloqueado = 1
+    BEGIN
+        INSERT INTO dbo.LogAuth (UsuarioId, Evento, Exitoso, Detalle, IpOrigen, UserAgent)
+        VALUES (@UsuarioId, 'LOGIN_BLOQUEADO', 0, 'Cuenta bloqueada.', @IpOrigen, @UserAgent);
+        RAISERROR('El usuario está bloqueado por intentos fallidos. Solicite al administrador que lo desbloquee en Usuarios.', 16, 1); RETURN;
     END
 
     IF dbo.fn_Auth_HashContrasena(@Contrasena, @Salt) <> @HashAlmacenado
     BEGIN
-        UPDATE dbo.CatUsuario SET IntentosFallidos = IntentosFallidos + 1,
+        DECLARE @Intentos SMALLINT;
+        UPDATE dbo.CatUsuario SET @Intentos = IntentosFallidos = IntentosFallidos + 1,
             Bloqueado = CASE WHEN IntentosFallidos + 1 >= 5 THEN 1 ELSE 0 END
         WHERE UsuarioId = @UsuarioId;
 
         INSERT INTO dbo.LogAuth (UsuarioId, Evento, Exitoso, Detalle, IpOrigen, UserAgent)
         VALUES (@UsuarioId, 'LOGIN_FALLIDO', 0, 'Contraseña incorrecta.', @IpOrigen, @UserAgent);
+
+        IF @Intentos >= 5
+        BEGIN
+            INSERT INTO dbo.LogAuth (UsuarioId, Evento, Exitoso, Detalle, IpOrigen, UserAgent)
+            VALUES (@UsuarioId, 'CUENTA_BLOQUEADA', 0, 'Bloqueo automático tras 5 intentos fallidos.', @IpOrigen, @UserAgent);
+            RAISERROR('Credenciales inválidas. El usuario quedó bloqueado tras 5 intentos fallidos; solicite al administrador que lo desbloquee.', 16, 1); RETURN;
+        END
+        IF @Intentos >= 3
+        BEGIN
+            DECLARE @Restantes INT = 5 - @Intentos;
+            RAISERROR('Credenciales inválidas. Le quedan %d intento(s) antes de que el usuario se bloquee.', 16, 1, @Restantes); RETURN;
+        END
         RAISERROR('Credenciales inválidas.', 16, 1); RETURN;
     END
 

@@ -46,7 +46,7 @@ namespace NomiMex.Presentacion.Formularios
 
         private void FrmLogin_Shown(object sender, EventArgs e)
         {
-            TxtUsuario.Focus();
+            txtUsuario.Focus();
         }
 
         // Llamar modulo de configuración de conexión a la base de datos cuando no se puede establecer conexión con la base de datos
@@ -56,19 +56,34 @@ namespace NomiMex.Presentacion.Formularios
             return frm.ShowDialog(this) == DialogResult.OK;
         }
 
-        private void ChkMostrarContrasena_CheckedChanged(object sender, EventArgs e)
+        private void txtContrasena_EstadoTeclado(object sender, EventArgs e)
         {
-            TxtContrasena.UseSystemPasswordChar = !ChkMostrarContrasena.Checked;
+            lblBloqMayus.Visible = IsKeyLocked(Keys.CapsLock);
         }
 
-        private void BtnIngresar_Click(object sender, EventArgs e)
+        private void txtContrasena_Leave(object sender, EventArgs e)
+        {
+            lblBloqMayus.Visible = false;
+        }
+
+        private void txtContrasena_KeyUp(object sender, KeyEventArgs e)
+        {
+            txtContrasena_EstadoTeclado(sender, e);
+        }
+
+        private void chkMostrarContrasena_CheckedChanged(object sender, EventArgs e)
+        {
+            txtContrasena.UseSystemPasswordChar = !chkMostrarContrasena.Checked;
+        }
+
+        private void btnIngresar_Click(object sender, EventArgs e)
         {
             try
             {
                 Cursor = Cursors.WaitCursor;
-                BtnIngresar.Enabled = false;
+                btnIngresar.Enabled = false;
 
-                _autenticacion.IniciarSesion(TxtUsuario.Text, TxtContrasena.Text);
+                _autenticacion.IniciarSesion(txtUsuario.Text, txtContrasena.Text);
 
                 if (SesionActual.HaySesion && SesionActual.Usuario.RequiereCambioPwd)
                 {
@@ -78,8 +93,8 @@ namespace NomiMex.Presentacion.Formularios
                         {
                             _autenticacion.CerrarSesion();
                             Mensajes.Advertencia("Debe actualizar su contraseña para poder ingresar al sistema.", "Inicio de sesión");
-                            TxtContrasena.Clear();
-                            TxtContrasena.Focus();
+                            txtContrasena.Clear();
+                            txtContrasena.Focus();
                             return;
                         }
                     }
@@ -90,17 +105,17 @@ namespace NomiMex.Presentacion.Formularios
             catch (Exception ex)
             {
                 Mensajes.Mostrar(ex, "Inicio de sesión");
-                TxtContrasena.Clear();
-                TxtContrasena.Focus();
+                txtContrasena.Clear();
+                txtContrasena.Focus();
             }
             finally
             {
                 Cursor = Cursors.Default;
-                BtnIngresar.Enabled = true;
+                btnIngresar.Enabled = true;
             }
         }
 
-        private void LnkOlvideContrasena_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
+        private void lnkOlvideContrasena_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
             try
             {
@@ -113,7 +128,7 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void BtnSalir_Click(object sender, EventArgs e)
+        private void btnSalir_Click(object sender, EventArgs e)
         {
             DialogResult = DialogResult.Cancel;
         }

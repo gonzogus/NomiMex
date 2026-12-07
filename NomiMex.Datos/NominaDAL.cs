@@ -240,8 +240,16 @@ namespace NomiMex.Datos
                 "CONCAT(e.ApellidoPaterno, ' ', ISNULL(e.ApellidoMaterno + ' ', ''), e.Nombres) AS NombreEmpleado, " +
                 "r.SnapshotPuesto AS Puesto, r.SnapshotDepartamento AS Departamento, ISNULL(r.SnapshotDiasPagados, 0) AS Dias, " +
                 "r.SnapshotSalarioDiario AS SalarioDiario, r.SnapshotDiasPagados AS DiasReporte, " +
-                "r.TotalPercepciones, r.TotalDeducciones, r.NetoPagar, r.Estatus, r.FechaCalculo " +
+                "r.TotalPercepciones, r.TotalDeducciones, r.NetoPagar, r.Estatus, r.FechaCalculo" +
+                (reporte ? ", cc.Centro AS CentroCosto " : " ") +
                 "FROM dbo.DocReciboNomina r INNER JOIN dbo.CatEmpleado e ON e.EmpleadoId = r.EmpleadoId " +
+                (reporte
+                    ? "INNER JOIN dbo.ProcPeriodoNomina p ON p.PeriodoId = r.PeriodoId " +
+                      "OUTER APPLY (SELECT TOP (1) c.Clave + N' - ' + c.Descripcion AS Centro FROM dbo.DocContratoEmpleado ct " +
+                      "             INNER JOIN dbo.CatCentroCosto c ON c.CentroCostoId = ct.CentroCostoId " +
+                      "             WHERE ct.EmpleadoId = r.EmpleadoId AND ct.FechaInicio <= p.FechaFin AND (ct.FechaFin IS NULL OR ct.FechaFin >= p.FechaInicio) " +
+                      "             ORDER BY ct.FechaInicio DESC, ct.EmpleadoContratoId DESC) cc "
+                    : "") +
                 "WHERE r.PeriodoId = @Id AND " + (reporte ? "r.Estatus <> 'CANCELADO'" : "r.Estatus <> 'PRERECIBO'") +
                 " ORDER BY e.ApellidoPaterno, e.ApellidoMaterno, e.Nombres" + (reporte ? ", e.EmpleadoId" : ""),
                 AccesoDatos.Parametro("@Id", periodoId));
@@ -258,6 +266,7 @@ namespace NomiMex.Datos
                     NombreEmpleado = Fila.Obtener<string>(fila, "NombreEmpleado"),
                     Puesto = Fila.Obtener<string>(fila, "Puesto"),
                     Departamento = Fila.Obtener<string>(fila, "Departamento"),
+                    CentroCosto = reporte ? Fila.Obtener<string>(fila, "CentroCosto") : null,
                     SnapshotDiasPagados = Fila.Obtener<decimal>(fila, "Dias"),
                     DiasPagadosReporte = Fila.Obtener<decimal?>(fila, "DiasReporte"),
                     SnapshotSalarioDiario = Fila.Obtener<decimal?>(fila, "SalarioDiario"),

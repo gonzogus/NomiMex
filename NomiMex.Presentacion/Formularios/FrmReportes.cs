@@ -1,4 +1,4 @@
-using NomiMex.Entidades.Vistas;
+﻿using NomiMex.Entidades.Vistas;
 using NomiMex.Negocio;
 using System;
 using System.Collections.Generic;
@@ -19,6 +19,8 @@ namespace NomiMex.Presentacion.Formularios
         private bool _enviando;
         private bool _acumuladosCargados;
         private ListaRaya _lista;
+        private ListaRaya _vista;
+        private bool _filtrandoRaya;
         private List<ResumenContableRenglon> _contable;
         private int _empresaId;
 
@@ -82,12 +84,15 @@ namespace NomiMex.Presentacion.Formularios
         private void LimpiarPeriodo()
         {
             _lista = null;
+            _vista = null;
             _contable = null;
             dgvListaRaya.DataSource = null;
+            dgvTotalesGrupo.DataSource = null;
             dgvContable.DataSource = null;
             btnGuardar.Enabled = false;
             btnEnviar.Enabled = false;
             btnExportarRaya.Enabled = false;
+            btnExportarTotales.Enabled = false;
             btnExportarContable.Enabled = false;
             lblEstado.Text = "Seleccione un periodo con recibos.";
             lblTotales.Text = "";
@@ -110,6 +115,8 @@ namespace NomiMex.Presentacion.Formularios
 
         private void MostrarLista()
         {
+            string departamentoPrevio = cmbDepartamentoRaya.SelectedItem as string;
+            string centroPrevio = cmbCentroRaya.SelectedItem as string;
             LimpiarPeriodo();
             PeriodoResumen periodo = cmbPeriodo.SelectedItem as PeriodoResumen;
             int empresaId = _empresaId;
@@ -117,16 +124,87 @@ namespace NomiMex.Presentacion.Formularios
             if (periodo == null) return;
             SesionActual.ExigirEmpresa(periodo.EmpresaId);
             _lista = _reportes.ObtenerListaRaya(empresaId, periodo.PeriodoId);
-            dgvListaRaya.DataSource = _lista.Recibos;
-            dgvListaRaya.ClearSelection();
             lblEstado.ForeColor = _lista.EsProvisional ? Color.DarkRed : Color.FromArgb(0, 110, 75);
             lblEstado.Text = "Estatus: " + _lista.Periodo.Estatus +
                 (_lista.EsProvisional ? " — PROVISIONAL: solo recibos guardados; puede estar incompleto." : "");
-            lblTotales.Text = string.Format("{0} trabajador(es)   Percepciones: {1:C2}   Deducciones: {2:C2}   Neto: {3:C2}",
-                _lista.Recibos.Count, _lista.TotalPercepciones, _lista.TotalDeducciones, _lista.TotalNeto);
-            btnGuardar.Enabled = true;
-            btnExportarRaya.Enabled = true;
+            _filtrandoRaya = true;
+            try
+            {
+                CargarOpcionesFiltro(cmbDepartamentoRaya, FiltroListaRaya.Opciones(_lista.Recibos, false), departamentoPrevio);
+                CargarOpcionesFiltro(cmbCentroRaya, FiltroListaRaya.Opciones(_lista.Recibos, true), centroPrevio);
+                if (cmbAgruparRaya.SelectedIndex < 0) cmbAgruparRaya.SelectedIndex = 0;
+            }
+            finally { _filtrandoRaya = false; }
+            AplicarFiltroRaya();
             btnEnviar.Enabled = !_enviando;
+        }
+
+        private static void CargarOpcionesFiltro(ComboBox combo, List<string> opciones, string previo)
+        {
+            combo.BeginUpdate();
+            try
+            {
+                combo.Items.Clear();
+                foreach (string opcion in opciones) combo.Items.Add(opcion);
+                int indice = previo == null ? -1 : combo.Items.IndexOf(previo);
+                combo.SelectedIndex = indice >= 0 ? indice : 0;
+            }
+            finally { combo.EndUpdate(); }
+        }
+
+        private void AplicarFiltroRaya()
+        {
+            if (_lista == null) return;
+            string texto = txtBuscarRaya.Text;
+            string departamento = cmbDepartamentoRaya.SelectedItem as string;
+            string centro = cmbCentroRaya.SelectedItem as string;
+            List<ReciboListado> recibos = FiltroListaRaya.Filtrar(_lista.Recibos, texto, departamento, centro);
+            _vista = FiltroListaRaya.Subconjunto(_lista, recibos, texto, departamento, centro);
+
+            bool porCentro = cmbAgruparRaya.SelectedIndex == 1;
+            colGrupo.HeaderText = porCentro ? "Centro de costo" : "Departamento";
+            dgvListaRaya.DataSource = recibos;
+            dgvListaRaya.ClearSelection();
+            dgvTotalesGrupo.DataSource = FiltroListaRaya.Totalizar(recibos, porCentro);
+            dgvTotalesGrupo.ClearSelection();
+
+            lblTotales.ForeColor = _vista.Filtro == null ? SystemColors.ControlText : Color.FromArgb(15, 44, 89);
+            lblTotales.Text = string.Format("{0} trabajador(es)   Percepciones: {1:C2}   Deducciones: {2:C2}   Neto: {3:C2}{4}",
+                recibos.Count, _vista.TotalPercepciones, _vista.TotalDeducciones, _vista.TotalNeto,
+                _vista.Filtro == null ? "" : string.Format("   — FILTRADO: {0} de {1} (neto del periodo {2:C2})",
+                    recibos.Count, _lista.Recibos.Count, _lista.TotalNeto));
+            btnGuardar.Enabled = recibos.Count > 0;
+            btnExportarRaya.Enabled = recibos.Count > 0;
+            btnExportarTotales.Enabled = recibos.Count > 0;
+        }
+
+        private void FiltroRaya_Changed(object sender, EventArgs e)
+        {
+            if (_cargando || _filtrandoRaya) return;
+            try { AplicarFiltroRaya(); }
+            catch (Exception ex) { Mensajes.Mostrar(ex, Titulo); }
+        }
+
+        private void btnLimpiarFiltrosRaya_Click(object sender, EventArgs e)
+        {
+            _filtrandoRaya = true;
+            try
+            {
+                txtBuscarRaya.Clear();
+                if (cmbDepartamentoRaya.Items.Count > 0) cmbDepartamentoRaya.SelectedIndex = 0;
+                if (cmbCentroRaya.Items.Count > 0) cmbCentroRaya.SelectedIndex = 0;
+            }
+            finally { _filtrandoRaya = false; }
+            FiltroRaya_Changed(sender, e);
+        }
+
+        // Doble clic en un subtotal: filtra la lista por ese departamento o centro de costo
+        private void dgvTotalesGrupo_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex < 0 || !(dgvTotalesGrupo.Rows[e.RowIndex].DataBoundItem is TotalGrupoListaRaya grupo)) return;
+            ComboBox combo = cmbAgruparRaya.SelectedIndex == 1 ? cmbCentroRaya : cmbDepartamentoRaya;
+            int indice = combo.Items.IndexOf(grupo.Grupo);
+            if (indice >= 0) combo.SelectedIndex = indice;
         }
 
         private void CargarEjercicios()
@@ -142,7 +220,7 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void CmbEjercicio_SelectedIndexChanged(object sender, EventArgs e)
+        private void cmbEjercicio_SelectedIndexChanged(object sender, EventArgs e)
         {
             try
             {
@@ -178,28 +256,44 @@ namespace NomiMex.Presentacion.Formularios
         {
             try
             {
-                ListaRaya lista = ConsultarActual();
-                using (var dialogo = new SaveFileDialog { Filter = "Archivo PDF (*.pdf)|*.pdf", FileName = NombreArchivo(lista, "Lista_raya", ".pdf"), OverwritePrompt = true })
+                ConsultarActual();
+                ListaRaya lista = _vista ?? _lista;
+                if (lista.Recibos.Count == 0) throw new ExcepcionNegocio("El filtro no deja trabajadores para el PDF.");
+                string prefijo = lista.Filtro == null ? "Lista_raya" : "Lista_raya_filtrada";
+                using (var dialogo = new SaveFileDialog { Filter = "Archivo PDF (*.pdf)|*.pdf", FileName = NombreArchivo(lista, prefijo, ".pdf"), OverwritePrompt = true })
                 {
                     if (dialogo.ShowDialog(this) != DialogResult.OK) return;
                     File.WriteAllBytes(dialogo.FileName, PdfListaRaya.Generar(lista));
                 }
-                Mensajes.Informacion("La lista de raya se guardó en PDF.", Titulo);
+                Mensajes.Informacion(lista.Filtro == null ? "La lista de raya se guardó en PDF."
+                    : "La lista de raya filtrada se guardó en PDF (el filtro aparece en el encabezado).", Titulo);
             }
             catch (Exception ex) { Mensajes.Mostrar(ex, Titulo); }
         }
 
-        private void BtnExportarRaya_Click(object sender, EventArgs e)
+        private void btnExportarRaya_Click(object sender, EventArgs e)
         {
             try
             {
                 if (_lista == null) return;
-                ExportadorTabla.Exportar(this, dgvListaRaya, NombreArchivo(_lista, "Lista_raya", ""), Titulo);
+                string prefijo = _vista != null && _vista.Filtro != null ? "Lista_raya_filtrada" : "Lista_raya";
+                ExportadorTabla.Exportar(this, dgvListaRaya, NombreArchivo(_lista, prefijo, ""), Titulo);
             }
             catch (Exception ex) { Mensajes.Mostrar(ex, Titulo); }
         }
 
-        private void BtnExportarContable_Click(object sender, EventArgs e)
+        private void btnExportarTotales_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                if (_lista == null) return;
+                string prefijo = cmbAgruparRaya.SelectedIndex == 1 ? "Subtotales_centro_costo" : "Subtotales_departamento";
+                ExportadorTabla.Exportar(this, dgvTotalesGrupo, NombreArchivo(_lista, prefijo, ""), Titulo);
+            }
+            catch (Exception ex) { Mensajes.Mostrar(ex, Titulo); }
+        }
+
+        private void btnExportarContable_Click(object sender, EventArgs e)
         {
             try
             {
@@ -209,7 +303,7 @@ namespace NomiMex.Presentacion.Formularios
             catch (Exception ex) { Mensajes.Mostrar(ex, Titulo); }
         }
 
-        private void BtnExportarAcumulados_Click(object sender, EventArgs e)
+        private void btnExportarAcumulados_Click(object sender, EventArgs e)
         {
             try
             {
@@ -229,6 +323,7 @@ namespace NomiMex.Presentacion.Formularios
                     throw new ExcepcionNegocio("Capture una dirección de correo válida.");
                 if (!Mensajes.Confirmar("Se enviará información de nómina a " + destinatario + ".\n\n" +
                     lista.Periodo.Descripcion + (lista.EsProvisional ? "\nREPORTE PROVISIONAL" : "") +
+                    (_vista != null && _vista.Filtro != null ? "\nSe envía la lista COMPLETA del periodo; los filtros de pantalla no aplican al correo." : "") +
                     "\n\nEl correo incluirá los totales y el PDF, se marcará como urgente y solicitará confirmación de lectura " +
                     "y una respuesta. La confirmación de lectura depende del destinatario y su servicio de correo." +
                     "\n\n¿Desea continuar?", Titulo))

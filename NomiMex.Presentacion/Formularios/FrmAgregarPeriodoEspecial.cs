@@ -1,4 +1,5 @@
-﻿using System;
+﻿using NomiMex.Entidades.Constantes;
+using System;
 using System.Windows.Forms;
 
 namespace NomiMex.Presentacion.Formularios
@@ -37,7 +38,7 @@ namespace NomiMex.Presentacion.Formularios
             cmbDiaDescanso.SelectedIndex = 0;
         }
 
-        private void CmbMotivo_SelectedIndexChanged(object sender, EventArgs e)
+        private void cmbMotivo_SelectedIndexChanged(object sender, EventArgs e)
         {
             if (cmbMotivo.Text == "Aguinaldo")
             {
@@ -49,25 +50,24 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void BtnAceptar_Click(object sender, EventArgs e)
+        private void btnAceptar_Click(object sender, EventArgs e)
         {
+
+            if (!Permisos.Verificar(ModuloSistema.Periodos, AccionSistema.Escribir, "Periodo especial")) return;
             if (dtpFechaFin.Value.Date < dtpFechaInicio.Value.Date)
             {
-                MessageBox.Show("La fecha fin no puede ser menor que la fecha de inicio.",
-                    "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                Mensajes.Advertencia("La fecha fin no puede ser menor que la fecha de inicio.", "Periodo especial");
                 return;
             }
 
             if (dtpFechaPago.Value.Date < dtpFechaFin.Value.Date)
             {
-                MessageBox.Show("La fecha de pago no puede ser menor que la fecha de fin.",
-                    "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                Mensajes.Advertencia("La fecha de pago no puede ser menor que la fecha de fin.", "Periodo especial");
                 return;
             }
             if (dtpFechaPago.Value.Year != _anioEjercicio)
             {
-                MessageBox.Show("La fecha de pago debe pertenecer al ejercicio fiscal del periodo.",
-                    "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                Mensajes.Advertencia("La fecha de pago debe pertenecer al ejercicio fiscal del periodo.", "Periodo especial");
                 return;
             }
 

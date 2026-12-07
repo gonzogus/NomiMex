@@ -19,7 +19,14 @@ namespace NomiMex.Presentacion.Formularios
 
         private void btnCopiar_Click(object sender, EventArgs e)
         {
-            Clipboard.SetText(lblConcepto.Text + Environment.NewLine + lblImporte.Text + Environment.NewLine + Environment.NewLine + txtDesglose.Text);
+            try
+            {
+                Clipboard.SetText(lblConcepto.Text + Environment.NewLine + lblImporte.Text + Environment.NewLine + Environment.NewLine + txtDesglose.Text);
+            }
+            catch (Exception ex)
+            {
+                Mensajes.Mostrar(ex, "Desglose del cálculo");
+            }
         }
     }
 }

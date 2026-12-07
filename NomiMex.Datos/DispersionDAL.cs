@@ -7,7 +7,8 @@ namespace NomiMex.Datos
 {
     /// <summary>
     /// Lotes de dispersión bancaria (DocDispersionBancaria/DocDispersionDetalle). Solo se dispersan recibos autorizados o
-    /// timbrados, con neto positivo y cuenta CLABE activa de transferencia (forma de pago 03 o sin definir).
+    /// timbrados, con neto positivo y cuenta CLABE activa de transferencia (forma de pago 03 o sin definir) con dígito
+    /// verificador correcto y del banco registrado.
     /// </summary>
     public class DispersionDAL
     {
@@ -19,6 +20,8 @@ namespace NomiMex.Datos
             "     WHEN r.NetoPagar <= 0 THEN N'Neto sin importe a pagar' " +
             "     WHEN c.CLABE IS NULL THEN N'Sin cuenta CLABE activa' " +
             "     WHEN ISNULL(c.ClaveFormaPago, '03') NOT IN ('03','99') THEN N'Forma de pago distinta a transferencia' " +
+            "     WHEN c.CLABE LIKE '%[^0-9]%' OR LEN(c.CLABE) <> 18 OR v.Suma IS NULL " +
+            "          OR (10 - v.Suma % 10) % 10 <> TRY_CAST(RIGHT(c.CLABE, 1) AS int) THEN N'CLABE con dígito verificador inválido' " +
             "     WHEN LEFT(c.CLABE, 3) <> ISNULL(b.Clave, LEFT(c.CLABE, 3)) THEN N'La CLABE no corresponde al banco registrado' " +
             "     ELSE NULL END AS Motivo " +
             "FROM dbo.DocReciboNomina r " +
@@ -27,6 +30,10 @@ namespace NomiMex.Datos
             "OUTER APPLY (SELECT TOP 1 x.CLABE, x.BancoId, x.ClaveFormaPago FROM dbo.CatEmpleadoBancoCuenta x " +
             "             WHERE x.EmpleadoId = r.EmpleadoId AND x.Activa = 1 ORDER BY x.BancoCuentaId DESC) c " +
             "LEFT JOIN dbo.CatSatBanco b ON b.BancoId = c.BancoId " +
+            // Dígito verificador ABM (pesos 3-7-1, módulo 10), igual que Validador.EsCLABEValida, para que el lote nunca incluya una CLABE inválida
+            "OUTER APPLY (SELECT SUM(d.Producto) AS Suma FROM (SELECT (TRY_CAST(SUBSTRING(c.CLABE, n.i, 1) AS int) * " +
+            "             CASE n.i % 3 WHEN 1 THEN 3 WHEN 2 THEN 7 ELSE 1 END) % 10 AS Producto " +
+            "             FROM (VALUES (1),(2),(3),(4),(5),(6),(7),(8),(9),(10),(11),(12),(13),(14),(15),(16),(17)) n(i)) d) v " +
             "WHERE r.PeriodoId = @Periodo AND r.Estatus NOT IN ('CANCELADO','PRERECIBO') ";
 
         private const string Generar =

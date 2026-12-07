@@ -1,3 +1,4 @@
+﻿using NomiMex.Entidades.Constantes;
 using System;
 using System.Globalization;
 using System.Windows.Forms;
@@ -21,8 +22,8 @@ namespace NomiMex.Presentacion.Formularios
         {
             try
             {
-                AyudaCombos.CargarCatalogo(CmbJornada, _bll.ListarJornadas());
-                AyudaCombos.CargarCatalogo(CmbPeriodicidad, _bll.ListarPeriodicidades());
+                AyudaCombos.CargarCatalogo(cmbJornada, _bll.ListarJornadas());
+                AyudaCombos.CargarCatalogo(cmbPeriodicidad, _bll.ListarPeriodicidades());
                 Cargar();
                 Limpiar();
             }
@@ -31,35 +32,35 @@ namespace NomiMex.Presentacion.Formularios
 
         private void Cargar()
         {
-            DgvTurnos.DataSource = _bll.Listar();
-            DgvTurnos.ClearSelection();
+            dgvTurnos.DataSource = _bll.Listar();
+            dgvTurnos.ClearSelection();
         }
 
         private void Limpiar()
         {
             _turnoId = 0;
-            TxtDescripcion.Clear();
-            NudHoras.Value = 8m;
-            TxtInicio.Clear();
-            TxtFin.Clear();
-            ChkActivo.Checked = true;
-            AyudaCombos.SeleccionarId(CmbJornada, null);
-            AyudaCombos.SeleccionarId(CmbPeriodicidad, null);
-            DgvTurnos.ClearSelection();
+            txtDescripcion.Clear();
+            nudHoras.Value = 8m;
+            txtInicio.Clear();
+            txtFin.Clear();
+            chkActivo.Checked = true;
+            AyudaCombos.SeleccionarId(cmbJornada, null);
+            AyudaCombos.SeleccionarId(cmbPeriodicidad, null);
+            dgvTurnos.ClearSelection();
         }
 
         private void GridTurnos_SelectionChanged(object sender, EventArgs e)
         {
-            CatTurno turno = DgvTurnos.SelectedRows.Count == 0 ? null : DgvTurnos.SelectedRows[0].DataBoundItem as CatTurno;
+            CatTurno turno = dgvTurnos.SelectedRows.Count == 0 ? null : dgvTurnos.SelectedRows[0].DataBoundItem as CatTurno;
             if (turno == null) return;
             _turnoId = turno.TurnoId;
-            TxtDescripcion.Text = turno.Descripcion;
-            NudHoras.Value = turno.Horas;
-            TxtInicio.Text = MostrarHora(turno.HoraInicio);
-            TxtFin.Text = MostrarHora(turno.HoraFin);
-            ChkActivo.Checked = turno.Activo;
-            AyudaCombos.SeleccionarId(CmbJornada, turno.TipoJornadaId);
-            AyudaCombos.SeleccionarId(CmbPeriodicidad, turno.PeriodicidadPagoId);
+            txtDescripcion.Text = turno.Descripcion;
+            nudHoras.Value = turno.Horas;
+            txtInicio.Text = MostrarHora(turno.HoraInicio);
+            txtFin.Text = MostrarHora(turno.HoraFin);
+            chkActivo.Checked = turno.Activo;
+            AyudaCombos.SeleccionarId(cmbJornada, turno.TipoJornadaId);
+            AyudaCombos.SeleccionarId(cmbPeriodicidad, turno.PeriodicidadPagoId);
         }
 
         private static string MostrarHora(TimeSpan? hora)
@@ -82,14 +83,18 @@ namespace NomiMex.Presentacion.Formularios
             return valor;
         }
 
-        private void BtnNuevo_Click(object sender, EventArgs e)
+        private void btnNuevo_Click(object sender, EventArgs e)
         {
+
+            if (!Permisos.Verificar(ModuloSistema.Configuracion, AccionSistema.Escribir, "Turnos")) return;
             Limpiar();
-            TxtDescripcion.Focus();
+            txtDescripcion.Focus();
         }
 
-        private void BtnGuardar_Click(object sender, EventArgs e)
+        private void btnGuardar_Click(object sender, EventArgs e)
         {
+
+            if (!Permisos.Verificar(ModuloSistema.Configuracion, AccionSistema.Escribir, "Turnos")) return;
             try
             {
                 if (_turnoId > 0 && !Mensajes.Confirmar(
@@ -98,13 +103,13 @@ namespace NomiMex.Presentacion.Formularios
                 _bll.Guardar(new CatTurno
                 {
                     TurnoId = _turnoId,
-                    Descripcion = TxtDescripcion.Text,
-                    Horas = NudHoras.Value,
-                    TipoJornadaId = AyudaCombos.Id(CmbJornada),
-                    PeriodicidadPagoId = AyudaCombos.Id(CmbPeriodicidad),
-                    HoraInicio = LeerHora(TxtInicio.Text, "Hora de inicio"),
-                    HoraFin = LeerHora(TxtFin.Text, "Hora de fin"),
-                    Activo = ChkActivo.Checked
+                    Descripcion = txtDescripcion.Text,
+                    Horas = nudHoras.Value,
+                    TipoJornadaId = AyudaCombos.Id(cmbJornada),
+                    PeriodicidadPagoId = AyudaCombos.Id(cmbPeriodicidad),
+                    HoraInicio = LeerHora(txtInicio.Text, "Hora de inicio"),
+                    HoraFin = LeerHora(txtFin.Text, "Hora de fin"),
+                    Activo = chkActivo.Checked
                 });
                 Cargar();
                 Limpiar();

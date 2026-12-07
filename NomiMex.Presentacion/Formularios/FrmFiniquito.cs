@@ -55,6 +55,49 @@ namespace NomiMex.Presentacion.Formularios
                 tabResultados.SelectedTab = tabHistorial;
             }
             CargarHistorial();
+            if (!_empleadoActivo)
+            {
+                // Empleado ya dado de baja: se permite generar o revisar su movimiento IMSS con la última fecha de baja
+                FiniquitoListado ultimo = (dgvHistorial.DataSource as List<FiniquitoListado>)?.OrderByDescending(f => f.FechaBaja).FirstOrDefault();
+                _fechaBajaImss = ultimo?.FechaBaja;
+            }
+            ActualizarPasos();
+        }
+
+        private DateTime? _fechaBajaImss;
+
+        private void ActualizarPasos()
+        {
+            int actual = _fechaBajaImss.HasValue ? 4 : _calculo == null ? 1 : 3;
+            MarcarPaso(lblPaso1, 1, actual);
+            MarcarPaso(lblPaso2, 2, actual);
+            MarcarPaso(lblPaso3, 3, actual);
+            MarcarPaso(lblPaso4, 4, actual);
+            btnMovimientoImss.Enabled = _fechaBajaImss.HasValue;
+        }
+
+        private static void MarcarPaso(Label paso, int numero, int actual)
+        {
+            bool hecho = numero < actual;
+            bool vigente = numero == actual;
+            paso.BackColor = vigente ? Color.FromArgb(15, 44, 89) : hecho ? Color.FromArgb(220, 242, 233) : Color.FromArgb(244, 246, 249);
+            paso.ForeColor = vigente ? Color.White : hecho ? Color.FromArgb(0, 135, 90) : Color.DimGray;
+            string texto = paso.Text.TrimStart('✓', ' ');
+            paso.Text = hecho ? "✓ " + texto : texto;
+        }
+
+        private void btnMovimientoImss_Click(object sender, EventArgs e)
+        {
+            if (!_fechaBajaImss.HasValue) return;
+            try
+            {
+                using (FrmMovimientosImss frm = new FrmMovimientosImss(_fechaBajaImss.Value, _empleadoId))
+                    frm.ShowDialog(this);
+            }
+            catch (Exception ex)
+            {
+                Mensajes.Mostrar(ex, Titulo);
+            }
         }
 
         #region Cálculo y registro
@@ -120,6 +163,7 @@ namespace NomiMex.Presentacion.Formularios
                                ", separación " + Moneda(calculo, c => c.IsrSeparacion) + ")";
             lblTotalNeto.Text = "Neto a pagar: " + Moneda(calculo, c => c.TotalNeto);
             btnRegistrar.Enabled = calculo != null && _empleadoActivo;
+            ActualizarPasos();
         }
 
         private static string Moneda(ResultadoCalculoFiniquito calculo, Func<ResultadoCalculoFiniquito, decimal> valor)
@@ -130,7 +174,7 @@ namespace NomiMex.Presentacion.Formularios
         private void btnRegistrar_Click(object sender, EventArgs e)
         {
             if (_calculo == null) return;
-            if (!Mensajes.Confirmar("Se registrará la baja " + _calculo.TipoBaja + " al " + _calculo.FechaBaja.ToString("dd/MM/yyyy") +
+            if (!Mensajes.ConfirmarAccionCritica("Se registrará la baja " + _calculo.TipoBaja + " al " + _calculo.FechaBaja.ToString("dd/MM/yyyy") +
                                     " con un neto de " + _calculo.TotalNeto.ToString("C2") + ".\n\nEl empleado pasará a BAJA, su contrato " +
                                     "se cerrará y su crédito INFONAVIT se suspenderá. ¿Desea continuar?", Titulo))
                 return;
@@ -139,11 +183,15 @@ namespace NomiMex.Presentacion.Formularios
                 Cursor = Cursors.WaitCursor;
                 _prestacionesBll.RegistrarFiniquito(_calculo, txtObservaciones.Text.Trim());
                 BajaRegistrada = true;
+                _fechaBajaImss = _calculo.FechaBaja;
                 grpCaptura.Enabled = false;
                 btnRegistrar.Enabled = false;
                 CargarHistorial();
                 tabResultados.SelectedTab = tabHistorial;
-                Mensajes.Informacion("La baja y el finiquito se registraron correctamente.", Titulo);
+                ActualizarPasos();
+                if (Mensajes.Confirmar("La baja y el finiquito se registraron correctamente.\n\n" +
+                                       "¿Desea generar ahora el movimiento de baja IMSS (IDSE) del empleado?", Titulo))
+                    btnMovimientoImss_Click(sender, e);
             }
             catch (Exception ex)
             {

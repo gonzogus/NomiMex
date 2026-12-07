@@ -1,3 +1,4 @@
+﻿using NomiMex.Entidades.Constantes;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -197,6 +198,8 @@ namespace NomiMex.Presentacion.Formularios
 
         private void btnNuevoPeriodo_Click(object sender, EventArgs e)
         {
+
+            if (!Permisos.Verificar(ModuloSistema.Periodos, AccionSistema.Escribir, "Aguinaldo")) return;
             int empresaId = EmpresaSeleccionada();
             if (empresaId <= 0)
             {
@@ -239,6 +242,8 @@ namespace NomiMex.Presentacion.Formularios
 
         private void btnCalcular_Click(object sender, EventArgs e)
         {
+
+            if (!Permisos.Verificar(ModuloSistema.Nomina, AccionSistema.Calcular, "Aguinaldo")) return;
             Calcular(true);
         }
 
@@ -328,6 +333,8 @@ namespace NomiMex.Presentacion.Formularios
 
         private void btnEnviarNomina_Click(object sender, EventArgs e)
         {
+
+            if (!Permisos.Verificar(ModuloSistema.Nomina, AccionSistema.Escribir, "Aguinaldo")) return;
             ItemCatalogo periodo = PeriodoSeleccionado();
             if (periodo == null)
             {

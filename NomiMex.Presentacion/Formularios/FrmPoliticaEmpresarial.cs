@@ -1,4 +1,4 @@
-using NomiMex.Entidades.Constantes;
+﻿using NomiMex.Entidades.Constantes;
 using NomiMex.Entidades.Vistas;
 using NomiMex.Negocio;
 using System;
@@ -42,7 +42,7 @@ namespace NomiMex.Presentacion.Formularios
                 dgvVigencias.DataSource = vigencias;
                 PoliticaEmpresarial actual = vigencias.FirstOrDefault(v => v.Activa);
                 if (actual != null) MostrarEnCaptura(actual);
-                else BtnMinimosLey_Click(this, EventArgs.Empty);
+                else btnMinimosLey_Click(this, EventArgs.Empty);
             }
             catch (Exception ex)
             {
@@ -50,7 +50,7 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void DgvVigencias_SelectionChanged(object sender, EventArgs e)
+        private void dgvVigencias_SelectionChanged(object sender, EventArgs e)
         {
             PoliticaEmpresarial seleccion = dgvVigencias.CurrentRow?.DataBoundItem as PoliticaEmpresarial;
             if (seleccion != null) MostrarEnCaptura(seleccion);
@@ -75,14 +75,14 @@ namespace NomiMex.Presentacion.Formularios
             control.Value = Math.Min(control.Maximum, Math.Max(control.Minimum, valor));
         }
 
-        private void BtnMinimosLey_Click(object sender, EventArgs e)
+        private void btnMinimosLey_Click(object sender, EventArgs e)
         {
             foreach (NumericUpDown control in new[] { nudAguinaldo, nudPrimaVacacional, nudPrimaAntiguedad, nudTopeAntiguedad,
                 nudHEDoble, nudHETriple, nudFestivo, nudPrimaDominical, nudIndem3Meses, nudIndem20Dias })
                 control.Value = control.Minimum;
         }
 
-        private void BtnRegistrar_Click(object sender, EventArgs e)
+        private void btnRegistrar_Click(object sender, EventArgs e)
         {
             try
             {

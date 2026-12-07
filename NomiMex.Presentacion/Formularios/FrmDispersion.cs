@@ -1,5 +1,6 @@
-using NomiMex.Entidades.Vistas;
+﻿using NomiMex.Entidades.Vistas;
 using NomiMex.Negocio;
+using NomiMex.Entidades.Constantes;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -77,8 +78,11 @@ namespace NomiMex.Presentacion.Formularios
             _vista = _bll.Previsualizar(_empresaId, periodo.PeriodoId);
             dgvVistaPrevia.DataSource = _vista;
             var incluidos = _vista.Where(r => r.Incluido).ToList();
-            lblResumen.Text = string.Format("Incluidos: {0} por {1:C2}   ·   Excluidos: {2}",
-                incluidos.Count, incluidos.Sum(r => r.NetoPagar), _vista.Count - incluidos.Count);
+            string desglose = string.Join(", ", _vista.Where(r => !r.Incluido).GroupBy(r => r.Motivo)
+                .OrderByDescending(g => g.Count()).Select(g => g.Count() + " " + g.Key.ToLowerInvariant()));
+            lblResumen.Text = string.Format("Incluidos: {0} por {1:C2}   ·   Excluidos: {2}{3}",
+                incluidos.Count, incluidos.Sum(r => r.NetoPagar), _vista.Count - incluidos.Count,
+                desglose.Length == 0 ? string.Empty : " (" + desglose + ")");
             dgvLotes.DataSource = _bll.ListarLotes(_empresaId, periodo.PeriodoId);
             ActualizarBotones();
         }
@@ -108,6 +112,8 @@ namespace NomiMex.Presentacion.Formularios
 
         private void btnGenerar_Click(object sender, EventArgs e)
         {
+
+            if (!Permisos.Verificar(ModuloSistema.Nomina, AccionSistema.Autorizar, Titulo)) return;
             try
             {
                 PeriodoResumen periodo = PeriodoActual;
@@ -150,7 +156,11 @@ namespace NomiMex.Presentacion.Formularios
             try
             {
                 DispersionLote lote = LoteActual;
-                if (lote == null || !Mensajes.Confirmar(pregunta, Titulo)) return;
+                if (lote == null || !Permisos.Verificar(ModuloSistema.Nomina, AccionSistema.Autorizar, Titulo)) return;
+                bool confirmado = estatus == "CANCELADO"
+                    ? Mensajes.ConfirmarAccionCritica(pregunta, Titulo)
+                    : Mensajes.Confirmar(pregunta, Titulo);
+                if (!confirmado) return;
                 _bll.CambiarEstatus(_empresaId, lote.DispersionId, estatus);
                 Refrescar();
                 SeleccionarLote(lote.DispersionId);

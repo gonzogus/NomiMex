@@ -16,6 +16,8 @@ namespace NomiMex.Presentacion.Formularios
     /// </summary>
     public partial class FrmCatSatCatalogos : Form
     {
+        private const int UmbralCatalogoGrande = 10000;
+
         private readonly CatalogoSatBLL _bll = new CatalogoSatBLL();
         private DataTable _datosActuales;
         private bool _cargando;
@@ -30,7 +32,7 @@ namespace NomiMex.Presentacion.Formularios
         {
             try
             {
-                BtnImportarExcel.Enabled = ControlAcceso.Puede(ModuloSistema.Configuracion, AccionSistema.Escribir);
+                btnImportarExcel.Enabled = ControlAcceso.Puede(ModuloSistema.Configuracion, AccionSistema.Escribir);
                 CargarCatalogos();
             }
             catch (Exception ex)
@@ -42,55 +44,89 @@ namespace NomiMex.Presentacion.Formularios
         private void CargarCatalogos()
         {
             _cargando = true;
-            CmbCatalogosSat.DataSource = _bll.ListarCatalogos();
-            CmbCatalogosSat.DisplayMember = "Nombre";
-            CmbCatalogosSat.ValueMember = "Clave";
-            CmbCatalogosSat.SelectedIndex = CmbCatalogosSat.Items.Count > 0 ? 0 : -1;
+            cmbCatalogosSat.DataSource = _bll.ListarCatalogos();
+            cmbCatalogosSat.DisplayMember = "Nombre";
+            cmbCatalogosSat.ValueMember = "Clave";
+            cmbCatalogosSat.SelectedIndex = cmbCatalogosSat.Items.Count > 0 ? 0 : -1;
             _cargando = false;
             CargarCatalogoSeleccionado();
         }
 
-        private void CmbCatalogosSat_SelectedIndexChanged(object sender, EventArgs e)
+        private void cmbCatalogosSat_SelectedIndexChanged(object sender, EventArgs e)
         {
             if (!_cargando)
             {
-                TxtBuscar.Clear();
+                txtBuscar.Clear();
                 CargarCatalogoSeleccionado();
             }
         }
 
         private void CargarCatalogoSeleccionado()
         {
-            CatalogoSatOpcion catalogo = CmbCatalogosSat.SelectedItem as CatalogoSatOpcion;
+            CatalogoSatOpcion catalogo = cmbCatalogosSat.SelectedItem as CatalogoSatOpcion;
             if (catalogo == null)
             {
                 return;
             }
 
+            LiberarDatos();
+
             try
             {
                 _datosActuales = _bll.ObtenerDatos(catalogo.Clave);
-                DgvCatalogosSat.DataSource = _datosActuales;
 
                 if (_datosActuales != null)
                 {
-                    DgvCatalogosSat.AutoSizeColumnsMode = _datosActuales.Columns.Count > 7
-                        ? DataGridViewAutoSizeColumnsMode.AllCells
+                    // AllCells mediría cada renglón (decenas de miles en CP o productos); basta con lo visible.
+                    dgvCatalogosSat.AutoSizeColumnsMode = _datosActuales.Columns.Count > 7
+                        ? DataGridViewAutoSizeColumnsMode.DisplayedCells
                         : DataGridViewAutoSizeColumnsMode.Fill;
                 }
 
+                dgvCatalogosSat.DataSource = _datosActuales;
                 AplicarFiltro();
             }
             catch (Exception ex)
             {
-                _datosActuales = null;
-                DgvCatalogosSat.DataSource = null;
-                LblConteo.Text = "0 registros";
+                LiberarDatos();
+                lblConteo.Text = "0 registros";
                 Mensajes.Mostrar(ex, "Catálogos del SAT");
             }
         }
 
-        private void TxtBuscar_TextChanged(object sender, EventArgs e)
+        /// <summary>
+        /// Desliga la rejilla y libera el catálogo cargado antes de consultar otro, para no retener dos tablas grandes
+        /// a la vez. Si el catálogo era grande, compacta el montón de objetos grandes para devolver la memoria.
+        /// </summary>
+        private void LiberarDatos()
+        {
+            DataTable anterior = _datosActuales;
+            _datosActuales = null;
+            dgvCatalogosSat.DataSource = null;
+            if (anterior == null)
+            {
+                return;
+            }
+
+            bool eraGrande = anterior.Rows.Count >= UmbralCatalogoGrande;
+            anterior.Clear();
+            anterior.Dispose();
+
+            if (eraGrande)
+            {
+                System.Runtime.GCSettings.LargeObjectHeapCompactionMode = System.Runtime.GCLargeObjectHeapCompactionMode.CompactOnce;
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
+                GC.Collect();
+            }
+        }
+
+        private void FrmCatSatCatalogos_FormClosed(object sender, FormClosedEventArgs e)
+        {
+            LiberarDatos();
+        }
+
+        private void txtBuscar_TextChanged(object sender, EventArgs e)
         {
             AplicarFiltro();
         }
@@ -99,11 +135,11 @@ namespace NomiMex.Presentacion.Formularios
         {
             if (_datosActuales == null)
             {
-                LblConteo.Text = "0 registros";
+                lblConteo.Text = "0 registros";
                 return;
             }
 
-            string texto = TxtBuscar.Text.Trim();
+            string texto = txtBuscar.Text.Trim();
             if (string.IsNullOrEmpty(texto))
             {
                 _datosActuales.DefaultView.RowFilter = string.Empty;
@@ -124,33 +160,51 @@ namespace NomiMex.Presentacion.Formularios
                     : string.Empty;
             }
 
-            LblConteo.Text = DgvCatalogosSat.Rows.Count + " registros";
+            lblConteo.Text = dgvCatalogosSat.Rows.Count + " registros";
         }
 
-        private void BtnImportarExcel_Click(object sender, EventArgs e)
+        private void btnImportarExcel_Click(object sender, EventArgs e)
         {
-            CatalogoSatOpcion catalogo = CmbCatalogosSat.SelectedItem as CatalogoSatOpcion;
+            CatalogoSatOpcion catalogo = cmbCatalogosSat.SelectedItem as CatalogoSatOpcion;
             if (catalogo == null)
             {
                 Mensajes.Advertencia("Seleccione primero el catálogo que desea actualizar.", "Catálogos del SAT");
                 return;
             }
 
-            if (openFileDialogExcel.ShowDialog(this) != DialogResult.OK)
+            if (ofdFileDialogExcel.ShowDialog(this) != DialogResult.OK)
             {
                 return;
             }
 
-            if (!Mensajes.Confirmar("Se actualizará el catálogo '" + catalogo.Nombre +
-                "' con el contenido del archivo seleccionado. ¿Desea continuar?", "Importar actualización"))
+            VistaPreviaImportacionSat vista;
+            try
             {
+                Cursor = Cursors.WaitCursor;
+                vista = _bll.PrevisualizarImportacion(catalogo.Clave, ofdFileDialogExcel.FileName);
+            }
+            catch (Exception ex)
+            {
+                Mensajes.Mostrar(ex, "Importar actualización");
                 return;
+            }
+            finally
+            {
+                Cursor = Cursors.Default;
+            }
+
+            using (FrmVistaPreviaImportacionSat previa = new FrmVistaPreviaImportacionSat(vista))
+            {
+                if (previa.ShowDialog(this) != DialogResult.OK)
+                {
+                    return;
+                }
             }
 
             try
             {
                 Cursor = Cursors.WaitCursor;
-                ResultadoImportacionSat resultado = _bll.ImportarActualizacion(catalogo.Clave, openFileDialogExcel.FileName);
+                ResultadoImportacionSat resultado = _bll.AplicarImportacion(vista);
                 CargarCatalogoSeleccionado();
                 Mensajes.Informacion("La actualización se aplicó correctamente.\n\n" + resultado.Resumen(),
                     "Importar actualización");
@@ -165,14 +219,14 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void DgvCatalogosSat_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
+        private void dgvCatalogosSat_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
         {
-            if (e.RowIndex < 0 || !DgvCatalogosSat.Columns.Contains("Activo"))
+            if (e.RowIndex < 0 || !dgvCatalogosSat.Columns.Contains("Activo"))
             {
                 return;
             }
 
-            object valor = DgvCatalogosSat.Rows[e.RowIndex].Cells["Activo"].Value;
+            object valor = dgvCatalogosSat.Rows[e.RowIndex].Cells["Activo"].Value;
             if (valor is bool && !(bool)valor)
             {
                 e.CellStyle.ForeColor = Color.Gray;

@@ -51,6 +51,12 @@ namespace NomiMex.Negocio
             if (lote.Estatus == "CANCELADO") throw new ExcepcionNegocio("El lote está cancelado.");
             List<DispersionRenglon> detalle = Ejecutar(() => _dal.DetalleLote(empresaId, lote.DispersionId));
             if (detalle.Count == 0) throw new ExcepcionNegocio("El lote no tiene registros en la empresa activa.");
+            List<string> invalidas = detalle.Where(d => !Validador.EsCLABEValida(d.CLABE))
+                .Select(d => d.NumeroEmpleado + " " + d.NombreEmpleado + " (" + d.CLABE + ")").ToList();
+            if (invalidas.Count > 0)
+                throw new ExcepcionNegocio("El lote contiene CLABE con dígito verificador inválido y el banco las rechazaría. " +
+                    "Cancele el lote, corrija las cuentas y genere uno nuevo:\n - " + string.Join("\n - ", invalidas.Take(15)) +
+                    (invalidas.Count > 15 ? "\n - ... y " + (invalidas.Count - 15) + " más" : string.Empty));
             string referencia = (lote.DispersionId % 10000000).ToString("0000000");
             string concepto = "NOMINA " + (periodo != null ? periodo.FechaFin.ToString("ddMMyyyy") : "");
             return LayoutsM11.GenerarDispersion(detalle, referencia, concepto);

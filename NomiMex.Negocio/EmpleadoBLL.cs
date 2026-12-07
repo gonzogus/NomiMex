@@ -50,6 +50,85 @@ namespace NomiMex.Negocio
             return expediente;
         }
 
+        /// <summary>Situación de vacaciones, créditos, incapacidades y descanso del trabajador en la empresa activa.</summary>
+        public SituacionEmpleado ObtenerSituacion(int empleadoId)
+        {
+            ControlAcceso.Exigir(ModuloSistema.Empleados, AccionSistema.Consultar);
+            int empresaId = SesionActual.ExigirEmpresaSeleccionada();
+            SituacionEmpleado situacion = Ejecutar(() => _dal.ObtenerSituacion(empresaId, empleadoId, DateTime.Today));
+            if (situacion == null)
+            {
+                throw new ExcepcionNegocio("El empleado seleccionado ya no existe en la empresa activa.");
+            }
+            return situacion;
+        }
+
+        /// <summary>Renglones legibles del resumen; marca como alerta lo que requiere atención antes de la nómina.</summary>
+        public static List<RenglonSituacion> DescribirSituacion(SituacionEmpleado s, DateTime hoy)
+        {
+            var renglones = new List<RenglonSituacion>();
+            if (s == null)
+            {
+                return renglones;
+            }
+
+            renglones.Add(new RenglonSituacion("Vacaciones",
+                s.DiasVacacionesDisponibles > 0
+                    ? s.DiasVacacionesDisponibles.ToString("0.##") + " días disponibles"
+                    : "Sin días disponibles", false));
+
+            if (s.CreditosActivos == 0)
+            {
+                renglones.Add(new RenglonSituacion("Créditos", "Sin créditos ni préstamos activos", false));
+            }
+            else
+            {
+                var partes = new List<string>();
+                if (s.CreditosInfonavit > 0) partes.Add("INFONAVIT " + s.CreditosInfonavit);
+                if (s.CreditosFonacot > 0) partes.Add("FONACOT " + s.CreditosFonacot);
+                if (s.Prestamos > 0) partes.Add("Préstamos " + s.Prestamos);
+                renglones.Add(new RenglonSituacion("Créditos",
+                    string.Join(" · ", partes) + " (saldo " + s.SaldoCreditos.ToString("C2") + ")", false));
+            }
+
+            if (s.IncapacidadVigenteHasta.HasValue && s.IncapacidadVigenteHasta.Value.Date >= hoy.Date)
+            {
+                renglones.Add(new RenglonSituacion("Incapacidad",
+                    "Vigente hasta el " + DiaSemanaISO.Texto(s.IncapacidadVigenteHasta.Value) +
+                    (string.IsNullOrWhiteSpace(s.IncapacidadVigenteTipo) ? string.Empty : " (" + s.IncapacidadVigenteTipo + ")"), true));
+            }
+            else
+            {
+                renglones.Add(new RenglonSituacion("Incapacidad",
+                    s.IncapacidadesAnio == 0
+                        ? "Sin incapacidades en " + hoy.Year
+                        : s.IncapacidadesAnio + " en " + hoy.Year + " (" + s.DiasIncapacidadAnio.ToString("0.##") + " días)", false));
+            }
+
+            if (string.IsNullOrWhiteSpace(s.Periodicidad))
+            {
+                renglones.Add(new RenglonSituacion("Descanso", "Sin contrato activo: no hay periodicidad de la cual heredar el descanso", true));
+            }
+            else if (!s.PeriodicidadConfigurada)
+            {
+                renglones.Add(new RenglonSituacion("Descanso",
+                    "La periodicidad " + s.Periodicidad + " no está configurada en la empresa", true));
+            }
+            else if (!s.DiaDescanso.HasValue)
+            {
+                renglones.Add(new RenglonSituacion("Descanso",
+                    "Heredado de " + s.Periodicidad + ": sin día de descanso fijo" + (s.CalculaSeptimoDia ? " (séptimo día activo)" : string.Empty), s.CalculaSeptimoDia));
+            }
+            else
+            {
+                renglones.Add(new RenglonSituacion("Descanso",
+                    DiaSemanaISO.Nombre(s.DiaDescanso) + ", heredado de " + s.Periodicidad +
+                    (s.CalculaSeptimoDia ? " · paga séptimo día" : string.Empty) +
+                    (s.TrabajaDomingo ? " · labora domingo (prima dominical)" : string.Empty), false));
+            }
+            return renglones;
+        }
+
         /// <summary>
         /// Calcula factor de integración, SDI y SBC con las fórmulas INTEGRACION_* del catálogo y la política empresarial
         /// vigente hoy (días de aguinaldo y prima vacacional), los días de vacaciones de la antigüedad y la UMA vigente.

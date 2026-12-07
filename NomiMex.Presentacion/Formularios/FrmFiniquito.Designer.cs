@@ -6,7 +6,7 @@ namespace NomiMex.Presentacion.Formularios
     {
         private System.ComponentModel.IContainer components = null;
 
-        private Panel pnlHeader;
+        private Panel pnlEncabezado;
         private Label lblTitulo;
         private Label lblSubtitulo;
 
@@ -67,6 +67,14 @@ namespace NomiMex.Presentacion.Formularios
         private Panel pnlBotones;
         private Label lblNota;
         private Button btnCerrar;
+        private Button btnMovimientoImss;
+
+        private FlowLayoutPanel pnlPasos;
+        private Label lblPaso1;
+        private Label lblPaso2;
+        private Label lblPaso3;
+        private Label lblPaso4;
+        private System.Windows.Forms.Panel pnlLineaEncabezado;
 
         protected override void Dispose(bool disposing)
         {
@@ -82,7 +90,14 @@ namespace NomiMex.Presentacion.Formularios
             System.Windows.Forms.DataGridViewCellStyle estiloMoneda = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle estiloDias = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle estiloFecha = new System.Windows.Forms.DataGridViewCellStyle();
-            this.pnlHeader = new System.Windows.Forms.Panel();
+            this.pnlLineaEncabezado = new System.Windows.Forms.Panel();
+            this.pnlEncabezado = new System.Windows.Forms.Panel();
+            this.pnlPasos = new System.Windows.Forms.FlowLayoutPanel();
+            this.lblPaso1 = new System.Windows.Forms.Label();
+            this.lblPaso2 = new System.Windows.Forms.Label();
+            this.lblPaso3 = new System.Windows.Forms.Label();
+            this.lblPaso4 = new System.Windows.Forms.Label();
+            this.btnMovimientoImss = new System.Windows.Forms.Button();
             this.lblSubtitulo = new System.Windows.Forms.Label();
             this.lblTitulo = new System.Windows.Forms.Label();
             this.grpCaptura = new System.Windows.Forms.GroupBox();
@@ -139,7 +154,8 @@ namespace NomiMex.Presentacion.Formularios
             this.pnlBotones = new System.Windows.Forms.Panel();
             this.lblNota = new System.Windows.Forms.Label();
             this.btnCerrar = new System.Windows.Forms.Button();
-            this.pnlHeader.SuspendLayout();
+            this.pnlEncabezado.SuspendLayout();
+            this.pnlPasos.SuspendLayout();
             this.grpCaptura.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.nudDiasPendientes)).BeginInit();
             this.tabResultados.SuspendLayout();
@@ -161,38 +177,100 @@ namespace NomiMex.Presentacion.Formularios
             estiloDias.Format = "N4";
             estiloFecha.Format = "dd/MM/yyyy";
             //
-            // pnlHeader
+            // pnlEncabezado
             //
-            this.pnlHeader.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(44)))), ((int)(((byte)(89)))));
-            this.pnlHeader.Controls.Add(this.lblSubtitulo);
-            this.pnlHeader.Controls.Add(this.lblTitulo);
-            this.pnlHeader.Dock = System.Windows.Forms.DockStyle.Top;
-            this.pnlHeader.Location = new System.Drawing.Point(0, 0);
-            this.pnlHeader.Name = "pnlHeader";
-            this.pnlHeader.Size = new System.Drawing.Size(1100, 58);
-            this.pnlHeader.TabIndex = 4;
+            this.pnlEncabezado.Controls.Add(this.pnlLineaEncabezado);
+            this.pnlEncabezado.Controls.Add(this.lblSubtitulo);
+            this.pnlEncabezado.Controls.Add(this.lblTitulo);
+            this.pnlEncabezado.Dock = System.Windows.Forms.DockStyle.Top;
+            this.pnlEncabezado.Location = new System.Drawing.Point(0, 0);
+            this.pnlEncabezado.Name = "pnlEncabezado";
+            this.pnlEncabezado.TabIndex = 0;
+            this.pnlEncabezado.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(44)))), ((int)(((byte)(89)))));
+            this.pnlEncabezado.Size = new System.Drawing.Size(1100, 64);
+            this.pnlLineaEncabezado.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(135)))), ((int)(((byte)(90)))));
+            this.pnlLineaEncabezado.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.pnlLineaEncabezado.Location = new System.Drawing.Point(0, 61);
+            this.pnlLineaEncabezado.Name = "pnlLineaEncabezado";
+            this.pnlLineaEncabezado.Size = new System.Drawing.Size(1100, 3);
+            this.pnlLineaEncabezado.TabIndex = 2;
             //
             // lblSubtitulo
             //
             this.lblSubtitulo.AutoSize = true;
-            this.lblSubtitulo.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            this.lblSubtitulo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(210)))), ((int)(((byte)(224)))), ((int)(((byte)(245)))));
-            this.lblSubtitulo.Location = new System.Drawing.Point(15, 34);
             this.lblSubtitulo.Name = "lblSubtitulo";
             this.lblSubtitulo.Size = new System.Drawing.Size(700, 15);
             this.lblSubtitulo.TabIndex = 0;
             this.lblSubtitulo.Text = "LFT Arts. 50, 76, 80, 87, 162 · LISR Arts. 93 y 96 · Importes calculados con las fórmulas FINIQUITO_* del catálogo (CatFormulaCalculo)";
+            this.lblSubtitulo.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.lblSubtitulo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(203)))), ((int)(((byte)(213)))), ((int)(((byte)(225)))));
+            this.lblSubtitulo.Location = new System.Drawing.Point(21, 38);
             //
             // lblTitulo
             //
             this.lblTitulo.AutoSize = true;
-            this.lblTitulo.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
-            this.lblTitulo.ForeColor = System.Drawing.Color.White;
-            this.lblTitulo.Location = new System.Drawing.Point(14, 8);
             this.lblTitulo.Name = "lblTitulo";
             this.lblTitulo.Size = new System.Drawing.Size(300, 25);
             this.lblTitulo.TabIndex = 1;
             this.lblTitulo.Text = "Baja, finiquito y liquidación";
+            this.lblTitulo.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
+            this.lblTitulo.ForeColor = System.Drawing.Color.White;
+            this.lblTitulo.Location = new System.Drawing.Point(20, 8);
+            //
+            // pnlPasos
+            //
+            this.pnlPasos.BackColor = System.Drawing.Color.White;
+            this.pnlPasos.Controls.Add(this.lblPaso1);
+            this.pnlPasos.Controls.Add(this.lblPaso2);
+            this.pnlPasos.Controls.Add(this.lblPaso3);
+            this.pnlPasos.Controls.Add(this.lblPaso4);
+            this.pnlPasos.Dock = System.Windows.Forms.DockStyle.Top;
+            this.pnlPasos.Location = new System.Drawing.Point(0, 58);
+            this.pnlPasos.Name = "pnlPasos";
+            this.pnlPasos.Padding = new System.Windows.Forms.Padding(10, 5, 10, 5);
+            this.pnlPasos.Size = new System.Drawing.Size(1100, 38);
+            this.pnlPasos.TabIndex = 1;
+            this.pnlPasos.WrapContents = false;
+            //
+            // lblPaso1
+            //
+            this.lblPaso1.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.lblPaso1.Margin = new System.Windows.Forms.Padding(0, 0, 6, 0);
+            this.lblPaso1.Name = "lblPaso1";
+            this.lblPaso1.Size = new System.Drawing.Size(250, 28);
+            this.lblPaso1.TabIndex = 0;
+            this.lblPaso1.Text = "1. Datos de la baja";
+            this.lblPaso1.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            //
+            // lblPaso2
+            //
+            this.lblPaso2.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.lblPaso2.Margin = new System.Windows.Forms.Padding(0, 0, 6, 0);
+            this.lblPaso2.Name = "lblPaso2";
+            this.lblPaso2.Size = new System.Drawing.Size(250, 28);
+            this.lblPaso2.TabIndex = 1;
+            this.lblPaso2.Text = "2. Revisar partes proporcionales y topes";
+            this.lblPaso2.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            //
+            // lblPaso3
+            //
+            this.lblPaso3.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.lblPaso3.Margin = new System.Windows.Forms.Padding(0, 0, 6, 0);
+            this.lblPaso3.Name = "lblPaso3";
+            this.lblPaso3.Size = new System.Drawing.Size(250, 28);
+            this.lblPaso3.TabIndex = 2;
+            this.lblPaso3.Text = "3. Registrar baja y finiquito";
+            this.lblPaso3.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            //
+            // lblPaso4
+            //
+            this.lblPaso4.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.lblPaso4.Margin = new System.Windows.Forms.Padding(0);
+            this.lblPaso4.Name = "lblPaso4";
+            this.lblPaso4.Size = new System.Drawing.Size(250, 28);
+            this.lblPaso4.TabIndex = 3;
+            this.lblPaso4.Text = "4. Movimiento de baja IMSS";
+            this.lblPaso4.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             //
             // grpCaptura
             //
@@ -217,7 +295,7 @@ namespace NomiMex.Presentacion.Formularios
             this.grpCaptura.Name = "grpCaptura";
             this.grpCaptura.Padding = new System.Windows.Forms.Padding(10, 3, 10, 3);
             this.grpCaptura.Size = new System.Drawing.Size(1100, 132);
-            this.grpCaptura.TabIndex = 0;
+            this.grpCaptura.TabIndex = 2;
             this.grpCaptura.TabStop = false;
             this.grpCaptura.Text = "1. Datos de la baja";
             //
@@ -338,19 +416,19 @@ namespace NomiMex.Presentacion.Formularios
             //
             // btnCalcular
             //
-            this.btnCalcular.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(37)))), ((int)(((byte)(99)))), ((int)(((byte)(235)))));
-            this.btnCalcular.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnCalcular.FlatAppearance.BorderSize = 0;
-            this.btnCalcular.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnCalcular.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.btnCalcular.ForeColor = System.Drawing.Color.White;
             this.btnCalcular.Location = new System.Drawing.Point(930, 22);
             this.btnCalcular.Name = "btnCalcular";
             this.btnCalcular.Size = new System.Drawing.Size(150, 30);
             this.btnCalcular.TabIndex = 10;
             this.btnCalcular.Text = "Calcular";
-            this.btnCalcular.UseVisualStyleBackColor = false;
             this.btnCalcular.Click += new System.EventHandler(this.btnCalcular_Click);
+            this.btnCalcular.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(43)))), ((int)(((byte)(108)))), ((int)(((byte)(176)))));
+            this.btnCalcular.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnCalcular.FlatAppearance.BorderSize = 0;
+            this.btnCalcular.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnCalcular.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.btnCalcular.ForeColor = System.Drawing.Color.White;
+            this.btnCalcular.UseVisualStyleBackColor = false;
             //
             // lblObservaciones
             //
@@ -374,20 +452,20 @@ namespace NomiMex.Presentacion.Formularios
             //
             // btnRegistrar
             //
-            this.btnRegistrar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(38)))), ((int)(((byte)(38)))));
-            this.btnRegistrar.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnRegistrar.Enabled = false;
-            this.btnRegistrar.FlatAppearance.BorderSize = 0;
-            this.btnRegistrar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnRegistrar.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.btnRegistrar.ForeColor = System.Drawing.Color.White;
             this.btnRegistrar.Location = new System.Drawing.Point(930, 88);
             this.btnRegistrar.Name = "btnRegistrar";
             this.btnRegistrar.Size = new System.Drawing.Size(150, 30);
             this.btnRegistrar.TabIndex = 13;
             this.btnRegistrar.Text = "Registrar baja";
-            this.btnRegistrar.UseVisualStyleBackColor = false;
             this.btnRegistrar.Click += new System.EventHandler(this.btnRegistrar_Click);
+            this.btnRegistrar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(185)))), ((int)(((byte)(28)))), ((int)(((byte)(28)))));
+            this.btnRegistrar.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnRegistrar.FlatAppearance.BorderSize = 0;
+            this.btnRegistrar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnRegistrar.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.btnRegistrar.ForeColor = System.Drawing.Color.White;
+            this.btnRegistrar.UseVisualStyleBackColor = false;
             //
             // tabResultados
             //
@@ -399,7 +477,7 @@ namespace NomiMex.Presentacion.Formularios
             this.tabResultados.Name = "tabResultados";
             this.tabResultados.SelectedIndex = 0;
             this.tabResultados.Size = new System.Drawing.Size(1100, 420);
-            this.tabResultados.TabIndex = 1;
+            this.tabResultados.TabIndex = 3;
             //
             // tabCalculo
             //
@@ -416,12 +494,8 @@ namespace NomiMex.Presentacion.Formularios
             //
             // dgvDetalle
             //
-            this.dgvDetalle.AllowUserToAddRows = false;
-            this.dgvDetalle.AllowUserToDeleteRows = false;
             this.dgvDetalle.AutoGenerateColumns = false;
             this.dgvDetalle.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
-            this.dgvDetalle.BackgroundColor = System.Drawing.Color.White;
-            this.dgvDetalle.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dgvDetalle.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
             this.colConcepto,
             this.colDiasBase,
@@ -433,10 +507,32 @@ namespace NomiMex.Presentacion.Formularios
             this.dgvDetalle.Location = new System.Drawing.Point(6, 6);
             this.dgvDetalle.Name = "dgvDetalle";
             this.dgvDetalle.ReadOnly = true;
-            this.dgvDetalle.RowHeadersVisible = false;
-            this.dgvDetalle.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.dgvDetalle.Size = new System.Drawing.Size(1080, 246);
             this.dgvDetalle.TabIndex = 0;
+            this.dgvDetalle.AllowUserToResizeRows = false;
+            this.dgvDetalle.BackgroundColor = System.Drawing.Color.White;
+            this.dgvDetalle.BorderStyle = System.Windows.Forms.BorderStyle.None;
+            this.dgvDetalle.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.SingleHorizontal;
+            this.dgvDetalle.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
+            this.dgvDetalle.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            this.dgvDetalle.EnableHeadersVisualStyles = false;
+            this.dgvDetalle.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(226)))), ((int)(((byte)(232)))), ((int)(((byte)(240)))));
+            this.dgvDetalle.RowHeadersVisible = false;
+            this.dgvDetalle.RowTemplate.Height = 28;
+            this.dgvDetalle.AllowUserToAddRows = false;
+            this.dgvDetalle.AllowUserToDeleteRows = false;
+            this.dgvDetalle.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+            this.dgvDetalle.ColumnHeadersDefaultCellStyle.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(44)))), ((int)(((byte)(89)))));
+            this.dgvDetalle.ColumnHeadersDefaultCellStyle.ForeColor = System.Drawing.Color.White;
+            this.dgvDetalle.ColumnHeadersDefaultCellStyle.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.dgvDetalle.ColumnHeadersDefaultCellStyle.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(44)))), ((int)(((byte)(89)))));
+            this.dgvDetalle.ColumnHeadersDefaultCellStyle.SelectionForeColor = System.Drawing.Color.White;
+            this.dgvDetalle.DefaultCellStyle.BackColor = System.Drawing.Color.White;
+            this.dgvDetalle.DefaultCellStyle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.dgvDetalle.DefaultCellStyle.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.dgvDetalle.DefaultCellStyle.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(43)))), ((int)(((byte)(108)))), ((int)(((byte)(176)))));
+            this.dgvDetalle.DefaultCellStyle.SelectionForeColor = System.Drawing.Color.White;
+            this.dgvDetalle.AlternatingRowsDefaultCellStyle.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(244)))), ((int)(((byte)(246)))), ((int)(((byte)(249)))));
             //
             // colConcepto
             //
@@ -500,7 +596,7 @@ namespace NomiMex.Presentacion.Formularios
             //
             // pnlTotales
             //
-            this.pnlTotales.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(241)))), ((int)(((byte)(245)))), ((int)(((byte)(249)))));
+            this.pnlTotales.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(244)))), ((int)(((byte)(246)))), ((int)(((byte)(249)))));
             this.pnlTotales.Controls.Add(this.lblAntiguedad);
             this.pnlTotales.Controls.Add(this.lblTotalBruto);
             this.pnlTotales.Controls.Add(this.lblTotalExentoGravado);
@@ -571,12 +667,8 @@ namespace NomiMex.Presentacion.Formularios
             //
             // dgvHistorial
             //
-            this.dgvHistorial.AllowUserToAddRows = false;
-            this.dgvHistorial.AllowUserToDeleteRows = false;
             this.dgvHistorial.AutoGenerateColumns = false;
             this.dgvHistorial.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
-            this.dgvHistorial.BackgroundColor = System.Drawing.Color.White;
-            this.dgvHistorial.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dgvHistorial.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
             this.colHisFecha,
             this.colHisTipo,
@@ -591,15 +683,38 @@ namespace NomiMex.Presentacion.Formularios
             this.dgvHistorial.MultiSelect = false;
             this.dgvHistorial.Name = "dgvHistorial";
             this.dgvHistorial.ReadOnly = true;
-            this.dgvHistorial.RowHeadersVisible = false;
-            this.dgvHistorial.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.dgvHistorial.Size = new System.Drawing.Size(1080, 180);
             this.dgvHistorial.TabIndex = 1;
             this.dgvHistorial.SelectionChanged += new System.EventHandler(this.dgvHistorial_SelectionChanged);
+            this.dgvHistorial.AllowUserToResizeRows = false;
+            this.dgvHistorial.BackgroundColor = System.Drawing.Color.White;
+            this.dgvHistorial.BorderStyle = System.Windows.Forms.BorderStyle.None;
+            this.dgvHistorial.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.SingleHorizontal;
+            this.dgvHistorial.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
+            this.dgvHistorial.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            this.dgvHistorial.EnableHeadersVisualStyles = false;
+            this.dgvHistorial.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(226)))), ((int)(((byte)(232)))), ((int)(((byte)(240)))));
+            this.dgvHistorial.RowHeadersVisible = false;
+            this.dgvHistorial.RowTemplate.Height = 28;
+            this.dgvHistorial.AllowUserToAddRows = false;
+            this.dgvHistorial.AllowUserToDeleteRows = false;
+            this.dgvHistorial.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+            this.dgvHistorial.ColumnHeadersDefaultCellStyle.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(44)))), ((int)(((byte)(89)))));
+            this.dgvHistorial.ColumnHeadersDefaultCellStyle.ForeColor = System.Drawing.Color.White;
+            this.dgvHistorial.ColumnHeadersDefaultCellStyle.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.dgvHistorial.ColumnHeadersDefaultCellStyle.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(44)))), ((int)(((byte)(89)))));
+            this.dgvHistorial.ColumnHeadersDefaultCellStyle.SelectionForeColor = System.Drawing.Color.White;
+            this.dgvHistorial.DefaultCellStyle.BackColor = System.Drawing.Color.White;
+            this.dgvHistorial.DefaultCellStyle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.dgvHistorial.DefaultCellStyle.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.dgvHistorial.DefaultCellStyle.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(43)))), ((int)(((byte)(108)))), ((int)(((byte)(176)))));
+            this.dgvHistorial.DefaultCellStyle.SelectionForeColor = System.Drawing.Color.White;
+            this.dgvHistorial.AlternatingRowsDefaultCellStyle.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(244)))), ((int)(((byte)(246)))), ((int)(((byte)(249)))));
             //
             // colHisFecha
             //
             this.colHisFecha.DataPropertyName = "FechaBaja";
+            estiloFecha.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
             this.colHisFecha.DefaultCellStyle = estiloFecha;
             this.colHisFecha.HeaderText = "Fecha de baja";
             this.colHisFecha.Name = "colHisFecha";
@@ -661,12 +776,8 @@ namespace NomiMex.Presentacion.Formularios
             //
             // dgvHistorialDetalle
             //
-            this.dgvHistorialDetalle.AllowUserToAddRows = false;
-            this.dgvHistorialDetalle.AllowUserToDeleteRows = false;
             this.dgvHistorialDetalle.AutoGenerateColumns = false;
             this.dgvHistorialDetalle.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
-            this.dgvHistorialDetalle.BackgroundColor = System.Drawing.Color.White;
-            this.dgvHistorialDetalle.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dgvHistorialDetalle.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
             this.colHdConcepto,
             this.colHdDias,
@@ -678,9 +789,32 @@ namespace NomiMex.Presentacion.Formularios
             this.dgvHistorialDetalle.Location = new System.Drawing.Point(6, 226);
             this.dgvHistorialDetalle.Name = "dgvHistorialDetalle";
             this.dgvHistorialDetalle.ReadOnly = true;
-            this.dgvHistorialDetalle.RowHeadersVisible = false;
             this.dgvHistorialDetalle.Size = new System.Drawing.Size(1080, 160);
             this.dgvHistorialDetalle.TabIndex = 2;
+            this.dgvHistorialDetalle.AllowUserToResizeRows = false;
+            this.dgvHistorialDetalle.BackgroundColor = System.Drawing.Color.White;
+            this.dgvHistorialDetalle.BorderStyle = System.Windows.Forms.BorderStyle.None;
+            this.dgvHistorialDetalle.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.SingleHorizontal;
+            this.dgvHistorialDetalle.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
+            this.dgvHistorialDetalle.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            this.dgvHistorialDetalle.EnableHeadersVisualStyles = false;
+            this.dgvHistorialDetalle.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(226)))), ((int)(((byte)(232)))), ((int)(((byte)(240)))));
+            this.dgvHistorialDetalle.RowHeadersVisible = false;
+            this.dgvHistorialDetalle.RowTemplate.Height = 28;
+            this.dgvHistorialDetalle.AllowUserToAddRows = false;
+            this.dgvHistorialDetalle.AllowUserToDeleteRows = false;
+            this.dgvHistorialDetalle.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+            this.dgvHistorialDetalle.ColumnHeadersDefaultCellStyle.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(44)))), ((int)(((byte)(89)))));
+            this.dgvHistorialDetalle.ColumnHeadersDefaultCellStyle.ForeColor = System.Drawing.Color.White;
+            this.dgvHistorialDetalle.ColumnHeadersDefaultCellStyle.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.dgvHistorialDetalle.ColumnHeadersDefaultCellStyle.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(44)))), ((int)(((byte)(89)))));
+            this.dgvHistorialDetalle.ColumnHeadersDefaultCellStyle.SelectionForeColor = System.Drawing.Color.White;
+            this.dgvHistorialDetalle.DefaultCellStyle.BackColor = System.Drawing.Color.White;
+            this.dgvHistorialDetalle.DefaultCellStyle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.dgvHistorialDetalle.DefaultCellStyle.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.dgvHistorialDetalle.DefaultCellStyle.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(43)))), ((int)(((byte)(108)))), ((int)(((byte)(176)))));
+            this.dgvHistorialDetalle.DefaultCellStyle.SelectionForeColor = System.Drawing.Color.White;
+            this.dgvHistorialDetalle.AlternatingRowsDefaultCellStyle.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(244)))), ((int)(((byte)(246)))), ((int)(((byte)(249)))));
             //
             // colHdConcepto
             //
@@ -748,8 +882,14 @@ namespace NomiMex.Presentacion.Formularios
             this.btnMarcarRevisado.Size = new System.Drawing.Size(160, 28);
             this.btnMarcarRevisado.TabIndex = 0;
             this.btnMarcarRevisado.Text = "Marcar como revisado";
-            this.btnMarcarRevisado.UseVisualStyleBackColor = true;
             this.btnMarcarRevisado.Click += new System.EventHandler(this.btnMarcarRevisado_Click);
+            this.btnMarcarRevisado.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(43)))), ((int)(((byte)(108)))), ((int)(((byte)(176)))));
+            this.btnMarcarRevisado.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnMarcarRevisado.FlatAppearance.BorderSize = 0;
+            this.btnMarcarRevisado.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnMarcarRevisado.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.btnMarcarRevisado.ForeColor = System.Drawing.Color.White;
+            this.btnMarcarRevisado.UseVisualStyleBackColor = false;
             //
             // btnMarcarPagado
             //
@@ -759,18 +899,25 @@ namespace NomiMex.Presentacion.Formularios
             this.btnMarcarPagado.Size = new System.Drawing.Size(160, 28);
             this.btnMarcarPagado.TabIndex = 1;
             this.btnMarcarPagado.Text = "Marcar como pagado";
-            this.btnMarcarPagado.UseVisualStyleBackColor = true;
             this.btnMarcarPagado.Click += new System.EventHandler(this.btnMarcarPagado_Click);
+            this.btnMarcarPagado.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(135)))), ((int)(((byte)(90)))));
+            this.btnMarcarPagado.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnMarcarPagado.FlatAppearance.BorderSize = 0;
+            this.btnMarcarPagado.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnMarcarPagado.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.btnMarcarPagado.ForeColor = System.Drawing.Color.White;
+            this.btnMarcarPagado.UseVisualStyleBackColor = false;
             //
             // pnlBotones
             //
             this.pnlBotones.Controls.Add(this.lblNota);
+            this.pnlBotones.Controls.Add(this.btnMovimientoImss);
             this.pnlBotones.Controls.Add(this.btnCerrar);
             this.pnlBotones.Dock = System.Windows.Forms.DockStyle.Bottom;
             this.pnlBotones.Location = new System.Drawing.Point(0, 610);
             this.pnlBotones.Name = "pnlBotones";
             this.pnlBotones.Size = new System.Drawing.Size(1100, 50);
-            this.pnlBotones.TabIndex = 2;
+            this.pnlBotones.TabIndex = 4;
             //
             // lblNota
             //
@@ -778,7 +925,7 @@ namespace NomiMex.Presentacion.Formularios
             this.lblNota.ForeColor = System.Drawing.Color.DimGray;
             this.lblNota.Location = new System.Drawing.Point(12, 8);
             this.lblNota.Name = "lblNota";
-            this.lblNota.Size = new System.Drawing.Size(900, 34);
+            this.lblNota.Size = new System.Drawing.Size(750, 34);
             this.lblNota.TabIndex = 0;
             this.lblNota.Text = "Registrar la baja da de baja al empleado, cierra su contrato y suspende su crédito INFONAVIT. Los días, topes y exenciones salen de la política empresarial vigente y de las fórmulas del catálogo.";
             //
@@ -791,19 +938,45 @@ namespace NomiMex.Presentacion.Formularios
             this.btnCerrar.Size = new System.Drawing.Size(100, 30);
             this.btnCerrar.TabIndex = 1;
             this.btnCerrar.Text = "Cerrar";
-            this.btnCerrar.UseVisualStyleBackColor = true;
+            this.btnCerrar.BackColor = System.Drawing.Color.White;
+            this.btnCerrar.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnCerrar.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(203)))), ((int)(((byte)(213)))), ((int)(((byte)(225)))));
+            this.btnCerrar.FlatAppearance.BorderSize = 1;
+            this.btnCerrar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnCerrar.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.btnCerrar.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.btnCerrar.UseVisualStyleBackColor = false;
+            //
+            // btnMovimientoImss
+            //
+            this.btnMovimientoImss.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnMovimientoImss.Enabled = false;
+            this.btnMovimientoImss.Location = new System.Drawing.Point(774, 10);
+            this.btnMovimientoImss.Name = "btnMovimientoImss";
+            this.btnMovimientoImss.Size = new System.Drawing.Size(196, 30);
+            this.btnMovimientoImss.TabIndex = 2;
+            this.btnMovimientoImss.Text = "4. Generar baja IMSS  →";
+            this.btnMovimientoImss.Click += new System.EventHandler(this.btnMovimientoImss_Click);
+            this.btnMovimientoImss.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(43)))), ((int)(((byte)(108)))), ((int)(((byte)(176)))));
+            this.btnMovimientoImss.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnMovimientoImss.FlatAppearance.BorderSize = 0;
+            this.btnMovimientoImss.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnMovimientoImss.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.btnMovimientoImss.ForeColor = System.Drawing.Color.White;
+            this.btnMovimientoImss.UseVisualStyleBackColor = false;
             //
             // FrmFiniquito
             //
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(241)))), ((int)(((byte)(245)))), ((int)(((byte)(249)))));
+            this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(244)))), ((int)(((byte)(246)))), ((int)(((byte)(249)))));
             this.CancelButton = this.btnCerrar;
-            this.ClientSize = new System.Drawing.Size(1100, 660);
+            this.ClientSize = new System.Drawing.Size(1100, 666);
             this.Controls.Add(this.tabResultados);
             this.Controls.Add(this.pnlBotones);
             this.Controls.Add(this.grpCaptura);
-            this.Controls.Add(this.pnlHeader);
+            this.Controls.Add(this.pnlPasos);
+            this.Controls.Add(this.pnlEncabezado);
             this.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.MinimizeBox = false;
             this.MinimumSize = new System.Drawing.Size(900, 560);
@@ -812,8 +985,9 @@ namespace NomiMex.Presentacion.Formularios
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
             this.Text = "Baja, finiquito y liquidación";
             this.Load += new System.EventHandler(this.FrmFiniquito_Load);
-            this.pnlHeader.ResumeLayout(false);
-            this.pnlHeader.PerformLayout();
+            this.pnlEncabezado.ResumeLayout(false);
+            this.pnlEncabezado.PerformLayout();
+            this.pnlPasos.ResumeLayout(false);
             this.grpCaptura.ResumeLayout(false);
             this.grpCaptura.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.nudDiasPendientes)).EndInit();

@@ -1,3 +1,4 @@
+using NomiMex.Entidades.Constantes;
 using NomiMex.Entidades.Vistas;
 using NomiMex.Negocio;
 using System;
@@ -14,6 +15,8 @@ namespace NomiMex.Presentacion.Formularios
         private const string Titulo = "Movimientos IMSS";
         private readonly MovimientoImssBLL _bll = new MovimientoImssBLL();
         private int _empresaId;
+        private readonly DateTime? _desdeInicial;
+        private readonly int? _empleadoEnfocado;
 
         public FrmMovimientosImss()
         {
@@ -21,17 +24,49 @@ namespace NomiMex.Presentacion.Formularios
             Icon = Marca.Icono;
         }
 
+        /// <summary>
+        /// Abre la bandeja desde el asistente de baja: detecta los movimientos a partir de <paramref name="desde"/> y deja
+        /// seleccionados los del empleado indicado, listos para el lote IDSE.
+        /// </summary>
+        public FrmMovimientosImss(DateTime desde, int empleadoId) : this()
+        {
+            _desdeInicial = desde.Date;
+            _empleadoEnfocado = empleadoId;
+        }
+
         private void FrmMovimientosImss_Load(object sender, EventArgs e)
         {
             try
             {
                 _empresaId = SesionActual.ExigirEmpresaSeleccionada();
-                dtpDesde.Value = new DateTime(DateTime.Today.Year, 1, 1);
-                dtpHasta.Value = DateTime.Today;
+                dtpDesde.Value = _desdeInicial ?? new DateTime(DateTime.Today.Year, 1, 1);
+                dtpHasta.Value = DateTime.Today > dtpDesde.Value ? DateTime.Today : dtpDesde.Value;
                 cmbEstatus.SelectedIndex = 1;
+                if (_empleadoEnfocado.HasValue && ControlAcceso.Puede(ModuloSistema.Empleados, AccionSistema.Escribir))
+                    _bll.Detectar(_empresaId, dtpDesde.Value.Date);
                 Consultar();
+                if (_empleadoEnfocado.HasValue) EnfocarEmpleado(_empleadoEnfocado.Value);
             }
             catch (Exception ex) { Enabled = false; Mensajes.Mostrar(ex, Titulo); }
+        }
+
+        private void EnfocarEmpleado(int empleadoId)
+        {
+            dgvMovimientos.ClearSelection();
+            DataGridViewRow primera = null;
+            foreach (DataGridViewRow fila in dgvMovimientos.Rows)
+            {
+                if (!(fila.DataBoundItem is MovimientoImss m) || m.EmpleadoId != empleadoId) continue;
+                fila.Selected = true;
+                if (primera == null) primera = fila;
+            }
+            if (primera == null)
+            {
+                lblResumen.Text += "   ·   El empleado no tiene movimientos pendientes en el rango (revise SBC o estatus).";
+                return;
+            }
+            dgvMovimientos.FirstDisplayedScrollingRowIndex = primera.Index;
+            ActualizarBotones();
         }
 
         private List<MovimientoImss> Seleccionados()

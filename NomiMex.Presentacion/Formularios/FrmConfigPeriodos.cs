@@ -39,33 +39,33 @@ namespace NomiMex.Presentacion.Formularios
             {
                 _empresaId = SesionActual.ExigirEmpresaSeleccionada();
                 _prerrequisitos.ExigirEmpresaActiva(_empresaId);
-                LblEmpresaActual.Text = SesionActual.NombreEmpresa;
-                LblEmpresaActualFestivo.Text = SesionActual.NombreEmpresa;
+                lblEmpresaActual.Text = SesionActual.NombreEmpresa;
+                lblEmpresaActualFestivo.Text = SesionActual.NombreEmpresa;
 
                 _cargando = true;
-                NudEjercicio.Value = DateTime.Today.Year;
-                NudAnioFestivo.Value = DateTime.Today.Year;
+                nudEjercicio.Value = DateTime.Today.Year;
+                nudAnioFestivo.Value = DateTime.Today.Year;
 
-                AyudaCombos.CargarCatalogo(CmbTipoPeriodo, new List<ItemCatalogo>());
-                AyudaCombos.CargarDiasSemana(CmbDiaInicio, false);
-                AyudaCombos.CargarDiasSemana(CmbDiaFin, false);
-                AyudaCombos.CargarDiasSemana(CmbDiaPago, false);
-                AyudaCombos.CargarDiasSemana(CmbDiaDescanso, true);
+                AyudaCombos.CargarCatalogo(cmbTipoPeriodo, new List<ItemCatalogo>());
+                AyudaCombos.CargarDiasSemana(cmbDiaInicio, false);
+                AyudaCombos.CargarDiasSemana(cmbDiaFin, false);
+                AyudaCombos.CargarDiasSemana(cmbDiaPago, false);
+                AyudaCombos.CargarDiasSemana(cmbDiaDescanso, true);
 
-                CmbTipoFestivo.DataSource = new List<ItemCatalogo>
+                cmbTipoFestivo.DataSource = new List<ItemCatalogo>
                 {
                     new ItemCatalogo { Id = TipoFestivoLey, Descripcion = "De ley (aplica a todas las empresas)" },
                     new ItemCatalogo { Id = TipoFestivoEmpresa, Descripcion = "De empresa (solo a la empresa seleccionada)" }
                 };
-                CmbTipoFestivo.DisplayMember = "Texto";
-                CmbTipoFestivo.ValueMember = "Id";
-                CmbTipoFestivo.SelectedIndex = 0;
+                cmbTipoFestivo.DisplayMember = "Texto";
+                cmbTipoFestivo.ValueMember = "Id";
+                cmbTipoFestivo.SelectedIndex = 0;
                 ActualizarDestinoFestivo();
 
                 bool puedeEscribir = ControlAcceso.Puede(ModuloSistema.Periodos, AccionSistema.Escribir);
-                GrpConfiguracion.Enabled = puedeEscribir;
-                GrpNuevoFestivo.Enabled = puedeEscribir;
-                BtnGenerarLey.Enabled = puedeEscribir;
+                grpConfiguracion.Enabled = puedeEscribir;
+                grpNuevoFestivo.Enabled = puedeEscribir;
+                btnGenerarLey.Enabled = puedeEscribir;
                 _cargando = false;
 
                 ActualizarPeriodicidades();
@@ -89,7 +89,7 @@ namespace NomiMex.Presentacion.Formularios
 
         private ItemCatalogo PeriodicidadSeleccionada()
         {
-            ItemCatalogo item = CmbTipoPeriodo.SelectedItem as ItemCatalogo;
+            ItemCatalogo item = cmbTipoPeriodo.SelectedItem as ItemCatalogo;
             return item == null || item.Id <= 0 ? null : item;
         }
 
@@ -100,10 +100,10 @@ namespace NomiMex.Presentacion.Formularios
             List<ItemCatalogo> periodicidades = _empresaBll.ListarPeriodicidadesItems(empresaId);
 
             _cargando = true;
-            AyudaCombos.CargarCatalogo(CmbTipoPeriodo, periodicidades);
+            AyudaCombos.CargarCatalogo(cmbTipoPeriodo, periodicidades);
             if (periodicidades.Count > 0)
             {
-                CmbTipoPeriodo.SelectedIndex = 1;
+                cmbTipoPeriodo.SelectedIndex = 1;
             }
             _cargando = false;
 
@@ -118,15 +118,15 @@ namespace NomiMex.Presentacion.Formularios
 
             if (empresaId <= 0 || tipo == null)
             {
-                BtnGuardarConfig.Enabled = false;
-                BtnGenerar.Enabled = false;
-                CmbDiaInicio.Enabled = false;
-                CmbDiaPago.Enabled = false;
-                LblNotaConfig.Text = empresaId > 0
+                btnGuardarConfig.Enabled = false;
+                btnGenerar.Enabled = false;
+                cmbDiaInicio.Enabled = false;
+                cmbDiaPago.Enabled = false;
+                lblNotaConfig.Text = empresaId > 0
                     ? "La empresa no tiene periodicidades de pago asignadas: edítela en el Catálogo de empresas y asigne al menos una."
                     : "Seleccione una de las periodicidades de la empresa.";
-                DgvPeriodos.DataSource = new List<PeriodoResumen>();
-                LblResultado.Text = LblNotaConfig.Text;
+                dgvPeriodos.DataSource = new List<PeriodoResumen>();
+                lblResultado.Text = lblNotaConfig.Text;
                 return;
             }
 
@@ -134,18 +134,18 @@ namespace NomiMex.Presentacion.Formularios
             bool porSemana = GeneradorPeriodos.EsPorSemana(tipo.Clave);
 
             _cargando = true;
-            AyudaCombos.SeleccionarDia(CmbDiaInicio, config.DiaInicio ?? (byte)1);
-            AyudaCombos.SeleccionarDia(CmbDiaPago, config.DiaPago ?? (byte)5);
-            AyudaCombos.SeleccionarDia(CmbDiaDescanso, config.DiaDescanso);
-            ChkCalculaSeptimo.Checked = config.CalculaSeptimoDia;
+            AyudaCombos.SeleccionarDia(cmbDiaInicio, config.DiaInicio ?? (byte)1);
+            AyudaCombos.SeleccionarDia(cmbDiaPago, config.DiaPago ?? (byte)5);
+            AyudaCombos.SeleccionarDia(cmbDiaDescanso, config.DiaDescanso);
+            chkCalculaSeptimo.Checked = config.CalculaSeptimoDia;
             _cargando = false;
             ActualizarDiaFin();
 
-            CmbDiaInicio.Enabled = porSemana;
-            CmbDiaPago.Enabled = porSemana;
-            BtnGuardarConfig.Enabled = puedeEscribir;
-            BtnGenerar.Enabled = puedeEscribir && GeneradorPeriodos.EsSoportada(tipo.Clave);
-            LblNotaConfig.Text = DescribirRegla(tipo.Clave);
+            cmbDiaInicio.Enabled = porSemana;
+            cmbDiaPago.Enabled = porSemana;
+            btnGuardarConfig.Enabled = puedeEscribir;
+            btnGenerar.Enabled = puedeEscribir && GeneradorPeriodos.EsSoportada(tipo.Clave);
+            lblNotaConfig.Text = DescribirRegla(tipo.Clave);
             CargarPeriodos();
         }
 
@@ -172,8 +172,8 @@ namespace NomiMex.Presentacion.Formularios
 
         private void ActualizarDiaFin()
         {
-            byte? inicio = AyudaCombos.Dia(CmbDiaInicio);
-            AyudaCombos.SeleccionarDia(CmbDiaFin, inicio.HasValue ? (byte?)GeneradorPeriodos.DiaFinSemana(inicio.Value) : null);
+            byte? inicio = AyudaCombos.Dia(cmbDiaInicio);
+            AyudaCombos.SeleccionarDia(cmbDiaFin, inicio.HasValue ? (byte?)GeneradorPeriodos.DiaFinSemana(inicio.Value) : null);
         }
 
         private void CargarPeriodos()
@@ -185,18 +185,18 @@ namespace NomiMex.Presentacion.Formularios
                 return;
             }
 
-            int anio = (int)NudEjercicio.Value;
+            int anio = (int)nudEjercicio.Value;
             List<PeriodoResumen> periodos = _periodoBll.ListarPorEmpresaTipo(empresaId, tipo.Id, anio);
-            DgvPeriodos.DataSource = periodos;
-            DgvPeriodos.ClearSelection();
+            dgvPeriodos.DataSource = periodos;
+            dgvPeriodos.ClearSelection();
 
-            LblResultado.Text = periodos.Count == 0
+            lblResultado.Text = periodos.Count == 0
                 ? "No hay periodos generados para el ejercicio " + anio + ". Use 'Generar periodos del ejercicio'."
                 : string.Format("Ejercicio {0}: {1} periodos de {2}  |  {3} con días festivos ({4} festivos vinculados)  |  {5} abiertos",
                     anio, periodos.Count, tipo.Descripcion, periodos.Count(p => p.TotalFestivos > 0), periodos.Sum(p => p.TotalFestivos),
                     periodos.Count(p => p.EstaAbierto));
             string aviso = AdvertenciaPagoFueraEjercicio(periodos);
-            if (aviso.Length > 0) LblResultado.Text += Environment.NewLine + aviso;
+            if (aviso.Length > 0) lblResultado.Text += Environment.NewLine + aviso;
         }
 
         private static string AdvertenciaPagoFueraEjercicio(IEnumerable<PeriodoResumen> periodos)
@@ -212,14 +212,14 @@ namespace NomiMex.Presentacion.Formularios
             {
                 EmpresaId = EmpresaSeleccionada(),
                 PeriodicidadPagoId = PeriodicidadSeleccionada() == null ? 0 : PeriodicidadSeleccionada().Id,
-                DiaInicio = AyudaCombos.Dia(CmbDiaInicio),
-                DiaPago = AyudaCombos.Dia(CmbDiaPago),
-                DiaDescanso = AyudaCombos.Dia(CmbDiaDescanso),
-                CalculaSeptimoDia = ChkCalculaSeptimo.Checked
+                DiaInicio = AyudaCombos.Dia(cmbDiaInicio),
+                DiaPago = AyudaCombos.Dia(cmbDiaPago),
+                DiaDescanso = AyudaCombos.Dia(cmbDiaDescanso),
+                CalculaSeptimoDia = chkCalculaSeptimo.Checked
             };
         }
 
-        private void CmbTipoPeriodo_SelectedIndexChanged(object sender, EventArgs e)
+        private void cmbTipoPeriodo_SelectedIndexChanged(object sender, EventArgs e)
         {
             if (_cargando)
             {
@@ -236,7 +236,7 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void NudEjercicio_ValueChanged(object sender, EventArgs e)
+        private void nudEjercicio_ValueChanged(object sender, EventArgs e)
         {
             if (_cargando)
             {
@@ -253,7 +253,7 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void CmbDiaInicio_SelectedIndexChanged(object sender, EventArgs e)
+        private void cmbDiaInicio_SelectedIndexChanged(object sender, EventArgs e)
         {
             if (!_cargando)
             {
@@ -261,7 +261,7 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void BtnGuardarConfig_Click(object sender, EventArgs e)
+        private void btnGuardarConfig_Click(object sender, EventArgs e)
         {
             try
             {
@@ -274,7 +274,7 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void BtnGenerar_Click(object sender, EventArgs e)
+        private void btnGenerar_Click(object sender, EventArgs e)
         {
             try
             {
@@ -285,7 +285,7 @@ namespace NomiMex.Presentacion.Formularios
                     return;
                 }
 
-                int anio = (int)NudEjercicio.Value;
+                int anio = (int)nudEjercicio.Value;
                 if (!Mensajes.Confirmar("Se generarán todos los periodos " + tipo.Descripcion.ToLowerInvariant() + " del ejercicio " + anio +
                                         " con la configuración mostrada y se vincularán sus días festivos.\n\n" +
                                         "Los periodos con prenómina iniciada, capturas, recibos o ya procesados no se modifican. ¿Desea continuar?", Titulo))
@@ -301,7 +301,7 @@ namespace NomiMex.Presentacion.Formularios
                 string mensaje = string.Format(
                     "Ejercicio {0}: {1} periodos.\n\nNuevos: {2}\nActualizados: {3}\nOmitidos (en proceso o con capturas): {4}\nDías festivos vinculados: {5}",
                     r.Anio, r.TotalPeriodos, r.Creados, r.Actualizados, r.Omitidos, r.FestivosVinculados);
-                string aviso = AdvertenciaPagoFueraEjercicio((List<PeriodoResumen>)DgvPeriodos.DataSource);
+                string aviso = AdvertenciaPagoFueraEjercicio((List<PeriodoResumen>)dgvPeriodos.DataSource);
                 if (aviso.Length > 0) Mensajes.Advertencia(mensaje + "\n\n" + aviso, Titulo);
                 else Mensajes.Informacion(mensaje, Titulo);
             }
@@ -315,12 +315,12 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void TabConfig_SelectedIndexChanged(object sender, EventArgs e)
+        private void tabConfig_SelectedIndexChanged(object sender, EventArgs e)
         {
             try
             {
                 // Al volver a la pestaña de periodos se refleja cualquier cambio en el catálogo de festivos
-                if (TabConfig.SelectedTab == TabPeriodos && !_cargando)
+                if (tabConfig.SelectedTab == tabPeriodos && !_cargando)
                 {
                     CargarPeriodos();
                 }
@@ -338,16 +338,16 @@ namespace NomiMex.Presentacion.Formularios
         private void CargarFestivos()
         {
             int empresaId = EmpresaSeleccionada();
-            DgvFestivos.DataSource = _festivoBll.Listar((int)NudAnioFestivo.Value, empresaId);
-            DgvFestivos.ClearSelection();
+            dgvFestivos.DataSource = _festivoBll.Listar((int)nudAnioFestivo.Value, empresaId);
+            dgvFestivos.ClearSelection();
         }
 
         private DiaFestivoListado FestivoSeleccionado()
         {
-            return DgvFestivos.SelectedRows.Count == 0 ? null : DgvFestivos.SelectedRows[0].DataBoundItem as DiaFestivoListado;
+            return dgvFestivos.SelectedRows.Count == 0 ? null : dgvFestivos.SelectedRows[0].DataBoundItem as DiaFestivoListado;
         }
 
-        private void NudAnioFestivo_ValueChanged(object sender, EventArgs e)
+        private void nudAnioFestivo_ValueChanged(object sender, EventArgs e)
         {
             if (_cargando)
             {
@@ -364,22 +364,22 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void CmbTipoFestivo_SelectedIndexChanged(object sender, EventArgs e)
+        private void cmbTipoFestivo_SelectedIndexChanged(object sender, EventArgs e)
         {
             ActualizarDestinoFestivo();
         }
 
         private void ActualizarDestinoFestivo()
         {
-            LblEmpresaDestinoFestivo.Text = AyudaCombos.Id(CmbTipoFestivo) == TipoFestivoEmpresa
+            lblEmpresaDestinoFestivo.Text = AyudaCombos.Id(cmbTipoFestivo) == TipoFestivoEmpresa
                 ? SesionActual.NombreEmpresa : "Todas las empresas (festivo de ley)";
         }
 
-        private void BtnGenerarLey_Click(object sender, EventArgs e)
+        private void btnGenerarLey_Click(object sender, EventArgs e)
         {
             try
             {
-                int anio = (int)NudAnioFestivo.Value;
+                int anio = (int)nudAnioFestivo.Value;
                 int total = _festivoBll.GenerarFestivosLey(anio);
                 CargarFestivos();
                 Mensajes.Informacion("El año " + anio + " tiene " + total + " día(s) festivo(s) de ley. Solo se actualizaron periodos sin capturas.", Titulo);
@@ -390,19 +390,19 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void BtnAgregarFestivo_Click(object sender, EventArgs e)
+        private void btnAgregarFestivo_Click(object sender, EventArgs e)
         {
             try
             {
-                string tipo = AyudaCombos.Id(CmbTipoFestivo) == TipoFestivoEmpresa ? TipoDiaFestivo.Empresa : TipoDiaFestivo.Ley;
+                string tipo = AyudaCombos.Id(cmbTipoFestivo) == TipoFestivoEmpresa ? TipoDiaFestivo.Empresa : TipoDiaFestivo.Ley;
                 int empresaId = EmpresaSeleccionada();
-                _festivoBll.Agregar(DtpFechaFestivo.Value, TxtDescripcionFestivo.Text, tipo,
+                _festivoBll.Agregar(dtpFechaFestivo.Value, txtDescripcionFestivo.Text, tipo,
                     tipo == TipoDiaFestivo.Empresa ? (int?)empresaId : null);
 
-                TxtDescripcionFestivo.Clear();
-                if ((int)NudAnioFestivo.Value != DtpFechaFestivo.Value.Year)
+                txtDescripcionFestivo.Clear();
+                if ((int)nudAnioFestivo.Value != dtpFechaFestivo.Value.Year)
                 {
-                    NudAnioFestivo.Value = DtpFechaFestivo.Value.Year;
+                    nudAnioFestivo.Value = dtpFechaFestivo.Value.Year;
                 }
                 else
                 {
@@ -416,7 +416,7 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void BtnCambiarEstadoFestivo_Click(object sender, EventArgs e)
+        private void btnCambiarEstadoFestivo_Click(object sender, EventArgs e)
         {
             try
             {
@@ -436,14 +436,14 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void DgvFestivos_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
+        private void dgvFestivos_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
         {
             if (e.RowIndex < 0)
             {
                 return;
             }
 
-            DiaFestivoListado festivo = DgvFestivos.Rows[e.RowIndex].DataBoundItem as DiaFestivoListado;
+            DiaFestivoListado festivo = dgvFestivos.Rows[e.RowIndex].DataBoundItem as DiaFestivoListado;
             if (festivo != null && !festivo.Activo)
             {
                 e.CellStyle.ForeColor = Color.Gray;

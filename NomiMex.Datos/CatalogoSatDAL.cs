@@ -234,6 +234,23 @@ namespace NomiMex.Datos
             string aplicarCambios = @"
                 DECLARE @Actualizados INT;
                 DECLARE @Insertados INT;
+                DECLARE @EstadosFaltantes NVARCHAR(1000);
+
+                SELECT @EstadosFaltantes = STRING_AGG(faltantes.ClaveEstado, N', ') WITHIN GROUP (ORDER BY faltantes.ClaveEstado)
+                FROM (
+                    SELECT DISTINCT origen.ClaveEstado
+                    FROM #CodigosPostalesFuente AS origen
+                    WHERE NOT EXISTS (
+                        SELECT 1 FROM dbo.CatSatEstado AS estado
+                        WHERE estado.Clave = origen.ClaveEstado AND estado.ClavePais = origen.ClavePais)
+                ) AS faltantes;
+
+                IF @EstadosFaltantes IS NOT NULL
+                BEGIN
+                    DECLARE @Mensaje NVARCHAR(2048) = N'El archivo usa estados que no existen en el catálogo c_Estado (' +
+                        @EstadosFaltantes + N'). Importe primero el catálogo c_Estado vigente del SAT y vuelva a intentar.';
+                    THROW 51121, @Mensaje, 1;
+                END;
 
                 UPDATE destino WITH (UPDLOCK, HOLDLOCK)
                    SET ClaveEstado = origen.ClaveEstado,

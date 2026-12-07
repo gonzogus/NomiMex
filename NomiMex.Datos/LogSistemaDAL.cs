@@ -68,5 +68,66 @@ namespace NomiMex.Datos
             p.Value = valor.HasValue ? (object)valor.Value : DBNull.Value;
             return p;
         }
+
+        /// <summary>Módulos distintos registrados en la bitácora, para el filtro de consulta.</summary>
+        public List<string> ListarModulos()
+        {
+            DataTable tabla = AccesoDatos.Consultar(
+                "SELECT DISTINCT Modulo FROM dbo.LogSistema WHERE Modulo IS NOT NULL AND Modulo <> N'' ORDER BY Modulo");
+            List<string> lista = new List<string>();
+            foreach (DataRow fila in tabla.Rows) lista.Add(Fila.Obtener<string>(fila, "Modulo"));
+            return lista;
+        }
+
+        /// <summary>
+        /// Consulta la bitácora de accesos (dbo.LogAuth) entre dos instantes UTC. <paramref name="usuario"/> busca por nombre de
+        /// usuario o en el detalle (los intentos con usuario inexistente solo lo registran ahí).
+        /// </summary>
+        public List<LogAuthEvento> ConsultarAccesos(DateTime desdeUtc, DateTime hastaUtc, bool soloFallidos, string usuario, int maximo)
+        {
+            DataTable tabla = AccesoDatos.Consultar(
+                "SELECT TOP (@Maximo) a.BitacoraAuthId, a.FechaUtc, a.UsuarioId, u.NombreUsuario, a.Evento, a.Exitoso, a.Detalle, " +
+                "a.IpOrigen, a.UserAgent FROM dbo.LogAuth a LEFT JOIN dbo.CatUsuario u ON u.UsuarioId = a.UsuarioId " +
+                "WHERE a.FechaUtc >= @Desde AND a.FechaUtc < @Hasta AND (@SoloFallidos = 0 OR a.Exitoso = 0) " +
+                "AND (@Patron IS NULL OR u.NombreUsuario LIKE @Patron OR a.Detalle LIKE @Patron) " +
+                "ORDER BY a.FechaUtc DESC, a.BitacoraAuthId DESC",
+                AccesoDatos.Parametro("@Maximo", maximo),
+                ParametroFecha("@Desde", desdeUtc),
+                ParametroFecha("@Hasta", hastaUtc),
+                AccesoDatos.Parametro("@SoloFallidos", soloFallidos),
+                AccesoDatos.Parametro("@Patron", string.IsNullOrEmpty(usuario) ? (object)DBNull.Value : "%" + EscaparLike(usuario) + "%"));
+
+            List<LogAuthEvento> lista = new List<LogAuthEvento>();
+            foreach (DataRow fila in tabla.Rows)
+            {
+                lista.Add(new LogAuthEvento
+                {
+                    BitacoraAuthId = Fila.Obtener<int>(fila, "BitacoraAuthId"),
+                    FechaHora = DateTime.SpecifyKind(Fila.Obtener<DateTime>(fila, "FechaUtc"), DateTimeKind.Utc).ToLocalTime(),
+                    UsuarioId = fila["UsuarioId"] == DBNull.Value ? (int?)null : Fila.Obtener<int>(fila, "UsuarioId"),
+                    NombreUsuario = Fila.Obtener<string>(fila, "NombreUsuario"),
+                    Evento = Fila.Obtener<string>(fila, "Evento"),
+                    Exitoso = Fila.Obtener<bool>(fila, "Exitoso"),
+                    Detalle = Fila.Obtener<string>(fila, "Detalle"),
+                    IpOrigen = Fila.Obtener<string>(fila, "IpOrigen"),
+                    UserAgent = Fila.Obtener<string>(fila, "UserAgent")
+                });
+            }
+            return lista;
+        }
+
+        /// <summary>Elimina los eventos de acceso anteriores a <paramref name="diasRetencion"/> días. Devuelve cuántos se eliminaron.</summary>
+        public int DepurarAccesos(int diasRetencion)
+        {
+            object eliminados = AccesoDatos.Escalar(
+                "DELETE FROM dbo.LogAuth WHERE FechaUtc < DATEADD(DAY, -@Dias, SYSUTCDATETIME()); SELECT @@ROWCOUNT;",
+                AccesoDatos.Parametro("@Dias", diasRetencion));
+            return eliminados == null || eliminados == DBNull.Value ? 0 : Convert.ToInt32(eliminados);
+        }
+
+        private static string EscaparLike(string texto)
+        {
+            return texto.Replace("[", "[[]").Replace("%", "[%]").Replace("_", "[_]");
+        }
     }
 }

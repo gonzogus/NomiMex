@@ -1,4 +1,4 @@
-namespace NomiMex.Presentacion.Formularios
+﻿namespace NomiMex.Presentacion.Formularios
 {
     partial class FrmConfiguracion
     {
@@ -17,979 +17,1038 @@ namespace NomiMex.Presentacion.Formularios
 
         private void InitializeComponent()
         {
-            this.PnlEncabezado = new System.Windows.Forms.Panel();
-            this.LblSubtitulo = new System.Windows.Forms.Label();
-            this.LblTitulo = new System.Windows.Forms.Label();
-            this.PnlAcciones = new System.Windows.Forms.Panel();
-            this.BtnCancelar = new System.Windows.Forms.Button();
-            this.BtnGuardar = new System.Windows.Forms.Button();
-            this.TabConfiguracion = new System.Windows.Forms.TabControl();
-            this.TabConexion = new System.Windows.Forms.TabPage();
-            this.LblEstadoConexion = new System.Windows.Forms.Label();
-            this.BtnProbarConexion = new System.Windows.Forms.Button();
-            this.NudTimeout = new System.Windows.Forms.NumericUpDown();
-            this.LblTimeout = new System.Windows.Forms.Label();
-            this.ChkMostrarPassword = new System.Windows.Forms.CheckBox();
-            this.TxtPassword = new System.Windows.Forms.TextBox();
-            this.LblPassword = new System.Windows.Forms.Label();
-            this.TxtUsuario = new System.Windows.Forms.TextBox();
-            this.LblUsuario = new System.Windows.Forms.Label();
-            this.CmbAutenticacion = new System.Windows.Forms.ComboBox();
-            this.LblAutenticacion = new System.Windows.Forms.Label();
-            this.TxtBaseDatos = new System.Windows.Forms.TextBox();
-            this.LblBaseDatos = new System.Windows.Forms.Label();
-            this.TxtServidor = new System.Windows.Forms.TextBox();
-            this.LblServidor = new System.Windows.Forms.Label();
-            this.TabCorreo = new System.Windows.Forms.TabPage();
-            this.BtnEnviarPrueba = new System.Windows.Forms.Button();
-            this.TxtCorreoPrueba = new System.Windows.Forms.TextBox();
-            this.LblCorreoPrueba = new System.Windows.Forms.Label();
-            this.TxtCuerpo = new System.Windows.Forms.TextBox();
-            this.LblCuerpo = new System.Windows.Forms.Label();
-            this.TxtAsunto = new System.Windows.Forms.TextBox();
-            this.LblAsunto = new System.Windows.Forms.Label();
-            this.ChkMostrarSmtp = new System.Windows.Forms.CheckBox();
-            this.TxtSmtpPassword = new System.Windows.Forms.TextBox();
-            this.LblSmtpPassword = new System.Windows.Forms.Label();
-            this.TxtNombreMostrar = new System.Windows.Forms.TextBox();
-            this.LblNombreMostrar = new System.Windows.Forms.Label();
-            this.TxtRemitente = new System.Windows.Forms.TextBox();
-            this.LblRemitente = new System.Windows.Forms.Label();
-            this.ChkSsl = new System.Windows.Forms.CheckBox();
-            this.NudPuerto = new System.Windows.Forms.NumericUpDown();
-            this.LblPuerto = new System.Windows.Forms.Label();
-            this.TxtSmtpServidor = new System.Windows.Forms.TextBox();
-            this.LblSmtpServidor = new System.Windows.Forms.Label();
-            this.TabBitacoras = new System.Windows.Forms.TabPage();
-            this.BtnExaminarExport = new System.Windows.Forms.Button();
-            this.TxtRutaExportRecibos = new System.Windows.Forms.TextBox();
-            this.LblRutaExport = new System.Windows.Forms.Label();
-            this.NudDiasRetencion = new System.Windows.Forms.NumericUpDown();
-            this.LblDiasRetencion = new System.Windows.Forms.Label();
-            this.CmbNivelLog = new System.Windows.Forms.ComboBox();
-            this.LblNivelLog = new System.Windows.Forms.Label();
-            this.BtnAbrirCarpetaLogs = new System.Windows.Forms.Button();
-            this.BtnExaminarLogs = new System.Windows.Forms.Button();
-            this.TxtCarpetaLogs = new System.Windows.Forms.TextBox();
-            this.LblCarpetaLogs = new System.Windows.Forms.Label();
-            this.TabGeneral = new System.Windows.Forms.TabPage();
-            this.BtnCrearRespaldo = new System.Windows.Forms.Button();
-            this.BtnExaminarRespaldos = new System.Windows.Forms.Button();
-            this.TxtRutaRespaldos = new System.Windows.Forms.TextBox();
-            this.LblRutaRespaldos = new System.Windows.Forms.Label();
-            this.ChkVerificarConexionInicio = new System.Windows.Forms.CheckBox();
-            this.NudMinutosInactividad = new System.Windows.Forms.NumericUpDown();
-            this.LblMinutosInactividad = new System.Windows.Forms.Label();
-            this.folderBrowserDialog = new System.Windows.Forms.FolderBrowserDialog();
-            this.BtnGuardaConexion = new System.Windows.Forms.Button();
-            this.BtnCrearBD = new System.Windows.Forms.Button();
-            this.TxtScrptsBD = new System.Windows.Forms.TextBox();
-            this.PnlEncabezado.SuspendLayout();
-            this.PnlAcciones.SuspendLayout();
-            this.TabConfiguracion.SuspendLayout();
-            this.TabConexion.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.NudTimeout)).BeginInit();
-            this.TabCorreo.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.NudPuerto)).BeginInit();
-            this.TabBitacoras.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.NudDiasRetencion)).BeginInit();
-            this.TabGeneral.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.NudMinutosInactividad)).BeginInit();
+            this.pnlLineaEncabezado = new System.Windows.Forms.Panel();
+            this.pnlEncabezado = new System.Windows.Forms.Panel();
+            this.lblSubtitulo = new System.Windows.Forms.Label();
+            this.lblTitulo = new System.Windows.Forms.Label();
+            this.pnlAcciones = new System.Windows.Forms.Panel();
+            this.btnCancelar = new System.Windows.Forms.Button();
+            this.btnGuardar = new System.Windows.Forms.Button();
+            this.tabConfiguracion = new System.Windows.Forms.TabControl();
+            this.tabConexion = new System.Windows.Forms.TabPage();
+            this.lblEstadoConexion = new System.Windows.Forms.Label();
+            this.btnProbarConexion = new System.Windows.Forms.Button();
+            this.nudTimeout = new System.Windows.Forms.NumericUpDown();
+            this.lblTimeout = new System.Windows.Forms.Label();
+            this.chkMostrarPassword = new System.Windows.Forms.CheckBox();
+            this.txtPassword = new System.Windows.Forms.TextBox();
+            this.lblPassword = new System.Windows.Forms.Label();
+            this.txtUsuario = new System.Windows.Forms.TextBox();
+            this.lblUsuario = new System.Windows.Forms.Label();
+            this.cmbAutenticacion = new System.Windows.Forms.ComboBox();
+            this.lblAutenticacion = new System.Windows.Forms.Label();
+            this.txtBaseDatos = new System.Windows.Forms.TextBox();
+            this.lblBaseDatos = new System.Windows.Forms.Label();
+            this.txtServidor = new System.Windows.Forms.TextBox();
+            this.lblServidor = new System.Windows.Forms.Label();
+            this.tabCorreo = new System.Windows.Forms.TabPage();
+            this.btnEnviarPrueba = new System.Windows.Forms.Button();
+            this.txtCorreoPrueba = new System.Windows.Forms.TextBox();
+            this.lblCorreoPrueba = new System.Windows.Forms.Label();
+            this.txtCuerpo = new System.Windows.Forms.TextBox();
+            this.lblCuerpo = new System.Windows.Forms.Label();
+            this.txtAsunto = new System.Windows.Forms.TextBox();
+            this.lblAsunto = new System.Windows.Forms.Label();
+            this.chkMostrarSmtp = new System.Windows.Forms.CheckBox();
+            this.txtSmtpPassword = new System.Windows.Forms.TextBox();
+            this.lblSmtpPassword = new System.Windows.Forms.Label();
+            this.txtNombreMostrar = new System.Windows.Forms.TextBox();
+            this.lblNombreMostrar = new System.Windows.Forms.Label();
+            this.txtRemitente = new System.Windows.Forms.TextBox();
+            this.lblRemitente = new System.Windows.Forms.Label();
+            this.chkSsl = new System.Windows.Forms.CheckBox();
+            this.nudPuerto = new System.Windows.Forms.NumericUpDown();
+            this.lblPuerto = new System.Windows.Forms.Label();
+            this.txtSmtpServidor = new System.Windows.Forms.TextBox();
+            this.lblSmtpServidor = new System.Windows.Forms.Label();
+            this.tabBitacoras = new System.Windows.Forms.TabPage();
+            this.btnExaminarExport = new System.Windows.Forms.Button();
+            this.txtRutaExportRecibos = new System.Windows.Forms.TextBox();
+            this.lblRutaExport = new System.Windows.Forms.Label();
+            this.nudDiasRetencion = new System.Windows.Forms.NumericUpDown();
+            this.btnVerBitacoras = new System.Windows.Forms.Button();
+            this.lblReglasCalculo = new System.Windows.Forms.Label();
+            this.btnFormulasCalculo = new System.Windows.Forms.Button();
+            this.lblDiasRetencion = new System.Windows.Forms.Label();
+            this.cmbNivelLog = new System.Windows.Forms.ComboBox();
+            this.lblNivelLog = new System.Windows.Forms.Label();
+            this.btnAbrirCarpetaLogs = new System.Windows.Forms.Button();
+            this.btnExaminarLogs = new System.Windows.Forms.Button();
+            this.txtCarpetaLogs = new System.Windows.Forms.TextBox();
+            this.lblCarpetaLogs = new System.Windows.Forms.Label();
+            this.tabGeneral = new System.Windows.Forms.TabPage();
+            this.btnCrearRespaldo = new System.Windows.Forms.Button();
+            this.btnExaminarRespaldos = new System.Windows.Forms.Button();
+            this.txtRutaRespaldos = new System.Windows.Forms.TextBox();
+            this.lblRutaRespaldos = new System.Windows.Forms.Label();
+            this.chkVerificarConexionInicio = new System.Windows.Forms.CheckBox();
+            this.nudMinutosInactividad = new System.Windows.Forms.NumericUpDown();
+            this.lblMinutosInactividad = new System.Windows.Forms.Label();
+            this.fbdBrowserDialog = new System.Windows.Forms.FolderBrowserDialog();
+            this.btnGuardaConexion = new System.Windows.Forms.Button();
+            this.btnCrearBD = new System.Windows.Forms.Button();
+            this.txtScrptsBD = new System.Windows.Forms.TextBox();
+            this.pnlEncabezado.SuspendLayout();
+            this.pnlAcciones.SuspendLayout();
+            this.tabConfiguracion.SuspendLayout();
+            this.tabConexion.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.nudTimeout)).BeginInit();
+            this.tabCorreo.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.nudPuerto)).BeginInit();
+            this.tabBitacoras.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.nudDiasRetencion)).BeginInit();
+            this.tabGeneral.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.nudMinutosInactividad)).BeginInit();
             this.SuspendLayout();
             // 
-            // PnlEncabezado
+            // pnlEncabezado
             // 
-            this.PnlEncabezado.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(44)))), ((int)(((byte)(89)))));
-            this.PnlEncabezado.Controls.Add(this.LblSubtitulo);
-            this.PnlEncabezado.Controls.Add(this.LblTitulo);
-            this.PnlEncabezado.Dock = System.Windows.Forms.DockStyle.Top;
-            this.PnlEncabezado.Location = new System.Drawing.Point(0, 0);
-            this.PnlEncabezado.Name = "PnlEncabezado";
-            this.PnlEncabezado.Size = new System.Drawing.Size(584, 70);
-            this.PnlEncabezado.TabIndex = 0;
+            this.pnlEncabezado.Controls.Add(this.pnlLineaEncabezado);
+            this.pnlEncabezado.Controls.Add(this.lblSubtitulo);
+            this.pnlEncabezado.Controls.Add(this.lblTitulo);
+            this.pnlEncabezado.Dock = System.Windows.Forms.DockStyle.Top;
+            this.pnlEncabezado.Location = new System.Drawing.Point(0, 0);
+            this.pnlEncabezado.Name = "pnlEncabezado";
+            this.pnlEncabezado.TabIndex = 0;
+            this.pnlEncabezado.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(44)))), ((int)(((byte)(89)))));
+            this.pnlEncabezado.Size = new System.Drawing.Size(584, 64);
+            this.pnlLineaEncabezado.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(135)))), ((int)(((byte)(90)))));
+            this.pnlLineaEncabezado.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.pnlLineaEncabezado.Location = new System.Drawing.Point(0, 61);
+            this.pnlLineaEncabezado.Name = "pnlLineaEncabezado";
+            this.pnlLineaEncabezado.Size = new System.Drawing.Size(584, 3);
+            this.pnlLineaEncabezado.TabIndex = 2;
             // 
-            // LblSubtitulo
+            // lblSubtitulo
             // 
-            this.LblSubtitulo.AutoSize = true;
-            this.LblSubtitulo.Font = new System.Drawing.Font("Segoe UI", 9.75F);
-            this.LblSubtitulo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(203)))), ((int)(((byte)(213)))), ((int)(((byte)(225)))));
-            this.LblSubtitulo.Location = new System.Drawing.Point(22, 42);
-            this.LblSubtitulo.Name = "LblSubtitulo";
-            this.LblSubtitulo.Size = new System.Drawing.Size(256, 17);
-            this.LblSubtitulo.TabIndex = 1;
-            this.LblSubtitulo.Text = "Parámetros técnicos e infraestructura local";
+            this.lblSubtitulo.AutoSize = true;
+            this.lblSubtitulo.Name = "lblSubtitulo";
+            this.lblSubtitulo.Size = new System.Drawing.Size(256, 17);
+            this.lblSubtitulo.TabIndex = 1;
+            this.lblSubtitulo.Text = "Parámetros técnicos e infraestructura local";
+            this.lblSubtitulo.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.lblSubtitulo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(203)))), ((int)(((byte)(213)))), ((int)(((byte)(225)))));
+            this.lblSubtitulo.Location = new System.Drawing.Point(21, 38);
             // 
-            // LblTitulo
+            // lblTitulo
             // 
-            this.LblTitulo.AutoSize = true;
-            this.LblTitulo.Font = new System.Drawing.Font("Segoe UI", 15F, System.Drawing.FontStyle.Bold);
-            this.LblTitulo.ForeColor = System.Drawing.Color.White;
-            this.LblTitulo.Location = new System.Drawing.Point(20, 10);
-            this.LblTitulo.Name = "LblTitulo";
-            this.LblTitulo.Size = new System.Drawing.Size(258, 28);
-            this.LblTitulo.TabIndex = 0;
-            this.LblTitulo.Text = "Configuración del sistema";
+            this.lblTitulo.AutoSize = true;
+            this.lblTitulo.Name = "lblTitulo";
+            this.lblTitulo.Size = new System.Drawing.Size(258, 28);
+            this.lblTitulo.TabIndex = 0;
+            this.lblTitulo.Text = "Configuración del sistema";
+            this.lblTitulo.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
+            this.lblTitulo.ForeColor = System.Drawing.Color.White;
+            this.lblTitulo.Location = new System.Drawing.Point(20, 8);
             // 
-            // PnlAcciones
+            // pnlAcciones
             // 
-            this.PnlAcciones.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(244)))), ((int)(((byte)(246)))), ((int)(((byte)(249)))));
-            this.PnlAcciones.Controls.Add(this.BtnCancelar);
-            this.PnlAcciones.Controls.Add(this.BtnGuardar);
-            this.PnlAcciones.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.PnlAcciones.Location = new System.Drawing.Point(0, 582);
-            this.PnlAcciones.Name = "PnlAcciones";
-            this.PnlAcciones.Size = new System.Drawing.Size(584, 58);
-            this.PnlAcciones.TabIndex = 2;
+            this.pnlAcciones.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(244)))), ((int)(((byte)(246)))), ((int)(((byte)(249)))));
+            this.pnlAcciones.Controls.Add(this.btnCancelar);
+            this.pnlAcciones.Controls.Add(this.btnGuardar);
+            this.pnlAcciones.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.pnlAcciones.Location = new System.Drawing.Point(0, 582);
+            this.pnlAcciones.Name = "pnlAcciones";
+            this.pnlAcciones.Size = new System.Drawing.Size(584, 58);
+            this.pnlAcciones.TabIndex = 2;
             // 
-            // BtnCancelar
+            // btnCancelar
             // 
-            this.BtnCancelar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(226)))), ((int)(((byte)(232)))), ((int)(((byte)(240)))));
-            this.BtnCancelar.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.BtnCancelar.DialogResult = System.Windows.Forms.DialogResult.Cancel;
-            this.BtnCancelar.FlatAppearance.BorderSize = 0;
-            this.BtnCancelar.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(203)))), ((int)(((byte)(213)))), ((int)(((byte)(225)))));
-            this.BtnCancelar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.BtnCancelar.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.BtnCancelar.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
-            this.BtnCancelar.Location = new System.Drawing.Point(300, 12);
-            this.BtnCancelar.Name = "BtnCancelar";
-            this.BtnCancelar.Size = new System.Drawing.Size(120, 34);
-            this.BtnCancelar.TabIndex = 0;
-            this.BtnCancelar.Text = "Cerrar";
-            this.BtnCancelar.UseVisualStyleBackColor = false;
-            this.BtnCancelar.Click += new System.EventHandler(this.BtnCancelar_Click);
+            this.btnCancelar.DialogResult = System.Windows.Forms.DialogResult.Cancel;
+            this.btnCancelar.Location = new System.Drawing.Point(300, 12);
+            this.btnCancelar.Name = "btnCancelar";
+            this.btnCancelar.Size = new System.Drawing.Size(120, 34);
+            this.btnCancelar.TabIndex = 0;
+            this.btnCancelar.Text = "Cerrar";
+            this.btnCancelar.Click += new System.EventHandler(this.btnCancelar_Click);
+            this.btnCancelar.BackColor = System.Drawing.Color.White;
+            this.btnCancelar.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnCancelar.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(203)))), ((int)(((byte)(213)))), ((int)(((byte)(225)))));
+            this.btnCancelar.FlatAppearance.BorderSize = 1;
+            this.btnCancelar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnCancelar.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.btnCancelar.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.btnCancelar.UseVisualStyleBackColor = false;
             // 
-            // BtnGuardar
+            // btnGuardar
             // 
-            this.BtnGuardar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(135)))), ((int)(((byte)(90)))));
-            this.BtnGuardar.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.BtnGuardar.FlatAppearance.BorderSize = 0;
-            this.BtnGuardar.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(110)))), ((int)(((byte)(74)))));
-            this.BtnGuardar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.BtnGuardar.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
-            this.BtnGuardar.ForeColor = System.Drawing.Color.White;
-            this.BtnGuardar.Location = new System.Drawing.Point(432, 12);
-            this.BtnGuardar.Name = "BtnGuardar";
-            this.BtnGuardar.Size = new System.Drawing.Size(140, 34);
-            this.BtnGuardar.TabIndex = 1;
-            this.BtnGuardar.Text = "Guardar";
-            this.BtnGuardar.UseVisualStyleBackColor = false;
-            this.BtnGuardar.Click += new System.EventHandler(this.BtnGuardar_Click);
+            this.btnGuardar.Location = new System.Drawing.Point(432, 12);
+            this.btnGuardar.Name = "btnGuardar";
+            this.btnGuardar.Size = new System.Drawing.Size(140, 34);
+            this.btnGuardar.TabIndex = 1;
+            this.btnGuardar.Text = "Guardar";
+            this.btnGuardar.Click += new System.EventHandler(this.btnGuardar_Click);
+            this.btnGuardar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(135)))), ((int)(((byte)(90)))));
+            this.btnGuardar.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnGuardar.FlatAppearance.BorderSize = 0;
+            this.btnGuardar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnGuardar.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
+            this.btnGuardar.ForeColor = System.Drawing.Color.White;
+            this.btnGuardar.UseVisualStyleBackColor = false;
             // 
-            // TabConfiguracion
+            // tabConfiguracion
             // 
-            this.TabConfiguracion.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+            this.tabConfiguracion.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
-            this.TabConfiguracion.Controls.Add(this.TabConexion);
-            this.TabConfiguracion.Controls.Add(this.TabCorreo);
-            this.TabConfiguracion.Controls.Add(this.TabBitacoras);
-            this.TabConfiguracion.Controls.Add(this.TabGeneral);
-            this.TabConfiguracion.Font = new System.Drawing.Font("Segoe UI", 9.75F);
-            this.TabConfiguracion.Location = new System.Drawing.Point(12, 82);
-            this.TabConfiguracion.Name = "TabConfiguracion";
-            this.TabConfiguracion.SelectedIndex = 0;
-            this.TabConfiguracion.Size = new System.Drawing.Size(560, 488);
-            this.TabConfiguracion.TabIndex = 1;
+            this.tabConfiguracion.Controls.Add(this.tabConexion);
+            this.tabConfiguracion.Controls.Add(this.tabCorreo);
+            this.tabConfiguracion.Controls.Add(this.tabBitacoras);
+            this.tabConfiguracion.Controls.Add(this.tabGeneral);
+            this.tabConfiguracion.Font = new System.Drawing.Font("Segoe UI", 9.75F);
+            this.tabConfiguracion.Location = new System.Drawing.Point(12, 76);
+            this.tabConfiguracion.Name = "tabConfiguracion";
+            this.tabConfiguracion.SelectedIndex = 0;
+            this.tabConfiguracion.Size = new System.Drawing.Size(560, 488);
+            this.tabConfiguracion.TabIndex = 1;
             // 
-            // TabConexion
+            // tabConexion
             // 
-            this.TabConexion.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(244)))), ((int)(((byte)(246)))), ((int)(((byte)(249)))));
-            this.TabConexion.Controls.Add(this.TxtScrptsBD);
-            this.TabConexion.Controls.Add(this.BtnCrearBD);
-            this.TabConexion.Controls.Add(this.BtnGuardaConexion);
-            this.TabConexion.Controls.Add(this.LblEstadoConexion);
-            this.TabConexion.Controls.Add(this.BtnProbarConexion);
-            this.TabConexion.Controls.Add(this.NudTimeout);
-            this.TabConexion.Controls.Add(this.LblTimeout);
-            this.TabConexion.Controls.Add(this.ChkMostrarPassword);
-            this.TabConexion.Controls.Add(this.TxtPassword);
-            this.TabConexion.Controls.Add(this.LblPassword);
-            this.TabConexion.Controls.Add(this.TxtUsuario);
-            this.TabConexion.Controls.Add(this.LblUsuario);
-            this.TabConexion.Controls.Add(this.CmbAutenticacion);
-            this.TabConexion.Controls.Add(this.LblAutenticacion);
-            this.TabConexion.Controls.Add(this.TxtBaseDatos);
-            this.TabConexion.Controls.Add(this.LblBaseDatos);
-            this.TabConexion.Controls.Add(this.TxtServidor);
-            this.TabConexion.Controls.Add(this.LblServidor);
-            this.TabConexion.Location = new System.Drawing.Point(4, 26);
-            this.TabConexion.Name = "TabConexion";
-            this.TabConexion.Padding = new System.Windows.Forms.Padding(3);
-            this.TabConexion.Size = new System.Drawing.Size(552, 458);
-            this.TabConexion.TabIndex = 0;
-            this.TabConexion.Text = "Conexión a BD";
+            this.tabConexion.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(244)))), ((int)(((byte)(246)))), ((int)(((byte)(249)))));
+            this.tabConexion.Controls.Add(this.txtScrptsBD);
+            this.tabConexion.Controls.Add(this.btnCrearBD);
+            this.tabConexion.Controls.Add(this.btnGuardaConexion);
+            this.tabConexion.Controls.Add(this.lblEstadoConexion);
+            this.tabConexion.Controls.Add(this.btnProbarConexion);
+            this.tabConexion.Controls.Add(this.nudTimeout);
+            this.tabConexion.Controls.Add(this.lblTimeout);
+            this.tabConexion.Controls.Add(this.chkMostrarPassword);
+            this.tabConexion.Controls.Add(this.txtPassword);
+            this.tabConexion.Controls.Add(this.lblPassword);
+            this.tabConexion.Controls.Add(this.txtUsuario);
+            this.tabConexion.Controls.Add(this.lblUsuario);
+            this.tabConexion.Controls.Add(this.cmbAutenticacion);
+            this.tabConexion.Controls.Add(this.lblAutenticacion);
+            this.tabConexion.Controls.Add(this.txtBaseDatos);
+            this.tabConexion.Controls.Add(this.lblBaseDatos);
+            this.tabConexion.Controls.Add(this.txtServidor);
+            this.tabConexion.Controls.Add(this.lblServidor);
+            this.tabConexion.Location = new System.Drawing.Point(4, 26);
+            this.tabConexion.Name = "tabConexion";
+            this.tabConexion.Padding = new System.Windows.Forms.Padding(3);
+            this.tabConexion.Size = new System.Drawing.Size(552, 458);
+            this.tabConexion.TabIndex = 0;
+            this.tabConexion.Text = "Conexión a BD";
             // 
-            // LblEstadoConexion
+            // lblEstadoConexion
             // 
-            this.LblEstadoConexion.AutoSize = true;
-            this.LblEstadoConexion.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.LblEstadoConexion.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(71)))), ((int)(((byte)(85)))), ((int)(((byte)(105)))));
-            this.LblEstadoConexion.Location = new System.Drawing.Point(20, 330);
-            this.LblEstadoConexion.Name = "LblEstadoConexion";
-            this.LblEstadoConexion.Size = new System.Drawing.Size(0, 15);
-            this.LblEstadoConexion.TabIndex = 14;
+            this.lblEstadoConexion.AutoSize = true;
+            this.lblEstadoConexion.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.lblEstadoConexion.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(71)))), ((int)(((byte)(85)))), ((int)(((byte)(105)))));
+            this.lblEstadoConexion.Location = new System.Drawing.Point(20, 330);
+            this.lblEstadoConexion.Name = "lblEstadoConexion";
+            this.lblEstadoConexion.Size = new System.Drawing.Size(0, 15);
+            this.lblEstadoConexion.TabIndex = 14;
             // 
-            // BtnProbarConexion
+            // btnProbarConexion
             // 
-            this.BtnProbarConexion.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(135)))), ((int)(((byte)(90)))));
-            this.BtnProbarConexion.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.BtnProbarConexion.FlatAppearance.BorderSize = 0;
-            this.BtnProbarConexion.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(110)))), ((int)(((byte)(74)))));
-            this.BtnProbarConexion.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.BtnProbarConexion.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Bold);
-            this.BtnProbarConexion.ForeColor = System.Drawing.Color.White;
-            this.BtnProbarConexion.Location = new System.Drawing.Point(340, 228);
-            this.BtnProbarConexion.Name = "BtnProbarConexion";
-            this.BtnProbarConexion.Size = new System.Drawing.Size(180, 36);
-            this.BtnProbarConexion.TabIndex = 13;
-            this.BtnProbarConexion.Text = "Probar conexión";
-            this.BtnProbarConexion.UseVisualStyleBackColor = false;
-            this.BtnProbarConexion.Click += new System.EventHandler(this.BtnProbarConexion_Click);
+            this.btnProbarConexion.Location = new System.Drawing.Point(340, 228);
+            this.btnProbarConexion.Name = "btnProbarConexion";
+            this.btnProbarConexion.Size = new System.Drawing.Size(180, 36);
+            this.btnProbarConexion.TabIndex = 13;
+            this.btnProbarConexion.Text = "Probar conexión";
+            this.btnProbarConexion.Click += new System.EventHandler(this.btnProbarConexion_Click);
+            this.btnProbarConexion.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(43)))), ((int)(((byte)(108)))), ((int)(((byte)(176)))));
+            this.btnProbarConexion.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnProbarConexion.FlatAppearance.BorderSize = 0;
+            this.btnProbarConexion.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnProbarConexion.Font = new System.Drawing.Font("Segoe UI", 9.75F);
+            this.btnProbarConexion.ForeColor = System.Drawing.Color.White;
+            this.btnProbarConexion.UseVisualStyleBackColor = false;
             // 
-            // NudTimeout
+            // nudTimeout
             // 
-            this.NudTimeout.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.NudTimeout.Location = new System.Drawing.Point(200, 236);
-            this.NudTimeout.Maximum = new decimal(new int[] {
+            this.nudTimeout.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.nudTimeout.Location = new System.Drawing.Point(200, 236);
+            this.nudTimeout.Maximum = new decimal(new int[] {
             600,
             0,
             0,
             0});
-            this.NudTimeout.Minimum = new decimal(new int[] {
+            this.nudTimeout.Minimum = new decimal(new int[] {
             1,
             0,
             0,
             0});
-            this.NudTimeout.Name = "NudTimeout";
-            this.NudTimeout.Size = new System.Drawing.Size(90, 25);
-            this.NudTimeout.TabIndex = 12;
-            this.NudTimeout.Value = new decimal(new int[] {
+            this.nudTimeout.Name = "nudTimeout";
+            this.nudTimeout.Size = new System.Drawing.Size(90, 25);
+            this.nudTimeout.TabIndex = 12;
+            this.nudTimeout.Value = new decimal(new int[] {
             15,
             0,
             0,
             0});
             // 
-            // LblTimeout
+            // lblTimeout
             // 
-            this.LblTimeout.AutoSize = true;
-            this.LblTimeout.Font = new System.Drawing.Font("Segoe UI", 9.75F);
-            this.LblTimeout.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
-            this.LblTimeout.Location = new System.Drawing.Point(20, 239);
-            this.LblTimeout.Name = "LblTimeout";
-            this.LblTimeout.Size = new System.Drawing.Size(184, 17);
-            this.LblTimeout.TabIndex = 11;
-            this.LblTimeout.Text = "Tiempo de espera (segundos)";
+            this.lblTimeout.AutoSize = true;
+            this.lblTimeout.Font = new System.Drawing.Font("Segoe UI", 9.75F);
+            this.lblTimeout.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.lblTimeout.Location = new System.Drawing.Point(20, 239);
+            this.lblTimeout.Name = "lblTimeout";
+            this.lblTimeout.Size = new System.Drawing.Size(184, 17);
+            this.lblTimeout.TabIndex = 11;
+            this.lblTimeout.Text = "Tiempo de espera (segundos)";
             // 
-            // ChkMostrarPassword
+            // chkMostrarPassword
             // 
-            this.ChkMostrarPassword.AutoSize = true;
-            this.ChkMostrarPassword.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.ChkMostrarPassword.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(71)))), ((int)(((byte)(85)))), ((int)(((byte)(105)))));
-            this.ChkMostrarPassword.Location = new System.Drawing.Point(200, 205);
-            this.ChkMostrarPassword.Name = "ChkMostrarPassword";
-            this.ChkMostrarPassword.Size = new System.Drawing.Size(128, 19);
-            this.ChkMostrarPassword.TabIndex = 10;
-            this.ChkMostrarPassword.Text = "Mostrar contraseña";
-            this.ChkMostrarPassword.UseVisualStyleBackColor = true;
-            this.ChkMostrarPassword.CheckedChanged += new System.EventHandler(this.ChkMostrarPassword_CheckedChanged);
+            this.chkMostrarPassword.AutoSize = true;
+            this.chkMostrarPassword.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.chkMostrarPassword.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(71)))), ((int)(((byte)(85)))), ((int)(((byte)(105)))));
+            this.chkMostrarPassword.Location = new System.Drawing.Point(200, 205);
+            this.chkMostrarPassword.Name = "chkMostrarPassword";
+            this.chkMostrarPassword.Size = new System.Drawing.Size(128, 19);
+            this.chkMostrarPassword.TabIndex = 10;
+            this.chkMostrarPassword.Text = "Mostrar contraseña";
+            this.chkMostrarPassword.UseVisualStyleBackColor = true;
+            this.chkMostrarPassword.CheckedChanged += new System.EventHandler(this.chkMostrarPassword_CheckedChanged);
             // 
-            // TxtPassword
+            // txtPassword
             // 
-            this.TxtPassword.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.TxtPassword.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.TxtPassword.Location = new System.Drawing.Point(200, 175);
-            this.TxtPassword.MaxLength = 128;
-            this.TxtPassword.Name = "TxtPassword";
-            this.TxtPassword.Size = new System.Drawing.Size(320, 25);
-            this.TxtPassword.TabIndex = 9;
-            this.TxtPassword.UseSystemPasswordChar = true;
+            this.txtPassword.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.txtPassword.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.txtPassword.Location = new System.Drawing.Point(200, 175);
+            this.txtPassword.MaxLength = 128;
+            this.txtPassword.Name = "txtPassword";
+            this.txtPassword.Size = new System.Drawing.Size(320, 25);
+            this.txtPassword.TabIndex = 9;
+            this.txtPassword.UseSystemPasswordChar = true;
             // 
-            // LblPassword
+            // lblPassword
             // 
-            this.LblPassword.AutoSize = true;
-            this.LblPassword.Font = new System.Drawing.Font("Segoe UI", 9.75F);
-            this.LblPassword.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
-            this.LblPassword.Location = new System.Drawing.Point(20, 178);
-            this.LblPassword.Name = "LblPassword";
-            this.LblPassword.Size = new System.Drawing.Size(74, 17);
-            this.LblPassword.TabIndex = 8;
-            this.LblPassword.Text = "Contraseña";
+            this.lblPassword.AutoSize = true;
+            this.lblPassword.Font = new System.Drawing.Font("Segoe UI", 9.75F);
+            this.lblPassword.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.lblPassword.Location = new System.Drawing.Point(20, 178);
+            this.lblPassword.Name = "lblPassword";
+            this.lblPassword.Size = new System.Drawing.Size(74, 17);
+            this.lblPassword.TabIndex = 8;
+            this.lblPassword.Text = "Contraseña";
             // 
-            // TxtUsuario
+            // txtUsuario
             // 
-            this.TxtUsuario.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.TxtUsuario.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.TxtUsuario.Location = new System.Drawing.Point(200, 137);
-            this.TxtUsuario.MaxLength = 128;
-            this.TxtUsuario.Name = "TxtUsuario";
-            this.TxtUsuario.Size = new System.Drawing.Size(320, 25);
-            this.TxtUsuario.TabIndex = 7;
+            this.txtUsuario.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.txtUsuario.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.txtUsuario.Location = new System.Drawing.Point(200, 137);
+            this.txtUsuario.MaxLength = 128;
+            this.txtUsuario.Name = "txtUsuario";
+            this.txtUsuario.Size = new System.Drawing.Size(320, 25);
+            this.txtUsuario.TabIndex = 7;
             // 
-            // LblUsuario
+            // lblUsuario
             // 
-            this.LblUsuario.AutoSize = true;
-            this.LblUsuario.Font = new System.Drawing.Font("Segoe UI", 9.75F);
-            this.LblUsuario.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
-            this.LblUsuario.Location = new System.Drawing.Point(20, 140);
-            this.LblUsuario.Name = "LblUsuario";
-            this.LblUsuario.Size = new System.Drawing.Size(53, 17);
-            this.LblUsuario.TabIndex = 6;
-            this.LblUsuario.Text = "Usuario";
+            this.lblUsuario.AutoSize = true;
+            this.lblUsuario.Font = new System.Drawing.Font("Segoe UI", 9.75F);
+            this.lblUsuario.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.lblUsuario.Location = new System.Drawing.Point(20, 140);
+            this.lblUsuario.Name = "lblUsuario";
+            this.lblUsuario.Size = new System.Drawing.Size(53, 17);
+            this.lblUsuario.TabIndex = 6;
+            this.lblUsuario.Text = "Usuario";
             // 
-            // CmbAutenticacion
+            // cmbAutenticacion
             // 
-            this.CmbAutenticacion.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.CmbAutenticacion.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.CmbAutenticacion.FormattingEnabled = true;
-            this.CmbAutenticacion.Items.AddRange(new object[] {
+            this.cmbAutenticacion.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbAutenticacion.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.cmbAutenticacion.FormattingEnabled = true;
+            this.cmbAutenticacion.Items.AddRange(new object[] {
             "Windows",
             "SQL Server"});
-            this.CmbAutenticacion.Location = new System.Drawing.Point(200, 98);
-            this.CmbAutenticacion.Name = "CmbAutenticacion";
-            this.CmbAutenticacion.Size = new System.Drawing.Size(200, 25);
-            this.CmbAutenticacion.TabIndex = 5;
-            this.CmbAutenticacion.SelectedIndexChanged += new System.EventHandler(this.CmbAutenticacion_SelectedIndexChanged);
+            this.cmbAutenticacion.Location = new System.Drawing.Point(200, 98);
+            this.cmbAutenticacion.Name = "cmbAutenticacion";
+            this.cmbAutenticacion.Size = new System.Drawing.Size(200, 25);
+            this.cmbAutenticacion.TabIndex = 5;
+            this.cmbAutenticacion.SelectedIndexChanged += new System.EventHandler(this.cmbAutenticacion_SelectedIndexChanged);
             // 
-            // LblAutenticacion
+            // lblAutenticacion
             // 
-            this.LblAutenticacion.AutoSize = true;
-            this.LblAutenticacion.Font = new System.Drawing.Font("Segoe UI", 9.75F);
-            this.LblAutenticacion.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
-            this.LblAutenticacion.Location = new System.Drawing.Point(20, 101);
-            this.LblAutenticacion.Name = "LblAutenticacion";
-            this.LblAutenticacion.Size = new System.Drawing.Size(85, 17);
-            this.LblAutenticacion.TabIndex = 4;
-            this.LblAutenticacion.Text = "Autenticación";
+            this.lblAutenticacion.AutoSize = true;
+            this.lblAutenticacion.Font = new System.Drawing.Font("Segoe UI", 9.75F);
+            this.lblAutenticacion.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.lblAutenticacion.Location = new System.Drawing.Point(20, 101);
+            this.lblAutenticacion.Name = "lblAutenticacion";
+            this.lblAutenticacion.Size = new System.Drawing.Size(85, 17);
+            this.lblAutenticacion.TabIndex = 4;
+            this.lblAutenticacion.Text = "Autenticación";
             // 
-            // TxtBaseDatos
+            // txtBaseDatos
             // 
-            this.TxtBaseDatos.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.TxtBaseDatos.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.TxtBaseDatos.Location = new System.Drawing.Point(200, 60);
-            this.TxtBaseDatos.MaxLength = 128;
-            this.TxtBaseDatos.Name = "TxtBaseDatos";
-            this.TxtBaseDatos.Size = new System.Drawing.Size(200, 25);
-            this.TxtBaseDatos.TabIndex = 3;
+            this.txtBaseDatos.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.txtBaseDatos.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.txtBaseDatos.Location = new System.Drawing.Point(200, 60);
+            this.txtBaseDatos.MaxLength = 128;
+            this.txtBaseDatos.Name = "txtBaseDatos";
+            this.txtBaseDatos.Size = new System.Drawing.Size(200, 25);
+            this.txtBaseDatos.TabIndex = 3;
             // 
-            // LblBaseDatos
+            // lblBaseDatos
             // 
-            this.LblBaseDatos.AutoSize = true;
-            this.LblBaseDatos.Font = new System.Drawing.Font("Segoe UI", 9.75F);
-            this.LblBaseDatos.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
-            this.LblBaseDatos.Location = new System.Drawing.Point(20, 63);
-            this.LblBaseDatos.Name = "LblBaseDatos";
-            this.LblBaseDatos.Size = new System.Drawing.Size(91, 17);
-            this.LblBaseDatos.TabIndex = 2;
-            this.LblBaseDatos.Text = "Base de datos";
+            this.lblBaseDatos.AutoSize = true;
+            this.lblBaseDatos.Font = new System.Drawing.Font("Segoe UI", 9.75F);
+            this.lblBaseDatos.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.lblBaseDatos.Location = new System.Drawing.Point(20, 63);
+            this.lblBaseDatos.Name = "lblBaseDatos";
+            this.lblBaseDatos.Size = new System.Drawing.Size(91, 17);
+            this.lblBaseDatos.TabIndex = 2;
+            this.lblBaseDatos.Text = "Base de datos";
             // 
-            // TxtServidor
+            // txtServidor
             // 
-            this.TxtServidor.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.TxtServidor.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.TxtServidor.Location = new System.Drawing.Point(200, 22);
-            this.TxtServidor.MaxLength = 128;
-            this.TxtServidor.Name = "TxtServidor";
-            this.TxtServidor.Size = new System.Drawing.Size(320, 25);
-            this.TxtServidor.TabIndex = 1;
+            this.txtServidor.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.txtServidor.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.txtServidor.Location = new System.Drawing.Point(200, 22);
+            this.txtServidor.MaxLength = 128;
+            this.txtServidor.Name = "txtServidor";
+            this.txtServidor.Size = new System.Drawing.Size(320, 25);
+            this.txtServidor.TabIndex = 1;
             // 
-            // LblServidor
+            // lblServidor
             // 
-            this.LblServidor.AutoSize = true;
-            this.LblServidor.Font = new System.Drawing.Font("Segoe UI", 9.75F);
-            this.LblServidor.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
-            this.LblServidor.Location = new System.Drawing.Point(20, 25);
-            this.LblServidor.Name = "LblServidor";
-            this.LblServidor.Size = new System.Drawing.Size(120, 17);
-            this.LblServidor.TabIndex = 0;
-            this.LblServidor.Text = "Servidor / Instancia";
+            this.lblServidor.AutoSize = true;
+            this.lblServidor.Font = new System.Drawing.Font("Segoe UI", 9.75F);
+            this.lblServidor.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.lblServidor.Location = new System.Drawing.Point(20, 25);
+            this.lblServidor.Name = "lblServidor";
+            this.lblServidor.Size = new System.Drawing.Size(120, 17);
+            this.lblServidor.TabIndex = 0;
+            this.lblServidor.Text = "Servidor / Instancia";
             // 
-            // TabCorreo
+            // tabCorreo
             // 
-            this.TabCorreo.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(244)))), ((int)(((byte)(246)))), ((int)(((byte)(249)))));
-            this.TabCorreo.Controls.Add(this.BtnEnviarPrueba);
-            this.TabCorreo.Controls.Add(this.TxtCorreoPrueba);
-            this.TabCorreo.Controls.Add(this.LblCorreoPrueba);
-            this.TabCorreo.Controls.Add(this.TxtCuerpo);
-            this.TabCorreo.Controls.Add(this.LblCuerpo);
-            this.TabCorreo.Controls.Add(this.TxtAsunto);
-            this.TabCorreo.Controls.Add(this.LblAsunto);
-            this.TabCorreo.Controls.Add(this.ChkMostrarSmtp);
-            this.TabCorreo.Controls.Add(this.TxtSmtpPassword);
-            this.TabCorreo.Controls.Add(this.LblSmtpPassword);
-            this.TabCorreo.Controls.Add(this.TxtNombreMostrar);
-            this.TabCorreo.Controls.Add(this.LblNombreMostrar);
-            this.TabCorreo.Controls.Add(this.TxtRemitente);
-            this.TabCorreo.Controls.Add(this.LblRemitente);
-            this.TabCorreo.Controls.Add(this.ChkSsl);
-            this.TabCorreo.Controls.Add(this.NudPuerto);
-            this.TabCorreo.Controls.Add(this.LblPuerto);
-            this.TabCorreo.Controls.Add(this.TxtSmtpServidor);
-            this.TabCorreo.Controls.Add(this.LblSmtpServidor);
-            this.TabCorreo.Location = new System.Drawing.Point(4, 26);
-            this.TabCorreo.Name = "TabCorreo";
-            this.TabCorreo.Padding = new System.Windows.Forms.Padding(3);
-            this.TabCorreo.Size = new System.Drawing.Size(552, 458);
-            this.TabCorreo.TabIndex = 1;
-            this.TabCorreo.Text = "Correo electrónico";
+            this.tabCorreo.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(244)))), ((int)(((byte)(246)))), ((int)(((byte)(249)))));
+            this.tabCorreo.Controls.Add(this.btnEnviarPrueba);
+            this.tabCorreo.Controls.Add(this.txtCorreoPrueba);
+            this.tabCorreo.Controls.Add(this.lblCorreoPrueba);
+            this.tabCorreo.Controls.Add(this.txtCuerpo);
+            this.tabCorreo.Controls.Add(this.lblCuerpo);
+            this.tabCorreo.Controls.Add(this.txtAsunto);
+            this.tabCorreo.Controls.Add(this.lblAsunto);
+            this.tabCorreo.Controls.Add(this.chkMostrarSmtp);
+            this.tabCorreo.Controls.Add(this.txtSmtpPassword);
+            this.tabCorreo.Controls.Add(this.lblSmtpPassword);
+            this.tabCorreo.Controls.Add(this.txtNombreMostrar);
+            this.tabCorreo.Controls.Add(this.lblNombreMostrar);
+            this.tabCorreo.Controls.Add(this.txtRemitente);
+            this.tabCorreo.Controls.Add(this.lblRemitente);
+            this.tabCorreo.Controls.Add(this.chkSsl);
+            this.tabCorreo.Controls.Add(this.nudPuerto);
+            this.tabCorreo.Controls.Add(this.lblPuerto);
+            this.tabCorreo.Controls.Add(this.txtSmtpServidor);
+            this.tabCorreo.Controls.Add(this.lblSmtpServidor);
+            this.tabCorreo.Location = new System.Drawing.Point(4, 26);
+            this.tabCorreo.Name = "tabCorreo";
+            this.tabCorreo.Padding = new System.Windows.Forms.Padding(3);
+            this.tabCorreo.Size = new System.Drawing.Size(552, 458);
+            this.tabCorreo.TabIndex = 1;
+            this.tabCorreo.Text = "Correo electrónico";
             // 
-            // BtnEnviarPrueba
+            // btnEnviarPrueba
             // 
-            this.BtnEnviarPrueba.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(135)))), ((int)(((byte)(90)))));
-            this.BtnEnviarPrueba.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.BtnEnviarPrueba.FlatAppearance.BorderSize = 0;
-            this.BtnEnviarPrueba.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(110)))), ((int)(((byte)(74)))));
-            this.BtnEnviarPrueba.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.BtnEnviarPrueba.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Bold);
-            this.BtnEnviarPrueba.ForeColor = System.Drawing.Color.White;
-            this.BtnEnviarPrueba.Location = new System.Drawing.Point(410, 388);
-            this.BtnEnviarPrueba.Name = "BtnEnviarPrueba";
-            this.BtnEnviarPrueba.Size = new System.Drawing.Size(130, 32);
-            this.BtnEnviarPrueba.TabIndex = 18;
-            this.BtnEnviarPrueba.Text = "Enviar prueba";
-            this.BtnEnviarPrueba.UseVisualStyleBackColor = false;
-            this.BtnEnviarPrueba.Click += new System.EventHandler(this.BtnEnviarPrueba_Click);
+            this.btnEnviarPrueba.Location = new System.Drawing.Point(410, 388);
+            this.btnEnviarPrueba.Name = "btnEnviarPrueba";
+            this.btnEnviarPrueba.Size = new System.Drawing.Size(130, 32);
+            this.btnEnviarPrueba.TabIndex = 18;
+            this.btnEnviarPrueba.Text = "Enviar prueba";
+            this.btnEnviarPrueba.Click += new System.EventHandler(this.btnEnviarPrueba_Click);
+            this.btnEnviarPrueba.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(43)))), ((int)(((byte)(108)))), ((int)(((byte)(176)))));
+            this.btnEnviarPrueba.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnEnviarPrueba.FlatAppearance.BorderSize = 0;
+            this.btnEnviarPrueba.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnEnviarPrueba.Font = new System.Drawing.Font("Segoe UI", 9.75F);
+            this.btnEnviarPrueba.ForeColor = System.Drawing.Color.White;
+            this.btnEnviarPrueba.UseVisualStyleBackColor = false;
             // 
-            // TxtCorreoPrueba
+            // txtCorreoPrueba
             // 
-            this.TxtCorreoPrueba.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.TxtCorreoPrueba.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.TxtCorreoPrueba.Location = new System.Drawing.Point(200, 390);
-            this.TxtCorreoPrueba.MaxLength = 150;
-            this.TxtCorreoPrueba.Name = "TxtCorreoPrueba";
-            this.TxtCorreoPrueba.Size = new System.Drawing.Size(200, 25);
-            this.TxtCorreoPrueba.TabIndex = 17;
+            this.txtCorreoPrueba.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.txtCorreoPrueba.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.txtCorreoPrueba.Location = new System.Drawing.Point(200, 390);
+            this.txtCorreoPrueba.MaxLength = 150;
+            this.txtCorreoPrueba.Name = "txtCorreoPrueba";
+            this.txtCorreoPrueba.Size = new System.Drawing.Size(200, 25);
+            this.txtCorreoPrueba.TabIndex = 17;
             // 
-            // LblCorreoPrueba
+            // lblCorreoPrueba
             // 
-            this.LblCorreoPrueba.AutoSize = true;
-            this.LblCorreoPrueba.Font = new System.Drawing.Font("Segoe UI", 9.75F);
-            this.LblCorreoPrueba.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
-            this.LblCorreoPrueba.Location = new System.Drawing.Point(20, 393);
-            this.LblCorreoPrueba.Name = "LblCorreoPrueba";
-            this.LblCorreoPrueba.Size = new System.Drawing.Size(169, 17);
-            this.LblCorreoPrueba.TabIndex = 16;
-            this.LblCorreoPrueba.Text = "Correo de prueba (destino)";
+            this.lblCorreoPrueba.AutoSize = true;
+            this.lblCorreoPrueba.Font = new System.Drawing.Font("Segoe UI", 9.75F);
+            this.lblCorreoPrueba.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.lblCorreoPrueba.Location = new System.Drawing.Point(20, 393);
+            this.lblCorreoPrueba.Name = "lblCorreoPrueba";
+            this.lblCorreoPrueba.Size = new System.Drawing.Size(169, 17);
+            this.lblCorreoPrueba.TabIndex = 16;
+            this.lblCorreoPrueba.Text = "Correo de prueba (destino)";
             // 
-            // TxtCuerpo
+            // txtCuerpo
             // 
-            this.TxtCuerpo.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.TxtCuerpo.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.TxtCuerpo.Location = new System.Drawing.Point(200, 271);
-            this.TxtCuerpo.Multiline = true;
-            this.TxtCuerpo.Name = "TxtCuerpo";
-            this.TxtCuerpo.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
-            this.TxtCuerpo.Size = new System.Drawing.Size(340, 100);
-            this.TxtCuerpo.TabIndex = 15;
+            this.txtCuerpo.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.txtCuerpo.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.txtCuerpo.Location = new System.Drawing.Point(200, 271);
+            this.txtCuerpo.Multiline = true;
+            this.txtCuerpo.Name = "txtCuerpo";
+            this.txtCuerpo.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
+            this.txtCuerpo.Size = new System.Drawing.Size(340, 100);
+            this.txtCuerpo.TabIndex = 15;
             // 
-            // LblCuerpo
+            // lblCuerpo
             // 
-            this.LblCuerpo.AutoSize = true;
-            this.LblCuerpo.Font = new System.Drawing.Font("Segoe UI", 9.75F);
-            this.LblCuerpo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
-            this.LblCuerpo.Location = new System.Drawing.Point(20, 274);
-            this.LblCuerpo.Name = "LblCuerpo";
-            this.LblCuerpo.Size = new System.Drawing.Size(157, 17);
-            this.LblCuerpo.TabIndex = 14;
-            this.LblCuerpo.Text = "Cuerpo base del mensaje";
+            this.lblCuerpo.AutoSize = true;
+            this.lblCuerpo.Font = new System.Drawing.Font("Segoe UI", 9.75F);
+            this.lblCuerpo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.lblCuerpo.Location = new System.Drawing.Point(20, 274);
+            this.lblCuerpo.Name = "lblCuerpo";
+            this.lblCuerpo.Size = new System.Drawing.Size(157, 17);
+            this.lblCuerpo.TabIndex = 14;
+            this.lblCuerpo.Text = "Cuerpo base del mensaje";
             // 
-            // TxtAsunto
+            // txtAsunto
             // 
-            this.TxtAsunto.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.TxtAsunto.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.TxtAsunto.Location = new System.Drawing.Point(200, 233);
-            this.TxtAsunto.MaxLength = 200;
-            this.TxtAsunto.Name = "TxtAsunto";
-            this.TxtAsunto.Size = new System.Drawing.Size(340, 25);
-            this.TxtAsunto.TabIndex = 13;
+            this.txtAsunto.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.txtAsunto.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.txtAsunto.Location = new System.Drawing.Point(200, 233);
+            this.txtAsunto.MaxLength = 200;
+            this.txtAsunto.Name = "txtAsunto";
+            this.txtAsunto.Size = new System.Drawing.Size(340, 25);
+            this.txtAsunto.TabIndex = 13;
             // 
-            // LblAsunto
+            // lblAsunto
             // 
-            this.LblAsunto.AutoSize = true;
-            this.LblAsunto.Font = new System.Drawing.Font("Segoe UI", 9.75F);
-            this.LblAsunto.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
-            this.LblAsunto.Location = new System.Drawing.Point(20, 236);
-            this.LblAsunto.Name = "LblAsunto";
-            this.LblAsunto.Size = new System.Drawing.Size(147, 17);
-            this.LblAsunto.TabIndex = 12;
-            this.LblAsunto.Text = "Asunto predeterminado";
+            this.lblAsunto.AutoSize = true;
+            this.lblAsunto.Font = new System.Drawing.Font("Segoe UI", 9.75F);
+            this.lblAsunto.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.lblAsunto.Location = new System.Drawing.Point(20, 236);
+            this.lblAsunto.Name = "lblAsunto";
+            this.lblAsunto.Size = new System.Drawing.Size(147, 17);
+            this.lblAsunto.TabIndex = 12;
+            this.lblAsunto.Text = "Asunto predeterminado";
             // 
-            // ChkMostrarSmtp
+            // chkMostrarSmtp
             // 
-            this.ChkMostrarSmtp.AutoSize = true;
-            this.ChkMostrarSmtp.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.ChkMostrarSmtp.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(71)))), ((int)(((byte)(85)))), ((int)(((byte)(105)))));
-            this.ChkMostrarSmtp.Location = new System.Drawing.Point(200, 202);
-            this.ChkMostrarSmtp.Name = "ChkMostrarSmtp";
-            this.ChkMostrarSmtp.Size = new System.Drawing.Size(128, 19);
-            this.ChkMostrarSmtp.TabIndex = 11;
-            this.ChkMostrarSmtp.Text = "Mostrar contraseña";
-            this.ChkMostrarSmtp.UseVisualStyleBackColor = true;
-            this.ChkMostrarSmtp.CheckedChanged += new System.EventHandler(this.ChkMostrarSmtp_CheckedChanged);
+            this.chkMostrarSmtp.AutoSize = true;
+            this.chkMostrarSmtp.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.chkMostrarSmtp.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(71)))), ((int)(((byte)(85)))), ((int)(((byte)(105)))));
+            this.chkMostrarSmtp.Location = new System.Drawing.Point(200, 202);
+            this.chkMostrarSmtp.Name = "chkMostrarSmtp";
+            this.chkMostrarSmtp.Size = new System.Drawing.Size(128, 19);
+            this.chkMostrarSmtp.TabIndex = 11;
+            this.chkMostrarSmtp.Text = "Mostrar contraseña";
+            this.chkMostrarSmtp.UseVisualStyleBackColor = true;
+            this.chkMostrarSmtp.CheckedChanged += new System.EventHandler(this.chkMostrarSmtp_CheckedChanged);
             // 
-            // TxtSmtpPassword
+            // txtSmtpPassword
             // 
-            this.TxtSmtpPassword.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.TxtSmtpPassword.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.TxtSmtpPassword.Location = new System.Drawing.Point(200, 172);
-            this.TxtSmtpPassword.MaxLength = 200;
-            this.TxtSmtpPassword.Name = "TxtSmtpPassword";
-            this.TxtSmtpPassword.Size = new System.Drawing.Size(340, 25);
-            this.TxtSmtpPassword.TabIndex = 10;
-            this.TxtSmtpPassword.UseSystemPasswordChar = true;
+            this.txtSmtpPassword.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.txtSmtpPassword.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.txtSmtpPassword.Location = new System.Drawing.Point(200, 172);
+            this.txtSmtpPassword.MaxLength = 200;
+            this.txtSmtpPassword.Name = "txtSmtpPassword";
+            this.txtSmtpPassword.Size = new System.Drawing.Size(340, 25);
+            this.txtSmtpPassword.TabIndex = 10;
+            this.txtSmtpPassword.UseSystemPasswordChar = true;
             // 
-            // LblSmtpPassword
+            // lblSmtpPassword
             // 
-            this.LblSmtpPassword.AutoSize = true;
-            this.LblSmtpPassword.Font = new System.Drawing.Font("Segoe UI", 9.75F);
-            this.LblSmtpPassword.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
-            this.LblSmtpPassword.Location = new System.Drawing.Point(20, 175);
-            this.LblSmtpPassword.Name = "LblSmtpPassword";
-            this.LblSmtpPassword.Size = new System.Drawing.Size(164, 17);
-            this.LblSmtpPassword.TabIndex = 9;
-            this.LblSmtpPassword.Text = "Contraseña / Clave de app";
+            this.lblSmtpPassword.AutoSize = true;
+            this.lblSmtpPassword.Font = new System.Drawing.Font("Segoe UI", 9.75F);
+            this.lblSmtpPassword.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.lblSmtpPassword.Location = new System.Drawing.Point(20, 175);
+            this.lblSmtpPassword.Name = "lblSmtpPassword";
+            this.lblSmtpPassword.Size = new System.Drawing.Size(164, 17);
+            this.lblSmtpPassword.TabIndex = 9;
+            this.lblSmtpPassword.Text = "Contraseña / Clave de app";
             // 
-            // TxtNombreMostrar
+            // txtNombreMostrar
             // 
-            this.TxtNombreMostrar.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.TxtNombreMostrar.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.TxtNombreMostrar.Location = new System.Drawing.Point(200, 134);
-            this.TxtNombreMostrar.MaxLength = 150;
-            this.TxtNombreMostrar.Name = "TxtNombreMostrar";
-            this.TxtNombreMostrar.Size = new System.Drawing.Size(340, 25);
-            this.TxtNombreMostrar.TabIndex = 8;
+            this.txtNombreMostrar.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.txtNombreMostrar.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.txtNombreMostrar.Location = new System.Drawing.Point(200, 134);
+            this.txtNombreMostrar.MaxLength = 150;
+            this.txtNombreMostrar.Name = "txtNombreMostrar";
+            this.txtNombreMostrar.Size = new System.Drawing.Size(340, 25);
+            this.txtNombreMostrar.TabIndex = 8;
             // 
-            // LblNombreMostrar
+            // lblNombreMostrar
             // 
-            this.LblNombreMostrar.AutoSize = true;
-            this.LblNombreMostrar.Font = new System.Drawing.Font("Segoe UI", 9.75F);
-            this.LblNombreMostrar.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
-            this.LblNombreMostrar.Location = new System.Drawing.Point(20, 137);
-            this.LblNombreMostrar.Name = "LblNombreMostrar";
-            this.LblNombreMostrar.Size = new System.Drawing.Size(138, 17);
-            this.LblNombreMostrar.TabIndex = 7;
-            this.LblNombreMostrar.Text = "Nombre para mostrar";
+            this.lblNombreMostrar.AutoSize = true;
+            this.lblNombreMostrar.Font = new System.Drawing.Font("Segoe UI", 9.75F);
+            this.lblNombreMostrar.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.lblNombreMostrar.Location = new System.Drawing.Point(20, 137);
+            this.lblNombreMostrar.Name = "lblNombreMostrar";
+            this.lblNombreMostrar.Size = new System.Drawing.Size(138, 17);
+            this.lblNombreMostrar.TabIndex = 7;
+            this.lblNombreMostrar.Text = "Nombre para mostrar";
             // 
-            // TxtRemitente
+            // txtRemitente
             // 
-            this.TxtRemitente.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.TxtRemitente.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.TxtRemitente.Location = new System.Drawing.Point(200, 96);
-            this.TxtRemitente.MaxLength = 150;
-            this.TxtRemitente.Name = "TxtRemitente";
-            this.TxtRemitente.Size = new System.Drawing.Size(340, 25);
-            this.TxtRemitente.TabIndex = 6;
+            this.txtRemitente.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.txtRemitente.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.txtRemitente.Location = new System.Drawing.Point(200, 96);
+            this.txtRemitente.MaxLength = 150;
+            this.txtRemitente.Name = "txtRemitente";
+            this.txtRemitente.Size = new System.Drawing.Size(340, 25);
+            this.txtRemitente.TabIndex = 6;
             // 
-            // LblRemitente
+            // lblRemitente
             // 
-            this.LblRemitente.AutoSize = true;
-            this.LblRemitente.Font = new System.Drawing.Font("Segoe UI", 9.75F);
-            this.LblRemitente.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
-            this.LblRemitente.Location = new System.Drawing.Point(20, 99);
-            this.LblRemitente.Name = "LblRemitente";
-            this.LblRemitente.Size = new System.Drawing.Size(108, 17);
-            this.LblRemitente.TabIndex = 5;
-            this.LblRemitente.Text = "Correo remitente";
+            this.lblRemitente.AutoSize = true;
+            this.lblRemitente.Font = new System.Drawing.Font("Segoe UI", 9.75F);
+            this.lblRemitente.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.lblRemitente.Location = new System.Drawing.Point(20, 99);
+            this.lblRemitente.Name = "lblRemitente";
+            this.lblRemitente.Size = new System.Drawing.Size(108, 17);
+            this.lblRemitente.TabIndex = 5;
+            this.lblRemitente.Text = "Correo remitente";
             // 
-            // ChkSsl
+            // chkSsl
             // 
-            this.ChkSsl.AutoSize = true;
-            this.ChkSsl.Font = new System.Drawing.Font("Segoe UI", 9.75F);
-            this.ChkSsl.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
-            this.ChkSsl.Location = new System.Drawing.Point(320, 61);
-            this.ChkSsl.Name = "ChkSsl";
-            this.ChkSsl.Size = new System.Drawing.Size(103, 21);
-            this.ChkSsl.TabIndex = 4;
-            this.ChkSsl.Text = "Usar SSL/TLS";
-            this.ChkSsl.UseVisualStyleBackColor = true;
+            this.chkSsl.AutoSize = true;
+            this.chkSsl.Font = new System.Drawing.Font("Segoe UI", 9.75F);
+            this.chkSsl.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.chkSsl.Location = new System.Drawing.Point(320, 61);
+            this.chkSsl.Name = "chkSsl";
+            this.chkSsl.Size = new System.Drawing.Size(103, 21);
+            this.chkSsl.TabIndex = 4;
+            this.chkSsl.Text = "Usar SSL/TLS";
+            this.chkSsl.UseVisualStyleBackColor = true;
             // 
-            // NudPuerto
+            // nudPuerto
             // 
-            this.NudPuerto.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.NudPuerto.Location = new System.Drawing.Point(200, 59);
-            this.NudPuerto.Maximum = new decimal(new int[] {
+            this.nudPuerto.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.nudPuerto.Location = new System.Drawing.Point(200, 59);
+            this.nudPuerto.Maximum = new decimal(new int[] {
             65535,
             0,
             0,
             0});
-            this.NudPuerto.Minimum = new decimal(new int[] {
+            this.nudPuerto.Minimum = new decimal(new int[] {
             1,
             0,
             0,
             0});
-            this.NudPuerto.Name = "NudPuerto";
-            this.NudPuerto.Size = new System.Drawing.Size(90, 25);
-            this.NudPuerto.TabIndex = 3;
-            this.NudPuerto.Value = new decimal(new int[] {
+            this.nudPuerto.Name = "nudPuerto";
+            this.nudPuerto.Size = new System.Drawing.Size(90, 25);
+            this.nudPuerto.TabIndex = 3;
+            this.nudPuerto.Value = new decimal(new int[] {
             587,
             0,
             0,
             0});
             // 
-            // LblPuerto
+            // lblPuerto
             // 
-            this.LblPuerto.AutoSize = true;
-            this.LblPuerto.Font = new System.Drawing.Font("Segoe UI", 9.75F);
-            this.LblPuerto.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
-            this.LblPuerto.Location = new System.Drawing.Point(20, 61);
-            this.LblPuerto.Name = "LblPuerto";
-            this.LblPuerto.Size = new System.Drawing.Size(46, 17);
-            this.LblPuerto.TabIndex = 2;
-            this.LblPuerto.Text = "Puerto";
+            this.lblPuerto.AutoSize = true;
+            this.lblPuerto.Font = new System.Drawing.Font("Segoe UI", 9.75F);
+            this.lblPuerto.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.lblPuerto.Location = new System.Drawing.Point(20, 61);
+            this.lblPuerto.Name = "lblPuerto";
+            this.lblPuerto.Size = new System.Drawing.Size(46, 17);
+            this.lblPuerto.TabIndex = 2;
+            this.lblPuerto.Text = "Puerto";
             // 
-            // TxtSmtpServidor
+            // txtSmtpServidor
             // 
-            this.TxtSmtpServidor.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.TxtSmtpServidor.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.TxtSmtpServidor.Location = new System.Drawing.Point(200, 22);
-            this.TxtSmtpServidor.MaxLength = 200;
-            this.TxtSmtpServidor.Name = "TxtSmtpServidor";
-            this.TxtSmtpServidor.Size = new System.Drawing.Size(340, 25);
-            this.TxtSmtpServidor.TabIndex = 1;
+            this.txtSmtpServidor.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.txtSmtpServidor.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.txtSmtpServidor.Location = new System.Drawing.Point(200, 22);
+            this.txtSmtpServidor.MaxLength = 200;
+            this.txtSmtpServidor.Name = "txtSmtpServidor";
+            this.txtSmtpServidor.Size = new System.Drawing.Size(340, 25);
+            this.txtSmtpServidor.TabIndex = 1;
             // 
-            // LblSmtpServidor
+            // lblSmtpServidor
             // 
-            this.LblSmtpServidor.AutoSize = true;
-            this.LblSmtpServidor.Font = new System.Drawing.Font("Segoe UI", 9.75F);
-            this.LblSmtpServidor.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
-            this.LblSmtpServidor.Location = new System.Drawing.Point(20, 25);
-            this.LblSmtpServidor.Name = "LblSmtpServidor";
-            this.LblSmtpServidor.Size = new System.Drawing.Size(94, 17);
-            this.LblSmtpServidor.TabIndex = 0;
-            this.LblSmtpServidor.Text = "Servidor SMTP";
+            this.lblSmtpServidor.AutoSize = true;
+            this.lblSmtpServidor.Font = new System.Drawing.Font("Segoe UI", 9.75F);
+            this.lblSmtpServidor.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.lblSmtpServidor.Location = new System.Drawing.Point(20, 25);
+            this.lblSmtpServidor.Name = "lblSmtpServidor";
+            this.lblSmtpServidor.Size = new System.Drawing.Size(94, 17);
+            this.lblSmtpServidor.TabIndex = 0;
+            this.lblSmtpServidor.Text = "Servidor SMTP";
             // 
-            // TabBitacoras
+            // tabBitacoras
             // 
-            this.TabBitacoras.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(244)))), ((int)(((byte)(246)))), ((int)(((byte)(249)))));
-            this.TabBitacoras.Controls.Add(this.BtnExaminarExport);
-            this.TabBitacoras.Controls.Add(this.TxtRutaExportRecibos);
-            this.TabBitacoras.Controls.Add(this.LblRutaExport);
-            this.TabBitacoras.Controls.Add(this.NudDiasRetencion);
-            this.TabBitacoras.Controls.Add(this.LblDiasRetencion);
-            this.TabBitacoras.Controls.Add(this.CmbNivelLog);
-            this.TabBitacoras.Controls.Add(this.LblNivelLog);
-            this.TabBitacoras.Controls.Add(this.BtnAbrirCarpetaLogs);
-            this.TabBitacoras.Controls.Add(this.BtnExaminarLogs);
-            this.TabBitacoras.Controls.Add(this.TxtCarpetaLogs);
-            this.TabBitacoras.Controls.Add(this.LblCarpetaLogs);
-            this.TabBitacoras.Location = new System.Drawing.Point(4, 26);
-            this.TabBitacoras.Name = "TabBitacoras";
-            this.TabBitacoras.Padding = new System.Windows.Forms.Padding(3);
-            this.TabBitacoras.Size = new System.Drawing.Size(552, 458);
-            this.TabBitacoras.TabIndex = 2;
-            this.TabBitacoras.Text = "Bitácoras y rutas";
+            this.tabBitacoras.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(244)))), ((int)(((byte)(246)))), ((int)(((byte)(249)))));
+            this.tabBitacoras.Controls.Add(this.btnFormulasCalculo);
+            this.tabBitacoras.Controls.Add(this.lblReglasCalculo);
+            this.tabBitacoras.Controls.Add(this.btnExaminarExport);
+            this.tabBitacoras.Controls.Add(this.txtRutaExportRecibos);
+            this.tabBitacoras.Controls.Add(this.lblRutaExport);
+            this.tabBitacoras.Controls.Add(this.nudDiasRetencion);
+            this.tabBitacoras.Controls.Add(this.btnVerBitacoras);
+            this.tabBitacoras.Controls.Add(this.lblDiasRetencion);
+            this.tabBitacoras.Controls.Add(this.cmbNivelLog);
+            this.tabBitacoras.Controls.Add(this.lblNivelLog);
+            this.tabBitacoras.Controls.Add(this.btnAbrirCarpetaLogs);
+            this.tabBitacoras.Controls.Add(this.btnExaminarLogs);
+            this.tabBitacoras.Controls.Add(this.txtCarpetaLogs);
+            this.tabBitacoras.Controls.Add(this.lblCarpetaLogs);
+            this.tabBitacoras.Location = new System.Drawing.Point(4, 26);
+            this.tabBitacoras.Name = "tabBitacoras";
+            this.tabBitacoras.Padding = new System.Windows.Forms.Padding(3);
+            this.tabBitacoras.Size = new System.Drawing.Size(552, 458);
+            this.tabBitacoras.TabIndex = 2;
+            this.tabBitacoras.Text = "Bitácoras y rutas";
             // 
-            // BtnExaminarExport
+            // btnExaminarExport
             // 
-            this.BtnExaminarExport.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(226)))), ((int)(((byte)(232)))), ((int)(((byte)(240)))));
-            this.BtnExaminarExport.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.BtnExaminarExport.FlatAppearance.BorderSize = 0;
-            this.BtnExaminarExport.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.BtnExaminarExport.Font = new System.Drawing.Font("Segoe UI", 9.75F);
-            this.BtnExaminarExport.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
-            this.BtnExaminarExport.Location = new System.Drawing.Point(448, 168);
-            this.BtnExaminarExport.Name = "BtnExaminarExport";
-            this.BtnExaminarExport.Size = new System.Drawing.Size(44, 27);
-            this.BtnExaminarExport.TabIndex = 10;
-            this.BtnExaminarExport.Text = "...";
-            this.BtnExaminarExport.UseVisualStyleBackColor = false;
-            this.BtnExaminarExport.Click += new System.EventHandler(this.BtnExaminarExport_Click);
+            this.btnExaminarExport.Location = new System.Drawing.Point(448, 168);
+            this.btnExaminarExport.Name = "btnExaminarExport";
+            this.btnExaminarExport.Size = new System.Drawing.Size(44, 27);
+            this.btnExaminarExport.TabIndex = 10;
+            this.btnExaminarExport.Text = "...";
+            this.btnExaminarExport.Click += new System.EventHandler(this.btnExaminarExport_Click);
+            this.btnExaminarExport.BackColor = System.Drawing.Color.White;
+            this.btnExaminarExport.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnExaminarExport.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(203)))), ((int)(((byte)(213)))), ((int)(((byte)(225)))));
+            this.btnExaminarExport.FlatAppearance.BorderSize = 1;
+            this.btnExaminarExport.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnExaminarExport.Font = new System.Drawing.Font("Segoe UI", 9.75F);
+            this.btnExaminarExport.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.btnExaminarExport.UseVisualStyleBackColor = false;
             // 
-            // TxtRutaExportRecibos
+            // txtRutaExportRecibos
             // 
-            this.TxtRutaExportRecibos.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.TxtRutaExportRecibos.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.TxtRutaExportRecibos.Location = new System.Drawing.Point(200, 169);
-            this.TxtRutaExportRecibos.MaxLength = 260;
-            this.TxtRutaExportRecibos.Name = "TxtRutaExportRecibos";
-            this.TxtRutaExportRecibos.Size = new System.Drawing.Size(240, 25);
-            this.TxtRutaExportRecibos.TabIndex = 9;
+            this.txtRutaExportRecibos.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.txtRutaExportRecibos.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.txtRutaExportRecibos.Location = new System.Drawing.Point(200, 169);
+            this.txtRutaExportRecibos.MaxLength = 260;
+            this.txtRutaExportRecibos.Name = "txtRutaExportRecibos";
+            this.txtRutaExportRecibos.Size = new System.Drawing.Size(240, 25);
+            this.txtRutaExportRecibos.TabIndex = 9;
             // 
-            // LblRutaExport
+            // lblRutaExport
             // 
-            this.LblRutaExport.AutoSize = true;
-            this.LblRutaExport.Font = new System.Drawing.Font("Segoe UI", 9.75F);
-            this.LblRutaExport.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
-            this.LblRutaExport.Location = new System.Drawing.Point(20, 172);
-            this.LblRutaExport.Name = "LblRutaExport";
-            this.LblRutaExport.Size = new System.Drawing.Size(173, 17);
-            this.LblRutaExport.TabIndex = 8;
-            this.LblRutaExport.Text = "Ruta exportación de recibos";
+            this.lblRutaExport.AutoSize = true;
+            this.lblRutaExport.Font = new System.Drawing.Font("Segoe UI", 9.75F);
+            this.lblRutaExport.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.lblRutaExport.Location = new System.Drawing.Point(20, 172);
+            this.lblRutaExport.Name = "lblRutaExport";
+            this.lblRutaExport.Size = new System.Drawing.Size(173, 17);
+            this.lblRutaExport.TabIndex = 8;
+            this.lblRutaExport.Text = "Ruta exportación de recibos";
             // 
-            // NudDiasRetencion
+            // nudDiasRetencion
             // 
-            this.NudDiasRetencion.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.NudDiasRetencion.Location = new System.Drawing.Point(200, 131);
-            this.NudDiasRetencion.Maximum = new decimal(new int[] {
+            this.nudDiasRetencion.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.nudDiasRetencion.Location = new System.Drawing.Point(200, 131);
+            this.nudDiasRetencion.Maximum = new decimal(new int[] {
             3650,
             0,
             0,
             0});
-            this.NudDiasRetencion.Name = "NudDiasRetencion";
-            this.NudDiasRetencion.Size = new System.Drawing.Size(90, 25);
-            this.NudDiasRetencion.TabIndex = 7;
-            this.NudDiasRetencion.Value = new decimal(new int[] {
+            this.nudDiasRetencion.Name = "nudDiasRetencion";
+            this.nudDiasRetencion.Size = new System.Drawing.Size(90, 25);
+            this.nudDiasRetencion.TabIndex = 7;
+            this.nudDiasRetencion.Value = new decimal(new int[] {
             30,
             0,
             0,
             0});
             // 
-            // LblDiasRetencion
+            // btnVerBitacoras
             // 
-            this.LblDiasRetencion.AutoSize = true;
-            this.LblDiasRetencion.Font = new System.Drawing.Font("Segoe UI", 9.75F);
-            this.LblDiasRetencion.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
-            this.LblDiasRetencion.Location = new System.Drawing.Point(20, 134);
-            this.LblDiasRetencion.Name = "LblDiasRetencion";
-            this.LblDiasRetencion.Size = new System.Drawing.Size(158, 17);
-            this.LblDiasRetencion.TabIndex = 6;
-            this.LblDiasRetencion.Text = "Días de retención de logs";
+            this.btnVerBitacoras.Location = new System.Drawing.Point(300, 129);
+            this.btnVerBitacoras.Name = "btnVerBitacoras";
+            this.btnVerBitacoras.Size = new System.Drawing.Size(192, 28);
+            this.btnVerBitacoras.TabIndex = 11;
+            this.btnVerBitacoras.Text = "Consultar / depurar...";
+            this.btnVerBitacoras.Click += new System.EventHandler(this.btnVerBitacoras_Click);
+            this.btnVerBitacoras.BackColor = System.Drawing.Color.White;
+            this.btnVerBitacoras.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnVerBitacoras.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(203)))), ((int)(((byte)(213)))), ((int)(((byte)(225)))));
+            this.btnVerBitacoras.FlatAppearance.BorderSize = 1;
+            this.btnVerBitacoras.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnVerBitacoras.Font = new System.Drawing.Font("Segoe UI", 9.75F);
+            this.btnVerBitacoras.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.btnVerBitacoras.UseVisualStyleBackColor = false;
             // 
-            // CmbNivelLog
+            // lblReglasCalculo
             // 
-            this.CmbNivelLog.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.CmbNivelLog.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.CmbNivelLog.FormattingEnabled = true;
-            this.CmbNivelLog.Items.AddRange(new object[] {
+            this.lblReglasCalculo.AutoSize = true;
+            this.lblReglasCalculo.Font = new System.Drawing.Font("Segoe UI", 9.75F);
+            this.lblReglasCalculo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.lblReglasCalculo.Location = new System.Drawing.Point(20, 222);
+            this.lblReglasCalculo.Name = "lblReglasCalculo";
+            this.lblReglasCalculo.Size = new System.Drawing.Size(162, 17);
+            this.lblReglasCalculo.TabIndex = 12;
+            this.lblReglasCalculo.Text = "Reglas de cálculo (motor)";
+            // 
+            // btnFormulasCalculo
+            // 
+            this.btnFormulasCalculo.Location = new System.Drawing.Point(200, 217);
+            this.btnFormulasCalculo.Name = "btnFormulasCalculo";
+            this.btnFormulasCalculo.Size = new System.Drawing.Size(292, 28);
+            this.btnFormulasCalculo.TabIndex = 13;
+            this.btnFormulasCalculo.Text = "Fórmulas y parámetros de cálculo...";
+            this.btnFormulasCalculo.Click += new System.EventHandler(this.btnFormulasCalculo_Click);
+            this.btnFormulasCalculo.BackColor = System.Drawing.Color.White;
+            this.btnFormulasCalculo.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnFormulasCalculo.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(203)))), ((int)(((byte)(213)))), ((int)(((byte)(225)))));
+            this.btnFormulasCalculo.FlatAppearance.BorderSize = 1;
+            this.btnFormulasCalculo.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnFormulasCalculo.Font = new System.Drawing.Font("Segoe UI", 9.75F);
+            this.btnFormulasCalculo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.btnFormulasCalculo.UseVisualStyleBackColor = false;
+            // 
+            // lblDiasRetencion
+            // 
+            this.lblDiasRetencion.AutoSize = true;
+            this.lblDiasRetencion.Font = new System.Drawing.Font("Segoe UI", 9.75F);
+            this.lblDiasRetencion.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.lblDiasRetencion.Location = new System.Drawing.Point(20, 134);
+            this.lblDiasRetencion.Name = "lblDiasRetencion";
+            this.lblDiasRetencion.Size = new System.Drawing.Size(158, 17);
+            this.lblDiasRetencion.TabIndex = 6;
+            this.lblDiasRetencion.Text = "Días de retención de logs";
+            // 
+            // cmbNivelLog
+            // 
+            this.cmbNivelLog.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbNivelLog.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.cmbNivelLog.FormattingEnabled = true;
+            this.cmbNivelLog.Items.AddRange(new object[] {
             "Solo errores",
             "Advertencias y errores",
             "Informativo / Debug"});
-            this.CmbNivelLog.Location = new System.Drawing.Point(200, 92);
-            this.CmbNivelLog.Name = "CmbNivelLog";
-            this.CmbNivelLog.Size = new System.Drawing.Size(240, 25);
-            this.CmbNivelLog.TabIndex = 5;
+            this.cmbNivelLog.Location = new System.Drawing.Point(200, 92);
+            this.cmbNivelLog.Name = "cmbNivelLog";
+            this.cmbNivelLog.Size = new System.Drawing.Size(240, 25);
+            this.cmbNivelLog.TabIndex = 5;
             // 
-            // LblNivelLog
+            // lblNivelLog
             // 
-            this.LblNivelLog.AutoSize = true;
-            this.LblNivelLog.Font = new System.Drawing.Font("Segoe UI", 9.75F);
-            this.LblNivelLog.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
-            this.LblNivelLog.Location = new System.Drawing.Point(20, 95);
-            this.LblNivelLog.Name = "LblNivelLog";
-            this.LblNivelLog.Size = new System.Drawing.Size(106, 17);
-            this.LblNivelLog.TabIndex = 4;
-            this.LblNivelLog.Text = "Nivel de registro";
+            this.lblNivelLog.AutoSize = true;
+            this.lblNivelLog.Font = new System.Drawing.Font("Segoe UI", 9.75F);
+            this.lblNivelLog.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.lblNivelLog.Location = new System.Drawing.Point(20, 95);
+            this.lblNivelLog.Name = "lblNivelLog";
+            this.lblNivelLog.Size = new System.Drawing.Size(106, 17);
+            this.lblNivelLog.TabIndex = 4;
+            this.lblNivelLog.Text = "Nivel de registro";
             // 
-            // BtnAbrirCarpetaLogs
+            // btnAbrirCarpetaLogs
             // 
-            this.BtnAbrirCarpetaLogs.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(226)))), ((int)(((byte)(232)))), ((int)(((byte)(240)))));
-            this.BtnAbrirCarpetaLogs.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.BtnAbrirCarpetaLogs.FlatAppearance.BorderSize = 0;
-            this.BtnAbrirCarpetaLogs.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.BtnAbrirCarpetaLogs.Font = new System.Drawing.Font("Segoe UI", 9.75F);
-            this.BtnAbrirCarpetaLogs.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
-            this.BtnAbrirCarpetaLogs.Location = new System.Drawing.Point(200, 52);
-            this.BtnAbrirCarpetaLogs.Name = "BtnAbrirCarpetaLogs";
-            this.BtnAbrirCarpetaLogs.Size = new System.Drawing.Size(160, 28);
-            this.BtnAbrirCarpetaLogs.TabIndex = 3;
-            this.BtnAbrirCarpetaLogs.Text = "Abrir carpeta";
-            this.BtnAbrirCarpetaLogs.UseVisualStyleBackColor = false;
-            this.BtnAbrirCarpetaLogs.Click += new System.EventHandler(this.BtnAbrirCarpetaLogs_Click);
+            this.btnAbrirCarpetaLogs.Location = new System.Drawing.Point(200, 52);
+            this.btnAbrirCarpetaLogs.Name = "btnAbrirCarpetaLogs";
+            this.btnAbrirCarpetaLogs.Size = new System.Drawing.Size(160, 28);
+            this.btnAbrirCarpetaLogs.TabIndex = 3;
+            this.btnAbrirCarpetaLogs.Text = "Abrir carpeta";
+            this.btnAbrirCarpetaLogs.Click += new System.EventHandler(this.btnAbrirCarpetaLogs_Click);
+            this.btnAbrirCarpetaLogs.BackColor = System.Drawing.Color.White;
+            this.btnAbrirCarpetaLogs.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnAbrirCarpetaLogs.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(203)))), ((int)(((byte)(213)))), ((int)(((byte)(225)))));
+            this.btnAbrirCarpetaLogs.FlatAppearance.BorderSize = 1;
+            this.btnAbrirCarpetaLogs.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnAbrirCarpetaLogs.Font = new System.Drawing.Font("Segoe UI", 9.75F);
+            this.btnAbrirCarpetaLogs.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.btnAbrirCarpetaLogs.UseVisualStyleBackColor = false;
             // 
-            // BtnExaminarLogs
+            // btnExaminarLogs
             // 
-            this.BtnExaminarLogs.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(226)))), ((int)(((byte)(232)))), ((int)(((byte)(240)))));
-            this.BtnExaminarLogs.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.BtnExaminarLogs.FlatAppearance.BorderSize = 0;
-            this.BtnExaminarLogs.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.BtnExaminarLogs.Font = new System.Drawing.Font("Segoe UI", 9.75F);
-            this.BtnExaminarLogs.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
-            this.BtnExaminarLogs.Location = new System.Drawing.Point(448, 20);
-            this.BtnExaminarLogs.Name = "BtnExaminarLogs";
-            this.BtnExaminarLogs.Size = new System.Drawing.Size(44, 27);
-            this.BtnExaminarLogs.TabIndex = 2;
-            this.BtnExaminarLogs.Text = "...";
-            this.BtnExaminarLogs.UseVisualStyleBackColor = false;
-            this.BtnExaminarLogs.Click += new System.EventHandler(this.BtnExaminarLogs_Click);
+            this.btnExaminarLogs.Location = new System.Drawing.Point(448, 20);
+            this.btnExaminarLogs.Name = "btnExaminarLogs";
+            this.btnExaminarLogs.Size = new System.Drawing.Size(44, 27);
+            this.btnExaminarLogs.TabIndex = 2;
+            this.btnExaminarLogs.Text = "...";
+            this.btnExaminarLogs.Click += new System.EventHandler(this.btnExaminarLogs_Click);
+            this.btnExaminarLogs.BackColor = System.Drawing.Color.White;
+            this.btnExaminarLogs.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnExaminarLogs.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(203)))), ((int)(((byte)(213)))), ((int)(((byte)(225)))));
+            this.btnExaminarLogs.FlatAppearance.BorderSize = 1;
+            this.btnExaminarLogs.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnExaminarLogs.Font = new System.Drawing.Font("Segoe UI", 9.75F);
+            this.btnExaminarLogs.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.btnExaminarLogs.UseVisualStyleBackColor = false;
             // 
-            // TxtCarpetaLogs
+            // txtCarpetaLogs
             // 
-            this.TxtCarpetaLogs.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.TxtCarpetaLogs.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.TxtCarpetaLogs.Location = new System.Drawing.Point(200, 21);
-            this.TxtCarpetaLogs.MaxLength = 260;
-            this.TxtCarpetaLogs.Name = "TxtCarpetaLogs";
-            this.TxtCarpetaLogs.Size = new System.Drawing.Size(240, 25);
-            this.TxtCarpetaLogs.TabIndex = 1;
+            this.txtCarpetaLogs.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.txtCarpetaLogs.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.txtCarpetaLogs.Location = new System.Drawing.Point(200, 21);
+            this.txtCarpetaLogs.MaxLength = 260;
+            this.txtCarpetaLogs.Name = "txtCarpetaLogs";
+            this.txtCarpetaLogs.Size = new System.Drawing.Size(240, 25);
+            this.txtCarpetaLogs.TabIndex = 1;
             // 
-            // LblCarpetaLogs
+            // lblCarpetaLogs
             // 
-            this.LblCarpetaLogs.AutoSize = true;
-            this.LblCarpetaLogs.Font = new System.Drawing.Font("Segoe UI", 9.75F);
-            this.LblCarpetaLogs.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
-            this.LblCarpetaLogs.Location = new System.Drawing.Point(20, 24);
-            this.LblCarpetaLogs.Name = "LblCarpetaLogs";
-            this.LblCarpetaLogs.Size = new System.Drawing.Size(131, 17);
-            this.LblCarpetaLogs.TabIndex = 0;
-            this.LblCarpetaLogs.Text = "Carpeta de bitácoras";
+            this.lblCarpetaLogs.AutoSize = true;
+            this.lblCarpetaLogs.Font = new System.Drawing.Font("Segoe UI", 9.75F);
+            this.lblCarpetaLogs.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.lblCarpetaLogs.Location = new System.Drawing.Point(20, 24);
+            this.lblCarpetaLogs.Name = "lblCarpetaLogs";
+            this.lblCarpetaLogs.Size = new System.Drawing.Size(131, 17);
+            this.lblCarpetaLogs.TabIndex = 0;
+            this.lblCarpetaLogs.Text = "Carpeta de bitácoras";
             // 
-            // TabGeneral
+            // tabGeneral
             // 
-            this.TabGeneral.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(244)))), ((int)(((byte)(246)))), ((int)(((byte)(249)))));
-            this.TabGeneral.Controls.Add(this.BtnCrearRespaldo);
-            this.TabGeneral.Controls.Add(this.BtnExaminarRespaldos);
-            this.TabGeneral.Controls.Add(this.TxtRutaRespaldos);
-            this.TabGeneral.Controls.Add(this.LblRutaRespaldos);
-            this.TabGeneral.Controls.Add(this.ChkVerificarConexionInicio);
-            this.TabGeneral.Controls.Add(this.NudMinutosInactividad);
-            this.TabGeneral.Controls.Add(this.LblMinutosInactividad);
-            this.TabGeneral.Location = new System.Drawing.Point(4, 26);
-            this.TabGeneral.Name = "TabGeneral";
-            this.TabGeneral.Padding = new System.Windows.Forms.Padding(3);
-            this.TabGeneral.Size = new System.Drawing.Size(552, 458);
-            this.TabGeneral.TabIndex = 3;
-            this.TabGeneral.Text = "General";
+            this.tabGeneral.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(244)))), ((int)(((byte)(246)))), ((int)(((byte)(249)))));
+            this.tabGeneral.Controls.Add(this.btnCrearRespaldo);
+            this.tabGeneral.Controls.Add(this.btnExaminarRespaldos);
+            this.tabGeneral.Controls.Add(this.txtRutaRespaldos);
+            this.tabGeneral.Controls.Add(this.lblRutaRespaldos);
+            this.tabGeneral.Controls.Add(this.chkVerificarConexionInicio);
+            this.tabGeneral.Controls.Add(this.nudMinutosInactividad);
+            this.tabGeneral.Controls.Add(this.lblMinutosInactividad);
+            this.tabGeneral.Location = new System.Drawing.Point(4, 26);
+            this.tabGeneral.Name = "tabGeneral";
+            this.tabGeneral.Padding = new System.Windows.Forms.Padding(3);
+            this.tabGeneral.Size = new System.Drawing.Size(552, 458);
+            this.tabGeneral.TabIndex = 3;
+            this.tabGeneral.Text = "General";
             // 
-            // BtnCrearRespaldo
+            // btnCrearRespaldo
             // 
-            this.BtnCrearRespaldo.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(135)))), ((int)(((byte)(90)))));
-            this.BtnCrearRespaldo.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.BtnCrearRespaldo.FlatAppearance.BorderSize = 0;
-            this.BtnCrearRespaldo.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.BtnCrearRespaldo.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Bold);
-            this.BtnCrearRespaldo.ForeColor = System.Drawing.Color.White;
-            this.BtnCrearRespaldo.Location = new System.Drawing.Point(200, 135);
-            this.BtnCrearRespaldo.Name = "BtnCrearRespaldo";
-            this.BtnCrearRespaldo.Size = new System.Drawing.Size(165, 32);
-            this.BtnCrearRespaldo.TabIndex = 6;
-            this.BtnCrearRespaldo.Text = "Crear respaldo .bak";
-            this.BtnCrearRespaldo.UseVisualStyleBackColor = false;
-            this.BtnCrearRespaldo.Click += new System.EventHandler(this.BtnCrearRespaldo_Click);
+            this.btnCrearRespaldo.Location = new System.Drawing.Point(200, 135);
+            this.btnCrearRespaldo.Name = "btnCrearRespaldo";
+            this.btnCrearRespaldo.Size = new System.Drawing.Size(165, 32);
+            this.btnCrearRespaldo.TabIndex = 6;
+            this.btnCrearRespaldo.Text = "Crear respaldo .bak";
+            this.btnCrearRespaldo.Click += new System.EventHandler(this.btnCrearRespaldo_Click);
+            this.btnCrearRespaldo.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(43)))), ((int)(((byte)(108)))), ((int)(((byte)(176)))));
+            this.btnCrearRespaldo.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnCrearRespaldo.FlatAppearance.BorderSize = 0;
+            this.btnCrearRespaldo.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnCrearRespaldo.Font = new System.Drawing.Font("Segoe UI", 9.75F);
+            this.btnCrearRespaldo.ForeColor = System.Drawing.Color.White;
+            this.btnCrearRespaldo.UseVisualStyleBackColor = false;
             // 
-            // BtnExaminarRespaldos
+            // btnExaminarRespaldos
             // 
-            this.BtnExaminarRespaldos.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(226)))), ((int)(((byte)(232)))), ((int)(((byte)(240)))));
-            this.BtnExaminarRespaldos.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.BtnExaminarRespaldos.FlatAppearance.BorderSize = 0;
-            this.BtnExaminarRespaldos.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.BtnExaminarRespaldos.Font = new System.Drawing.Font("Segoe UI", 9.75F);
-            this.BtnExaminarRespaldos.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
-            this.BtnExaminarRespaldos.Location = new System.Drawing.Point(448, 95);
-            this.BtnExaminarRespaldos.Name = "BtnExaminarRespaldos";
-            this.BtnExaminarRespaldos.Size = new System.Drawing.Size(44, 27);
-            this.BtnExaminarRespaldos.TabIndex = 5;
-            this.BtnExaminarRespaldos.Text = "...";
-            this.BtnExaminarRespaldos.UseVisualStyleBackColor = false;
-            this.BtnExaminarRespaldos.Click += new System.EventHandler(this.BtnExaminarRespaldos_Click);
+            this.btnExaminarRespaldos.Location = new System.Drawing.Point(448, 95);
+            this.btnExaminarRespaldos.Name = "btnExaminarRespaldos";
+            this.btnExaminarRespaldos.Size = new System.Drawing.Size(44, 27);
+            this.btnExaminarRespaldos.TabIndex = 5;
+            this.btnExaminarRespaldos.Text = "...";
+            this.btnExaminarRespaldos.Click += new System.EventHandler(this.btnExaminarRespaldos_Click);
+            this.btnExaminarRespaldos.BackColor = System.Drawing.Color.White;
+            this.btnExaminarRespaldos.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnExaminarRespaldos.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(203)))), ((int)(((byte)(213)))), ((int)(((byte)(225)))));
+            this.btnExaminarRespaldos.FlatAppearance.BorderSize = 1;
+            this.btnExaminarRespaldos.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnExaminarRespaldos.Font = new System.Drawing.Font("Segoe UI", 9.75F);
+            this.btnExaminarRespaldos.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.btnExaminarRespaldos.UseVisualStyleBackColor = false;
             // 
-            // TxtRutaRespaldos
+            // txtRutaRespaldos
             // 
-            this.TxtRutaRespaldos.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.TxtRutaRespaldos.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.TxtRutaRespaldos.Location = new System.Drawing.Point(200, 96);
-            this.TxtRutaRespaldos.MaxLength = 260;
-            this.TxtRutaRespaldos.Name = "TxtRutaRespaldos";
-            this.TxtRutaRespaldos.Size = new System.Drawing.Size(240, 25);
-            this.TxtRutaRespaldos.TabIndex = 4;
+            this.txtRutaRespaldos.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.txtRutaRespaldos.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.txtRutaRespaldos.Location = new System.Drawing.Point(200, 96);
+            this.txtRutaRespaldos.MaxLength = 260;
+            this.txtRutaRespaldos.Name = "txtRutaRespaldos";
+            this.txtRutaRespaldos.Size = new System.Drawing.Size(240, 25);
+            this.txtRutaRespaldos.TabIndex = 4;
             // 
-            // LblRutaRespaldos
+            // lblRutaRespaldos
             // 
-            this.LblRutaRespaldos.AutoSize = true;
-            this.LblRutaRespaldos.Font = new System.Drawing.Font("Segoe UI", 9.75F);
-            this.LblRutaRespaldos.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
-            this.LblRutaRespaldos.Location = new System.Drawing.Point(20, 99);
-            this.LblRutaRespaldos.Name = "LblRutaRespaldos";
-            this.LblRutaRespaldos.Size = new System.Drawing.Size(146, 17);
-            this.LblRutaRespaldos.TabIndex = 3;
-            this.LblRutaRespaldos.Text = "Ruta de respaldos local";
+            this.lblRutaRespaldos.AutoSize = true;
+            this.lblRutaRespaldos.Font = new System.Drawing.Font("Segoe UI", 9.75F);
+            this.lblRutaRespaldos.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.lblRutaRespaldos.Location = new System.Drawing.Point(20, 99);
+            this.lblRutaRespaldos.Name = "lblRutaRespaldos";
+            this.lblRutaRespaldos.Size = new System.Drawing.Size(146, 17);
+            this.lblRutaRespaldos.TabIndex = 3;
+            this.lblRutaRespaldos.Text = "Ruta de respaldos local";
             // 
-            // ChkVerificarConexionInicio
+            // chkVerificarConexionInicio
             // 
-            this.ChkVerificarConexionInicio.AutoSize = true;
-            this.ChkVerificarConexionInicio.Font = new System.Drawing.Font("Segoe UI", 9.75F);
-            this.ChkVerificarConexionInicio.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
-            this.ChkVerificarConexionInicio.Location = new System.Drawing.Point(20, 59);
-            this.ChkVerificarConexionInicio.Name = "ChkVerificarConexionInicio";
-            this.ChkVerificarConexionInicio.Size = new System.Drawing.Size(258, 21);
-            this.ChkVerificarConexionInicio.TabIndex = 2;
-            this.ChkVerificarConexionInicio.Text = "Verificar la conexión al iniciar el sistema";
-            this.ChkVerificarConexionInicio.UseVisualStyleBackColor = true;
+            this.chkVerificarConexionInicio.AutoSize = true;
+            this.chkVerificarConexionInicio.Font = new System.Drawing.Font("Segoe UI", 9.75F);
+            this.chkVerificarConexionInicio.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.chkVerificarConexionInicio.Location = new System.Drawing.Point(20, 59);
+            this.chkVerificarConexionInicio.Name = "chkVerificarConexionInicio";
+            this.chkVerificarConexionInicio.Size = new System.Drawing.Size(258, 21);
+            this.chkVerificarConexionInicio.TabIndex = 2;
+            this.chkVerificarConexionInicio.Text = "Verificar la conexión al iniciar el sistema";
+            this.chkVerificarConexionInicio.UseVisualStyleBackColor = true;
             // 
-            // NudMinutosInactividad
+            // nudMinutosInactividad
             // 
-            this.NudMinutosInactividad.Enabled = false;
-            this.NudMinutosInactividad.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.NudMinutosInactividad.Location = new System.Drawing.Point(280, 21);
-            this.NudMinutosInactividad.Maximum = new decimal(new int[] {
+            this.nudMinutosInactividad.Enabled = false;
+            this.nudMinutosInactividad.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.nudMinutosInactividad.Location = new System.Drawing.Point(280, 21);
+            this.nudMinutosInactividad.Maximum = new decimal(new int[] {
             480,
             0,
             0,
             0});
-            this.NudMinutosInactividad.Name = "NudMinutosInactividad";
-            this.NudMinutosInactividad.Size = new System.Drawing.Size(90, 25);
-            this.NudMinutosInactividad.TabIndex = 1;
-            this.NudMinutosInactividad.Value = new decimal(new int[] {
+            this.nudMinutosInactividad.Name = "nudMinutosInactividad";
+            this.nudMinutosInactividad.Size = new System.Drawing.Size(90, 25);
+            this.nudMinutosInactividad.TabIndex = 1;
+            this.nudMinutosInactividad.Value = new decimal(new int[] {
             15,
             0,
             0,
             0});
             // 
-            // LblMinutosInactividad
+            // lblMinutosInactividad
             // 
-            this.LblMinutosInactividad.AutoSize = true;
-            this.LblMinutosInactividad.Font = new System.Drawing.Font("Segoe UI", 9.75F);
-            this.LblMinutosInactividad.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
-            this.LblMinutosInactividad.Location = new System.Drawing.Point(20, 24);
-            this.LblMinutosInactividad.Name = "LblMinutosInactividad";
-            this.LblMinutosInactividad.Size = new System.Drawing.Size(247, 17);
-            this.LblMinutosInactividad.TabIndex = 0;
-            this.LblMinutosInactividad.Text = "Bloqueo por inactividad (pendiente)";
+            this.lblMinutosInactividad.AutoSize = true;
+            this.lblMinutosInactividad.Font = new System.Drawing.Font("Segoe UI", 9.75F);
+            this.lblMinutosInactividad.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.lblMinutosInactividad.Location = new System.Drawing.Point(20, 24);
+            this.lblMinutosInactividad.Name = "lblMinutosInactividad";
+            this.lblMinutosInactividad.Size = new System.Drawing.Size(247, 17);
+            this.lblMinutosInactividad.TabIndex = 0;
+            this.lblMinutosInactividad.Text = "Bloqueo por inactividad (pendiente)";
             // 
-            // BtnGuardaConexion
+            // btnGuardaConexion
             // 
-            this.BtnGuardaConexion.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(135)))), ((int)(((byte)(90)))));
-            this.BtnGuardaConexion.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.BtnGuardaConexion.FlatAppearance.BorderSize = 0;
-            this.BtnGuardaConexion.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(110)))), ((int)(((byte)(74)))));
-            this.BtnGuardaConexion.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.BtnGuardaConexion.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Bold);
-            this.BtnGuardaConexion.ForeColor = System.Drawing.Color.White;
-            this.BtnGuardaConexion.Location = new System.Drawing.Point(366, 416);
-            this.BtnGuardaConexion.Name = "BtnGuardaConexion";
-            this.BtnGuardaConexion.Size = new System.Drawing.Size(180, 36);
-            this.BtnGuardaConexion.TabIndex = 15;
-            this.BtnGuardaConexion.Text = "Guardar conexión";
-            this.BtnGuardaConexion.UseVisualStyleBackColor = false;
+            this.btnGuardaConexion.Location = new System.Drawing.Point(366, 416);
+            this.btnGuardaConexion.Name = "btnGuardaConexion";
+            this.btnGuardaConexion.Size = new System.Drawing.Size(180, 36);
+            this.btnGuardaConexion.TabIndex = 15;
+            this.btnGuardaConexion.Text = "Guardar conexión";
+            this.btnGuardaConexion.Click += new System.EventHandler(this.btnGuardaConexion_Click);
+            this.btnGuardaConexion.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(135)))), ((int)(((byte)(90)))));
+            this.btnGuardaConexion.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnGuardaConexion.FlatAppearance.BorderSize = 0;
+            this.btnGuardaConexion.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnGuardaConexion.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Bold);
+            this.btnGuardaConexion.ForeColor = System.Drawing.Color.White;
+            this.btnGuardaConexion.UseVisualStyleBackColor = false;
             // 
-            // BtnCrearBD
+            // btnCrearBD
             // 
-            this.BtnCrearBD.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(135)))), ((int)(((byte)(90)))));
-            this.BtnCrearBD.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.BtnCrearBD.FlatAppearance.BorderSize = 0;
-            this.BtnCrearBD.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(110)))), ((int)(((byte)(74)))));
-            this.BtnCrearBD.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.BtnCrearBD.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Bold);
-            this.BtnCrearBD.ForeColor = System.Drawing.Color.White;
-            this.BtnCrearBD.Location = new System.Drawing.Point(406, 60);
-            this.BtnCrearBD.Name = "BtnCrearBD";
-            this.BtnCrearBD.Size = new System.Drawing.Size(114, 25);
-            this.BtnCrearBD.TabIndex = 16;
-            this.BtnCrearBD.Text = "Crear DB";
-            this.BtnCrearBD.UseVisualStyleBackColor = false;
-            this.BtnCrearBD.Click += new System.EventHandler(this.BtnCrearBD_Click);
+            this.btnCrearBD.Location = new System.Drawing.Point(406, 60);
+            this.btnCrearBD.Name = "btnCrearBD";
+            this.btnCrearBD.Size = new System.Drawing.Size(114, 25);
+            this.btnCrearBD.TabIndex = 16;
+            this.btnCrearBD.Text = "Crear DB";
+            this.btnCrearBD.Click += new System.EventHandler(this.btnCrearBD_Click);
+            this.btnCrearBD.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(43)))), ((int)(((byte)(108)))), ((int)(((byte)(176)))));
+            this.btnCrearBD.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnCrearBD.FlatAppearance.BorderSize = 0;
+            this.btnCrearBD.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnCrearBD.Font = new System.Drawing.Font("Segoe UI", 9.75F);
+            this.btnCrearBD.ForeColor = System.Drawing.Color.White;
+            this.btnCrearBD.UseVisualStyleBackColor = false;
             // 
-            // TxtScrptsBD
+            // txtScrptsBD
             // 
-            this.TxtScrptsBD.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.TxtScrptsBD.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.TxtScrptsBD.Location = new System.Drawing.Point(3, 270);
-            this.TxtScrptsBD.MaxLength = 128;
-            this.TxtScrptsBD.Multiline = true;
-            this.TxtScrptsBD.Name = "TxtScrptsBD";
-            this.TxtScrptsBD.Size = new System.Drawing.Size(543, 140);
-            this.TxtScrptsBD.TabIndex = 17;
-            this.TxtScrptsBD.UseSystemPasswordChar = true;
+            this.txtScrptsBD.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.txtScrptsBD.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.txtScrptsBD.Location = new System.Drawing.Point(3, 270);
+            this.txtScrptsBD.MaxLength = 128;
+            this.txtScrptsBD.Multiline = true;
+            this.txtScrptsBD.Name = "txtScrptsBD";
+            this.txtScrptsBD.Size = new System.Drawing.Size(543, 140);
+            this.txtScrptsBD.TabIndex = 17;
+            this.txtScrptsBD.UseSystemPasswordChar = true;
             // 
             // FrmConfiguracion
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(244)))), ((int)(((byte)(246)))), ((int)(((byte)(249)))));
-            this.CancelButton = this.BtnCancelar;
-            this.ClientSize = new System.Drawing.Size(584, 640);
-            this.Controls.Add(this.TabConfiguracion);
-            this.Controls.Add(this.PnlAcciones);
-            this.Controls.Add(this.PnlEncabezado);
+            this.CancelButton = this.btnCancelar;
+            this.ClientSize = new System.Drawing.Size(584, 634);
+            this.Controls.Add(this.tabConfiguracion);
+            this.Controls.Add(this.pnlAcciones);
+            this.Controls.Add(this.pnlEncabezado);
             this.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog;
             this.MaximizeBox = false;
@@ -999,94 +1058,98 @@ namespace NomiMex.Presentacion.Formularios
             this.Text = "NomiMex - Configuración";
             this.Load += new System.EventHandler(this.FrmConfiguracion_Load);
             this.Shown += new System.EventHandler(this.FrmConfiguracion_Shown);
-            this.PnlEncabezado.ResumeLayout(false);
-            this.PnlEncabezado.PerformLayout();
-            this.PnlAcciones.ResumeLayout(false);
-            this.TabConfiguracion.ResumeLayout(false);
-            this.TabConexion.ResumeLayout(false);
-            this.TabConexion.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.NudTimeout)).EndInit();
-            this.TabCorreo.ResumeLayout(false);
-            this.TabCorreo.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.NudPuerto)).EndInit();
-            this.TabBitacoras.ResumeLayout(false);
-            this.TabBitacoras.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.NudDiasRetencion)).EndInit();
-            this.TabGeneral.ResumeLayout(false);
-            this.TabGeneral.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.NudMinutosInactividad)).EndInit();
+            this.pnlEncabezado.ResumeLayout(false);
+            this.pnlEncabezado.PerformLayout();
+            this.pnlAcciones.ResumeLayout(false);
+            this.tabConfiguracion.ResumeLayout(false);
+            this.tabConexion.ResumeLayout(false);
+            this.tabConexion.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.nudTimeout)).EndInit();
+            this.tabCorreo.ResumeLayout(false);
+            this.tabCorreo.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.nudPuerto)).EndInit();
+            this.tabBitacoras.ResumeLayout(false);
+            this.tabBitacoras.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.nudDiasRetencion)).EndInit();
+            this.tabGeneral.ResumeLayout(false);
+            this.tabGeneral.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.nudMinutosInactividad)).EndInit();
             this.ResumeLayout(false);
 
         }
 
         #endregion
 
-        private System.Windows.Forms.Panel PnlEncabezado;
-        private System.Windows.Forms.Label LblSubtitulo;
-        private System.Windows.Forms.Label LblTitulo;
-        private System.Windows.Forms.Panel PnlAcciones;
-        private System.Windows.Forms.Button BtnCancelar;
-        private System.Windows.Forms.Button BtnGuardar;
-        private System.Windows.Forms.TabControl TabConfiguracion;
-        private System.Windows.Forms.TabPage TabConexion;
-        private System.Windows.Forms.Label LblServidor;
-        private System.Windows.Forms.TextBox TxtServidor;
-        private System.Windows.Forms.Label LblBaseDatos;
-        private System.Windows.Forms.TextBox TxtBaseDatos;
-        private System.Windows.Forms.Label LblAutenticacion;
-        private System.Windows.Forms.ComboBox CmbAutenticacion;
-        private System.Windows.Forms.Label LblUsuario;
-        private System.Windows.Forms.TextBox TxtUsuario;
-        private System.Windows.Forms.Label LblPassword;
-        private System.Windows.Forms.TextBox TxtPassword;
-        private System.Windows.Forms.CheckBox ChkMostrarPassword;
-        private System.Windows.Forms.Label LblTimeout;
-        private System.Windows.Forms.NumericUpDown NudTimeout;
-        private System.Windows.Forms.Button BtnProbarConexion;
-        private System.Windows.Forms.Label LblEstadoConexion;
-        private System.Windows.Forms.TabPage TabCorreo;
-        private System.Windows.Forms.Label LblSmtpServidor;
-        private System.Windows.Forms.TextBox TxtSmtpServidor;
-        private System.Windows.Forms.Label LblPuerto;
-        private System.Windows.Forms.NumericUpDown NudPuerto;
-        private System.Windows.Forms.CheckBox ChkSsl;
-        private System.Windows.Forms.Label LblRemitente;
-        private System.Windows.Forms.TextBox TxtRemitente;
-        private System.Windows.Forms.Label LblNombreMostrar;
-        private System.Windows.Forms.TextBox TxtNombreMostrar;
-        private System.Windows.Forms.Label LblSmtpPassword;
-        private System.Windows.Forms.TextBox TxtSmtpPassword;
-        private System.Windows.Forms.CheckBox ChkMostrarSmtp;
-        private System.Windows.Forms.Label LblAsunto;
-        private System.Windows.Forms.TextBox TxtAsunto;
-        private System.Windows.Forms.Label LblCuerpo;
-        private System.Windows.Forms.TextBox TxtCuerpo;
-        private System.Windows.Forms.Label LblCorreoPrueba;
-        private System.Windows.Forms.TextBox TxtCorreoPrueba;
-        private System.Windows.Forms.Button BtnEnviarPrueba;
-        private System.Windows.Forms.TabPage TabBitacoras;
-        private System.Windows.Forms.Label LblCarpetaLogs;
-        private System.Windows.Forms.TextBox TxtCarpetaLogs;
-        private System.Windows.Forms.Button BtnExaminarLogs;
-        private System.Windows.Forms.Button BtnAbrirCarpetaLogs;
-        private System.Windows.Forms.Label LblNivelLog;
-        private System.Windows.Forms.ComboBox CmbNivelLog;
-        private System.Windows.Forms.Label LblDiasRetencion;
-        private System.Windows.Forms.NumericUpDown NudDiasRetencion;
-        private System.Windows.Forms.Label LblRutaExport;
-        private System.Windows.Forms.TextBox TxtRutaExportRecibos;
-        private System.Windows.Forms.Button BtnExaminarExport;
-        private System.Windows.Forms.TabPage TabGeneral;
-        private System.Windows.Forms.Button BtnCrearRespaldo;
-        private System.Windows.Forms.Label LblMinutosInactividad;
-        private System.Windows.Forms.NumericUpDown NudMinutosInactividad;
-        private System.Windows.Forms.CheckBox ChkVerificarConexionInicio;
-        private System.Windows.Forms.Label LblRutaRespaldos;
-        private System.Windows.Forms.TextBox TxtRutaRespaldos;
-        private System.Windows.Forms.Button BtnExaminarRespaldos;
-        private System.Windows.Forms.FolderBrowserDialog folderBrowserDialog;
-        private System.Windows.Forms.Button BtnGuardaConexion;
-        private System.Windows.Forms.TextBox TxtScrptsBD;
-        private System.Windows.Forms.Button BtnCrearBD;
+        private System.Windows.Forms.Panel pnlEncabezado;
+        private System.Windows.Forms.Label lblSubtitulo;
+        private System.Windows.Forms.Label lblTitulo;
+        private System.Windows.Forms.Panel pnlAcciones;
+        private System.Windows.Forms.Button btnCancelar;
+        private System.Windows.Forms.Button btnGuardar;
+        private System.Windows.Forms.TabControl tabConfiguracion;
+        private System.Windows.Forms.TabPage tabConexion;
+        private System.Windows.Forms.Label lblServidor;
+        private System.Windows.Forms.TextBox txtServidor;
+        private System.Windows.Forms.Label lblBaseDatos;
+        private System.Windows.Forms.TextBox txtBaseDatos;
+        private System.Windows.Forms.Label lblAutenticacion;
+        private System.Windows.Forms.ComboBox cmbAutenticacion;
+        private System.Windows.Forms.Label lblUsuario;
+        private System.Windows.Forms.TextBox txtUsuario;
+        private System.Windows.Forms.Label lblPassword;
+        private System.Windows.Forms.TextBox txtPassword;
+        private System.Windows.Forms.CheckBox chkMostrarPassword;
+        private System.Windows.Forms.Label lblTimeout;
+        private System.Windows.Forms.NumericUpDown nudTimeout;
+        private System.Windows.Forms.Button btnProbarConexion;
+        private System.Windows.Forms.Label lblEstadoConexion;
+        private System.Windows.Forms.TabPage tabCorreo;
+        private System.Windows.Forms.Label lblSmtpServidor;
+        private System.Windows.Forms.TextBox txtSmtpServidor;
+        private System.Windows.Forms.Label lblPuerto;
+        private System.Windows.Forms.NumericUpDown nudPuerto;
+        private System.Windows.Forms.CheckBox chkSsl;
+        private System.Windows.Forms.Label lblRemitente;
+        private System.Windows.Forms.TextBox txtRemitente;
+        private System.Windows.Forms.Label lblNombreMostrar;
+        private System.Windows.Forms.TextBox txtNombreMostrar;
+        private System.Windows.Forms.Label lblSmtpPassword;
+        private System.Windows.Forms.TextBox txtSmtpPassword;
+        private System.Windows.Forms.CheckBox chkMostrarSmtp;
+        private System.Windows.Forms.Label lblAsunto;
+        private System.Windows.Forms.TextBox txtAsunto;
+        private System.Windows.Forms.Label lblCuerpo;
+        private System.Windows.Forms.TextBox txtCuerpo;
+        private System.Windows.Forms.Label lblCorreoPrueba;
+        private System.Windows.Forms.TextBox txtCorreoPrueba;
+        private System.Windows.Forms.Button btnEnviarPrueba;
+        private System.Windows.Forms.TabPage tabBitacoras;
+        private System.Windows.Forms.Label lblCarpetaLogs;
+        private System.Windows.Forms.TextBox txtCarpetaLogs;
+        private System.Windows.Forms.Button btnExaminarLogs;
+        private System.Windows.Forms.Button btnAbrirCarpetaLogs;
+        private System.Windows.Forms.Label lblNivelLog;
+        private System.Windows.Forms.ComboBox cmbNivelLog;
+        private System.Windows.Forms.Label lblDiasRetencion;
+        private System.Windows.Forms.NumericUpDown nudDiasRetencion;
+        private System.Windows.Forms.Button btnVerBitacoras;
+        private System.Windows.Forms.Label lblReglasCalculo;
+        private System.Windows.Forms.Button btnFormulasCalculo;
+        private System.Windows.Forms.Label lblRutaExport;
+        private System.Windows.Forms.TextBox txtRutaExportRecibos;
+        private System.Windows.Forms.Button btnExaminarExport;
+        private System.Windows.Forms.TabPage tabGeneral;
+        private System.Windows.Forms.Button btnCrearRespaldo;
+        private System.Windows.Forms.Label lblMinutosInactividad;
+        private System.Windows.Forms.NumericUpDown nudMinutosInactividad;
+        private System.Windows.Forms.CheckBox chkVerificarConexionInicio;
+        private System.Windows.Forms.Label lblRutaRespaldos;
+        private System.Windows.Forms.TextBox txtRutaRespaldos;
+        private System.Windows.Forms.Button btnExaminarRespaldos;
+        private System.Windows.Forms.FolderBrowserDialog fbdBrowserDialog;
+        private System.Windows.Forms.Button btnGuardaConexion;
+        private System.Windows.Forms.TextBox txtScrptsBD;
+        private System.Windows.Forms.Button btnCrearBD;
+        private System.Windows.Forms.Panel pnlLineaEncabezado;
     }
 }

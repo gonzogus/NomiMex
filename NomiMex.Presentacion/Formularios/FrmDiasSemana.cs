@@ -15,7 +15,7 @@ namespace NomiMex.Presentacion.Formularios
         {
             InitializeComponent();
             Icon = Marca.Icono;
-            LblEncabezado.Text = pre.NombreCompleto + "\nVigente: " + DescribirActual(pre);
+            lblEmpleado.Text = pre.NombreCompleto + "\nVigente: " + DescribirActual(pre);
             AyudaCombos.CargarDiasLaborados(cmbDias, "Según contrato / jornada (quita el ajuste del periodo)");
             AyudaCombos.SeleccionarId(cmbDias, pre.DiasSemana);
             rdoPeriodo.Text = "Solo para el Periodo #" + periodo.NumeroPeriodo;

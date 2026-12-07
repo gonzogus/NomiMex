@@ -505,5 +505,63 @@ namespace NomiMex.Datos
                 AccesoDatos.ParametroDecimal("@Nuevo", nuevo, 18, 4),
                 AccesoDatos.Parametro("@Motivo", motivo));
         }
+
+        private const string ConsultaSituacion =
+            "SELECT " +
+            "(SELECT COALESCE(SUM(v.DiasDisponibles),0) FROM dbo.ProcVacacionesSaldo v " +
+            " WHERE v.EmpleadoId=e.EmpleadoId AND v.Activo=1 AND (v.FechaExpiracion IS NULL OR v.FechaExpiracion>=@Hoy)) AS DiasVacaciones, " +
+            "(SELECT COUNT(*) FROM dbo.ProcCreditoInfonavit i WHERE i.EmpleadoId=e.EmpleadoId AND i.Activo=1 AND i.Estatus='ACTIVO') AS Infonavit, " +
+            "(SELECT COUNT(*) FROM dbo.ProcCreditoFonacot f WHERE f.EmpleadoId=e.EmpleadoId AND f.Activo=1) AS Fonacot, " +
+            "(SELECT COUNT(*) FROM dbo.ProcPrestamo p WHERE p.EmpleadoId=e.EmpleadoId AND p.Estatus='ACTIVO') AS Prestamos, " +
+            "(SELECT COALESCE(SUM(s.Saldo),0) FROM (" +
+            "  SELECT COALESCE(i.SaldoPendiente,0) AS Saldo FROM dbo.ProcCreditoInfonavit i WHERE i.EmpleadoId=e.EmpleadoId AND i.Activo=1 AND i.Estatus='ACTIVO' " +
+            "  UNION ALL SELECT f.SaldoActual FROM dbo.ProcCreditoFonacot f WHERE f.EmpleadoId=e.EmpleadoId AND f.Activo=1 " +
+            "  UNION ALL SELECT p.SaldoRestante FROM dbo.ProcPrestamo p WHERE p.EmpleadoId=e.EmpleadoId AND p.Estatus='ACTIVO') s) AS SaldoCreditos, " +
+            "inc.FechaFin AS IncapacidadHasta, inc.Tipo AS IncapacidadTipo, " +
+            "(SELECT COUNT(*) FROM dbo.ProcIncapacidad x WHERE x.EmpleadoId=e.EmpleadoId AND YEAR(x.FechaInicio)=YEAR(@Hoy)) AS IncapacidadesAnio, " +
+            "(SELECT COALESCE(SUM(x.DiasIncapacidad),0) FROM dbo.ProcIncapacidad x WHERE x.EmpleadoId=e.EmpleadoId AND YEAR(x.FechaInicio)=YEAR(@Hoy)) AS DiasIncapacidadAnio, " +
+            "per.Descripcion AS Periodicidad, CAST(CASE WHEN rep.EmpresaPeriodicidadId IS NULL THEN 0 ELSE 1 END AS bit) AS Configurada, " +
+            "rep.DiaDescanso, COALESCE(rep.CalculaSeptimoDia, CAST(0 AS bit)) AS CalculaSeptimoDia, COALESCE(rep.TrabajaDomingo, CAST(0 AS bit)) AS TrabajaDomingo " +
+            "FROM dbo.CatEmpleado e " +
+            "OUTER APPLY (SELECT TOP 1 c.PeriodicidadPagoId FROM dbo.DocContratoEmpleado c WHERE c.EmpleadoId=e.EmpleadoId AND c.Activo=1 " +
+            "  ORDER BY c.FechaInicio DESC, c.EmpleadoContratoId DESC) con " +
+            "LEFT JOIN dbo.CatSatPeriodicidadPago per ON per.PeriodicidadPagoId=con.PeriodicidadPagoId " +
+            "LEFT JOIN dbo.RelEmpresaPeriodicidad rep ON rep.EmpresaId=e.EmpresaId AND rep.PeriodicidadPagoId=con.PeriodicidadPagoId AND rep.Activo=1 " +
+            "OUTER APPLY (SELECT TOP 1 x.FechaFin, t.Descripcion AS Tipo FROM dbo.ProcIncapacidad x " +
+            "  JOIN dbo.CatSatTipoIncapacidad t ON t.TipoIncapacidadId=x.TipoIncapacidadId " +
+            "  WHERE x.EmpleadoId=e.EmpleadoId AND x.FechaInicio<=@Hoy AND x.FechaFin>=@Hoy ORDER BY x.FechaFin DESC) inc " +
+            "WHERE e.EmpleadoId=@Empleado AND e.EmpresaId=@Empresa";
+
+        /// <summary>Resumen de solo lectura del expediente: no actualiza saldos ni registra movimientos.</summary>
+        public SituacionEmpleado ObtenerSituacion(int empresaId, int empleadoId, DateTime hoy)
+        {
+            DataTable t = AccesoDatos.Consultar(ConsultaSituacion,
+                AccesoDatos.Parametro("@Empresa", empresaId),
+                AccesoDatos.Parametro("@Empleado", empleadoId),
+                AccesoDatos.Parametro("@Hoy", hoy.Date));
+            if (t.Rows.Count == 0)
+            {
+                return null;
+            }
+
+            DataRow f = t.Rows[0];
+            return new SituacionEmpleado
+            {
+                DiasVacacionesDisponibles = Fila.Obtener<decimal>(f, "DiasVacaciones"),
+                CreditosInfonavit = Fila.Obtener<int>(f, "Infonavit"),
+                CreditosFonacot = Fila.Obtener<int>(f, "Fonacot"),
+                Prestamos = Fila.Obtener<int>(f, "Prestamos"),
+                SaldoCreditos = Fila.Obtener<decimal>(f, "SaldoCreditos"),
+                IncapacidadVigenteHasta = Fila.Obtener<DateTime?>(f, "IncapacidadHasta"),
+                IncapacidadVigenteTipo = Fila.Obtener<string>(f, "IncapacidadTipo"),
+                IncapacidadesAnio = Fila.Obtener<int>(f, "IncapacidadesAnio"),
+                DiasIncapacidadAnio = Fila.Obtener<decimal>(f, "DiasIncapacidadAnio"),
+                Periodicidad = Fila.Obtener<string>(f, "Periodicidad"),
+                PeriodicidadConfigurada = Fila.Obtener<bool>(f, "Configurada"),
+                DiaDescanso = Fila.Obtener<byte?>(f, "DiaDescanso"),
+                CalculaSeptimoDia = Fila.Obtener<bool>(f, "CalculaSeptimoDia"),
+                TrabajaDomingo = Fila.Obtener<bool>(f, "TrabajaDomingo")
+            };
+        }
     }
 }

@@ -1,5 +1,6 @@
-using NomiMex.Entidades.Vistas;
+﻿using NomiMex.Entidades.Vistas;
 using NomiMex.Negocio;
+using NomiMex.Entidades.Constantes;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -85,6 +86,8 @@ namespace NomiMex.Presentacion.Formularios
 
         private void btnAplicar_Click(object sender, EventArgs e)
         {
+
+            if (!Permisos.Verificar(ModuloSistema.Nomina, AccionSistema.Escribir, Titulo)) return;
             try
             {
                 int listos = _renglones.Count(r => r.Estado == CargaIncidenciasBLL.Listo);

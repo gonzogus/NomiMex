@@ -153,11 +153,7 @@ namespace NomiMex.Presentacion.Formularios
 
             if (seleccionados.Count == 0)
             {
-                MessageBox.Show(
-                    "Seleccione al menos un empleado para asignar al periodo.",
-                    "Proceso de nómina",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information);
+                Mensajes.Advertencia("Seleccione al menos un empleado para asignar al periodo.", "Proceso de nómina");
                 return;
             }
 

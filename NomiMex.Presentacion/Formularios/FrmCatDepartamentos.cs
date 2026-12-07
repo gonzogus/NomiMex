@@ -38,7 +38,7 @@ namespace NomiMex.Presentacion.Formularios
             {
                 _empresaId = SesionActual.ExigirEmpresaSeleccionada();
                 new PrerrequisitosNomina().ExigirEmpresaActiva(_empresaId);
-                LblEmpresaActual.Text = SesionActual.NombreEmpresa;
+                lblEmpresaActual.Text = SesionActual.NombreEmpresa;
                 CargarDepartamentos();
                 SeleccionarPrimerDepartamentoOVacio();
             }
@@ -58,18 +58,18 @@ namespace NomiMex.Presentacion.Formularios
 
         private void AplicarFiltro()
         {
-            List<CatDepartamento> filtrados = _departamentoBll.Filtrar(_departamentos, TxtBuscar.Text);
-            DgvDepartamentos.DataSource = filtrados;
-            LblConteo.Text = filtrados.Count + " de " + _departamentos.Count + " registros";
+            List<CatDepartamento> filtrados = _departamentoBll.Filtrar(_departamentos, txtBuscar.Text);
+            dgvDepartamentos.DataSource = filtrados;
+            lblConteo.Text = filtrados.Count + " de " + _departamentos.Count + " registros";
         }
 
         private void SeleccionarPrimerDepartamentoOVacio()
         {
-            if (DgvDepartamentos.Rows.Count > 0)
+            if (dgvDepartamentos.Rows.Count > 0)
             {
-                DgvDepartamentos.ClearSelection();
-                DgvDepartamentos.Rows[0].Selected = true;
-                if (DgvDepartamentos.Rows[0].DataBoundItem is CatDepartamento fila)
+                dgvDepartamentos.ClearSelection();
+                dgvDepartamentos.Rows[0].Selected = true;
+                if (dgvDepartamentos.Rows[0].DataBoundItem is CatDepartamento fila)
                 {
                     CargarFormulario(fila);
                 }
@@ -83,12 +83,12 @@ namespace NomiMex.Presentacion.Formularios
 
         private void SeleccionarDepartamentoPorId(int departamentoId)
         {
-            for (int i = 0; i < DgvDepartamentos.Rows.Count; i++)
+            for (int i = 0; i < dgvDepartamentos.Rows.Count; i++)
             {
-                if (DgvDepartamentos.Rows[i].DataBoundItem is CatDepartamento fila && fila.DepartamentoId == departamentoId)
+                if (dgvDepartamentos.Rows[i].DataBoundItem is CatDepartamento fila && fila.DepartamentoId == departamentoId)
                 {
-                    DgvDepartamentos.ClearSelection();
-                    DgvDepartamentos.Rows[i].Selected = true;
+                    dgvDepartamentos.ClearSelection();
+                    dgvDepartamentos.Rows[i].Selected = true;
                     CargarFormulario(fila);
                     EstablecerModoFormulario(ModoFormulario.Visualizacion);
                     return;
@@ -101,18 +101,18 @@ namespace NomiMex.Presentacion.Formularios
         {
             SesionActual.ExigirEmpresa(departamento.EmpresaId);
             _departamentoIdSeleccionado = departamento.DepartamentoId;
-            TxtClave.Text = departamento.Clave;
-            TxtDescripcion.Text = departamento.Descripcion;
-            ChkActivo.Checked = departamento.Activo;
+            txtClave.Text = departamento.Clave;
+            txtDescripcion.Text = departamento.Descripcion;
+            chkActivo.Checked = departamento.Activo;
         }
 
         private void LimpiarFormulario()
         {
             _departamentoIdSeleccionado = 0;
-            TxtClave.Clear();
-            TxtDescripcion.Clear();
-            ChkActivo.Checked = true;
-            DgvDepartamentos.ClearSelection();
+            txtClave.Clear();
+            txtDescripcion.Clear();
+            chkActivo.Checked = true;
+            dgvDepartamentos.ClearSelection();
         }
 
         private void EstablecerModoFormulario(ModoFormulario modo)
@@ -125,13 +125,13 @@ namespace NomiMex.Presentacion.Formularios
 
             EnableControles(habilitarCampos);
 
-            BtnNuevo.Enabled = !habilitarCampos && puedeEscribir && hayEmpresa;
-            BtnGuardar.Enabled = habilitarCampos && puedeEscribir;
-            BtnEditar.Enabled = !habilitarCampos && haySeleccion && puedeEscribir;
-            BtnEliminar.Enabled = !habilitarCampos && haySeleccion && puedeEscribir;
-            BtnCancelarEdicion.Enabled = habilitarCampos;
+            btnNuevo.Enabled = !habilitarCampos && puedeEscribir && hayEmpresa;
+            btnGuardar.Enabled = habilitarCampos && puedeEscribir;
+            btnEditar.Enabled = !habilitarCampos && haySeleccion && puedeEscribir;
+            btnEliminar.Enabled = !habilitarCampos && haySeleccion && puedeEscribir;
+            btnCancelarEdicion.Enabled = habilitarCampos;
 
-            GrpDatos.Text = modo switch
+            grpDatos.Text = modo switch
             {
                 ModoFormulario.Nuevo => "Nuevo departamento",
                 ModoFormulario.Edicion => "Editando departamento",
@@ -141,9 +141,9 @@ namespace NomiMex.Presentacion.Formularios
 
         private void EnableControles(bool habilitar)
         {
-            TxtClave.Enabled = habilitar;
-            TxtDescripcion.Enabled = habilitar;
-            ChkActivo.Enabled = habilitar;
+            txtClave.Enabled = habilitar;
+            txtDescripcion.Enabled = habilitar;
+            chkActivo.Enabled = habilitar;
         }
 
         private CatDepartamento LeerFormulario()
@@ -153,20 +153,20 @@ namespace NomiMex.Presentacion.Formularios
             {
                 DepartamentoId = _departamentoIdSeleccionado,
                 EmpresaId = _empresaId,
-                Clave = TxtClave.Text,
-                Descripcion = TxtDescripcion.Text,
-                Activo = ChkActivo.Checked
+                Clave = txtClave.Text,
+                Descripcion = txtDescripcion.Text,
+                Activo = chkActivo.Checked
             };
         }
 
-        private void BtnNuevo_Click(object sender, EventArgs e)
+        private void btnNuevo_Click(object sender, EventArgs e)
         {
             try
             {
                 SesionActual.ExigirEmpresa(_empresaId);
                 LimpiarFormulario();
                 EstablecerModoFormulario(ModoFormulario.Nuevo);
-                TxtClave.Focus();
+                txtClave.Focus();
             }
             catch (Exception ex)
             {
@@ -174,7 +174,7 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void BtnGuardar_Click(object sender, EventArgs e)
+        private void btnGuardar_Click(object sender, EventArgs e)
         {
             try
             {
@@ -208,7 +208,7 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void BtnEditar_Click(object sender, EventArgs e)
+        private void btnEditar_Click(object sender, EventArgs e)
         {
             if (_departamentoIdSeleccionado <= 0)
             {
@@ -217,10 +217,10 @@ namespace NomiMex.Presentacion.Formularios
             }
 
             EstablecerModoFormulario(ModoFormulario.Edicion);
-            TxtClave.Focus();
+            txtClave.Focus();
         }
 
-        private void BtnEliminar_Click(object sender, EventArgs e)
+        private void btnEliminar_Click(object sender, EventArgs e)
         {
             try
             {
@@ -230,7 +230,7 @@ namespace NomiMex.Presentacion.Formularios
                     return;
                 }
 
-                if (!Mensajes.Confirmar("El departamento se marcará como inactivo (eliminación lógica). ¿Desea continuar?", "Catálogo de departamentos"))
+                if (!Mensajes.ConfirmarAccionCritica("El departamento se marcará como inactivo (eliminación lógica). ¿Desea continuar?", "Catálogo de departamentos"))
                 {
                     return;
                 }
@@ -247,7 +247,7 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void BtnCancelarEdicion_Click(object sender, EventArgs e)
+        private void btnCancelarEdicion_Click(object sender, EventArgs e)
         {
             try
             {
@@ -267,7 +267,7 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void TxtBuscar_TextChanged(object sender, EventArgs e)
+        private void txtBuscar_TextChanged(object sender, EventArgs e)
         {
             try
             {
@@ -279,7 +279,7 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void DgvDepartamentos_CellClick(object sender, DataGridViewCellEventArgs e)
+        private void dgvDepartamentos_CellClick(object sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0)
             {
@@ -296,7 +296,7 @@ namespace NomiMex.Presentacion.Formularios
                     }
                 }
 
-                if (DgvDepartamentos.Rows[e.RowIndex].DataBoundItem is not CatDepartamento departamento)
+                if (dgvDepartamentos.Rows[e.RowIndex].DataBoundItem is not CatDepartamento departamento)
                 {
                     return;
                 }
@@ -310,14 +310,14 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void DgvDepartamentos_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
+        private void dgvDepartamentos_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
         {
             if (e.RowIndex < 0)
             {
                 return;
             }
 
-            CatDepartamento departamento = DgvDepartamentos.Rows[e.RowIndex].DataBoundItem as CatDepartamento;
+            CatDepartamento departamento = dgvDepartamentos.Rows[e.RowIndex].DataBoundItem as CatDepartamento;
             if (departamento != null && !departamento.Activo)
             {
                 e.CellStyle.ForeColor = Color.Gray;

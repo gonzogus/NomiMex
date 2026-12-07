@@ -1,4 +1,4 @@
-using System.Drawing;
+﻿using System.Drawing;
 using System.Windows.Forms;
 
 namespace NomiMex.Presentacion.Formularios
@@ -30,7 +30,8 @@ namespace NomiMex.Presentacion.Formularios
             System.Windows.Forms.DataGridViewCellStyle estiloPrimaDominical = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle estiloIndem3Meses = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle estiloIndem20Dias = new System.Windows.Forms.DataGridViewCellStyle();
-            this.pnlHeader = new Panel();
+            this.pnlLineaEncabezado = new System.Windows.Forms.Panel();
+            this.pnlEncabezado = new Panel();
             this.lblTitulo = new Label();
             this.lblSubtitulo = new Label();
             this.grpVigencias = new GroupBox();
@@ -49,7 +50,7 @@ namespace NomiMex.Presentacion.Formularios
             this.colActiva = new DataGridViewCheckBoxColumn();
             this.colCreadoPor = new DataGridViewTextBoxColumn();
             this.grpCaptura = new GroupBox();
-            this.tblCampos = new TableLayoutPanel();
+            this.tlpCampos = new TableLayoutPanel();
             this.lblInicio = new Label();
             this.dtpInicio = new DateTimePicker();
             this.lblAguinaldo = new Label();
@@ -78,11 +79,11 @@ namespace NomiMex.Presentacion.Formularios
             this.pnlBotones = new Panel();
             this.btnCerrar = new Button();
 
-            this.pnlHeader.SuspendLayout();
+            this.pnlEncabezado.SuspendLayout();
             this.grpVigencias.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvVigencias)).BeginInit();
             this.grpCaptura.SuspendLayout();
-            this.tblCampos.SuspendLayout();
+            this.tlpCampos.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.nudAguinaldo)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.nudPrimaVacacional)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.nudPrimaAntiguedad)).BeginInit();
@@ -96,27 +97,34 @@ namespace NomiMex.Presentacion.Formularios
             this.pnlBotones.SuspendLayout();
             this.SuspendLayout();
 
-            // pnlHeader
-            this.pnlHeader.BackColor = Color.FromArgb(15, 44, 89);
-            this.pnlHeader.Controls.Add(this.lblTitulo);
-            this.pnlHeader.Controls.Add(this.lblSubtitulo);
-            this.pnlHeader.Dock = DockStyle.Top;
-            this.pnlHeader.Height = 58;
-            this.pnlHeader.Name = "pnlHeader";
+            // pnlEncabezado
+            this.pnlEncabezado.Controls.Add(this.pnlLineaEncabezado);
+            this.pnlEncabezado.Controls.Add(this.lblTitulo);
+            this.pnlEncabezado.Controls.Add(this.lblSubtitulo);
+            this.pnlEncabezado.Dock = DockStyle.Top;
+            this.pnlEncabezado.Name = "pnlEncabezado";
+            this.pnlEncabezado.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(44)))), ((int)(((byte)(89)))));
+            this.pnlEncabezado.Size = new System.Drawing.Size(870, 64);
+            this.pnlLineaEncabezado.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(135)))), ((int)(((byte)(90)))));
+            this.pnlLineaEncabezado.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.pnlLineaEncabezado.Location = new System.Drawing.Point(0, 61);
+            this.pnlLineaEncabezado.Name = "pnlLineaEncabezado";
+            this.pnlLineaEncabezado.Size = new System.Drawing.Size(870, 3);
+            this.pnlLineaEncabezado.TabIndex = 2;
 
             this.lblTitulo.AutoSize = true;
-            this.lblTitulo.Font = new Font("Segoe UI", 13F, FontStyle.Bold);
-            this.lblTitulo.ForeColor = Color.White;
-            this.lblTitulo.Location = new Point(16, 8);
             this.lblTitulo.Name = "lblTitulo";
             this.lblTitulo.Text = "Política de prestaciones";
+            this.lblTitulo.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
+            this.lblTitulo.ForeColor = System.Drawing.Color.White;
+            this.lblTitulo.Location = new System.Drawing.Point(20, 8);
 
             this.lblSubtitulo.AutoSize = true;
-            this.lblSubtitulo.Font = new Font("Segoe UI", 8.5F);
-            this.lblSubtitulo.ForeColor = Color.FromArgb(203, 213, 225);
-            this.lblSubtitulo.Location = new Point(18, 34);
             this.lblSubtitulo.Name = "lblSubtitulo";
             this.lblSubtitulo.Text = "Empresa";
+            this.lblSubtitulo.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.lblSubtitulo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(203)))), ((int)(((byte)(213)))), ((int)(((byte)(225)))));
+            this.lblSubtitulo.Location = new System.Drawing.Point(21, 38);
 
             // grpVigencias
             this.grpVigencias.Controls.Add(this.dgvVigencias);
@@ -128,11 +136,7 @@ namespace NomiMex.Presentacion.Formularios
             this.grpVigencias.Text = "Vigencias registradas (las fórmulas usan la que corresponde a la fecha del cálculo)";
 
             // dgvVigencias
-            this.dgvVigencias.AllowUserToAddRows = false;
-            this.dgvVigencias.AllowUserToDeleteRows = false;
-            this.dgvVigencias.AllowUserToResizeRows = false;
             this.dgvVigencias.AutoGenerateColumns = false;
-            this.dgvVigencias.BackgroundColor = Color.White;
             this.dgvVigencias.Columns.AddRange(new DataGridViewColumn[] {
                 this.colVigencia, this.colAguinaldo, this.colPrimaVacacional, this.colPrimaAntiguedad, this.colTopeAntiguedad,
                 this.colHEDoble, this.colHETriple, this.colFestivo, this.colPrimaDominical, this.colIndem3Meses,
@@ -141,10 +145,33 @@ namespace NomiMex.Presentacion.Formularios
             this.dgvVigencias.MultiSelect = false;
             this.dgvVigencias.Name = "dgvVigencias";
             this.dgvVigencias.ReadOnly = true;
-            this.dgvVigencias.RowHeadersVisible = false;
-            this.dgvVigencias.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             this.dgvVigencias.TabIndex = 0;
-            this.dgvVigencias.SelectionChanged += new System.EventHandler(this.DgvVigencias_SelectionChanged);
+            this.dgvVigencias.SelectionChanged += new System.EventHandler(this.dgvVigencias_SelectionChanged);
+            this.dgvVigencias.AllowUserToResizeRows = false;
+            this.dgvVigencias.BackgroundColor = System.Drawing.Color.White;
+            this.dgvVigencias.BorderStyle = System.Windows.Forms.BorderStyle.None;
+            this.dgvVigencias.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.SingleHorizontal;
+            this.dgvVigencias.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
+            this.dgvVigencias.ColumnHeadersHeight = 34;
+            this.dgvVigencias.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+            this.dgvVigencias.EnableHeadersVisualStyles = false;
+            this.dgvVigencias.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(226)))), ((int)(((byte)(232)))), ((int)(((byte)(240)))));
+            this.dgvVigencias.RowHeadersVisible = false;
+            this.dgvVigencias.RowTemplate.Height = 28;
+            this.dgvVigencias.AllowUserToAddRows = false;
+            this.dgvVigencias.AllowUserToDeleteRows = false;
+            this.dgvVigencias.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+            this.dgvVigencias.ColumnHeadersDefaultCellStyle.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(44)))), ((int)(((byte)(89)))));
+            this.dgvVigencias.ColumnHeadersDefaultCellStyle.ForeColor = System.Drawing.Color.White;
+            this.dgvVigencias.ColumnHeadersDefaultCellStyle.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.dgvVigencias.ColumnHeadersDefaultCellStyle.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(44)))), ((int)(((byte)(89)))));
+            this.dgvVigencias.ColumnHeadersDefaultCellStyle.SelectionForeColor = System.Drawing.Color.White;
+            this.dgvVigencias.DefaultCellStyle.BackColor = System.Drawing.Color.White;
+            this.dgvVigencias.DefaultCellStyle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.dgvVigencias.DefaultCellStyle.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.dgvVigencias.DefaultCellStyle.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(43)))), ((int)(((byte)(108)))), ((int)(((byte)(176)))));
+            this.dgvVigencias.DefaultCellStyle.SelectionForeColor = System.Drawing.Color.White;
+            this.dgvVigencias.AlternatingRowsDefaultCellStyle.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(244)))), ((int)(((byte)(246)))), ((int)(((byte)(249)))));
             this.colVigencia.DataPropertyName = "Vigencia";
             this.colVigencia.HeaderText = "Vigencia";
             this.colVigencia.Name = "colVigencia";
@@ -229,7 +256,7 @@ namespace NomiMex.Presentacion.Formularios
             this.colCreadoPor.Width = 100;
 
             // grpCaptura
-            this.grpCaptura.Controls.Add(this.tblCampos);
+            this.grpCaptura.Controls.Add(this.tlpCampos);
             this.grpCaptura.Controls.Add(this.lblNota);
             this.grpCaptura.Controls.Add(this.btnMinimosLey);
             this.grpCaptura.Controls.Add(this.btnRegistrar);
@@ -241,45 +268,45 @@ namespace NomiMex.Presentacion.Formularios
             this.grpCaptura.TabStop = false;
             this.grpCaptura.Text = "Nueva vigencia (o corrección de la que inicia en la misma fecha)";
 
-            // tblCampos
-            this.tblCampos.ColumnCount = 4;
-            this.tblCampos.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 260F));
-            this.tblCampos.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 140F));
-            this.tblCampos.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 280F));
-            this.tblCampos.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 140F));
-            this.tblCampos.Location = new Point(12, 24);
-            this.tblCampos.Name = "tblCampos";
-            this.tblCampos.RowCount = 6;
-            this.tblCampos.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 29F));
-            this.tblCampos.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 29F));
-            this.tblCampos.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 29F));
-            this.tblCampos.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 29F));
-            this.tblCampos.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 29F));
-            this.tblCampos.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 29F));
-            this.tblCampos.Size = new Size(820, 174);
-            this.tblCampos.TabIndex = 0;
-            this.tblCampos.Controls.Add(this.lblInicio, 0, 0);
-            this.tblCampos.Controls.Add(this.dtpInicio, 1, 0);
-            this.tblCampos.Controls.Add(this.lblAguinaldo, 0, 1);
-            this.tblCampos.Controls.Add(this.nudAguinaldo, 1, 1);
-            this.tblCampos.Controls.Add(this.lblPrimaVacacional, 0, 2);
-            this.tblCampos.Controls.Add(this.nudPrimaVacacional, 1, 2);
-            this.tblCampos.Controls.Add(this.lblPrimaAntiguedad, 0, 3);
-            this.tblCampos.Controls.Add(this.nudPrimaAntiguedad, 1, 3);
-            this.tblCampos.Controls.Add(this.lblTopeAntiguedad, 0, 4);
-            this.tblCampos.Controls.Add(this.nudTopeAntiguedad, 1, 4);
-            this.tblCampos.Controls.Add(this.lblIndem3Meses, 0, 5);
-            this.tblCampos.Controls.Add(this.nudIndem3Meses, 1, 5);
-            this.tblCampos.Controls.Add(this.lblHEDoble, 2, 0);
-            this.tblCampos.Controls.Add(this.nudHEDoble, 3, 0);
-            this.tblCampos.Controls.Add(this.lblHETriple, 2, 1);
-            this.tblCampos.Controls.Add(this.nudHETriple, 3, 1);
-            this.tblCampos.Controls.Add(this.lblFestivo, 2, 2);
-            this.tblCampos.Controls.Add(this.nudFestivo, 3, 2);
-            this.tblCampos.Controls.Add(this.lblPrimaDominical, 2, 3);
-            this.tblCampos.Controls.Add(this.nudPrimaDominical, 3, 3);
-            this.tblCampos.Controls.Add(this.lblIndem20Dias, 2, 5);
-            this.tblCampos.Controls.Add(this.nudIndem20Dias, 3, 5);
+            // tlpCampos
+            this.tlpCampos.ColumnCount = 4;
+            this.tlpCampos.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 260F));
+            this.tlpCampos.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 140F));
+            this.tlpCampos.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 280F));
+            this.tlpCampos.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 140F));
+            this.tlpCampos.Location = new Point(12, 24);
+            this.tlpCampos.Name = "tlpCampos";
+            this.tlpCampos.RowCount = 6;
+            this.tlpCampos.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 29F));
+            this.tlpCampos.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 29F));
+            this.tlpCampos.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 29F));
+            this.tlpCampos.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 29F));
+            this.tlpCampos.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 29F));
+            this.tlpCampos.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 29F));
+            this.tlpCampos.Size = new Size(820, 174);
+            this.tlpCampos.TabIndex = 0;
+            this.tlpCampos.Controls.Add(this.lblInicio, 0, 0);
+            this.tlpCampos.Controls.Add(this.dtpInicio, 1, 0);
+            this.tlpCampos.Controls.Add(this.lblAguinaldo, 0, 1);
+            this.tlpCampos.Controls.Add(this.nudAguinaldo, 1, 1);
+            this.tlpCampos.Controls.Add(this.lblPrimaVacacional, 0, 2);
+            this.tlpCampos.Controls.Add(this.nudPrimaVacacional, 1, 2);
+            this.tlpCampos.Controls.Add(this.lblPrimaAntiguedad, 0, 3);
+            this.tlpCampos.Controls.Add(this.nudPrimaAntiguedad, 1, 3);
+            this.tlpCampos.Controls.Add(this.lblTopeAntiguedad, 0, 4);
+            this.tlpCampos.Controls.Add(this.nudTopeAntiguedad, 1, 4);
+            this.tlpCampos.Controls.Add(this.lblIndem3Meses, 0, 5);
+            this.tlpCampos.Controls.Add(this.nudIndem3Meses, 1, 5);
+            this.tlpCampos.Controls.Add(this.lblHEDoble, 2, 0);
+            this.tlpCampos.Controls.Add(this.nudHEDoble, 3, 0);
+            this.tlpCampos.Controls.Add(this.lblHETriple, 2, 1);
+            this.tlpCampos.Controls.Add(this.nudHETriple, 3, 1);
+            this.tlpCampos.Controls.Add(this.lblFestivo, 2, 2);
+            this.tlpCampos.Controls.Add(this.nudFestivo, 3, 2);
+            this.tlpCampos.Controls.Add(this.lblPrimaDominical, 2, 3);
+            this.tlpCampos.Controls.Add(this.nudPrimaDominical, 3, 3);
+            this.tlpCampos.Controls.Add(this.lblIndem20Dias, 2, 5);
+            this.tlpCampos.Controls.Add(this.nudIndem20Dias, 3, 5);
             this.lblInicio.Anchor = System.Windows.Forms.AnchorStyles.Left;
             this.lblInicio.AutoSize = true;
             this.lblInicio.Name = "lblInicio";
@@ -287,7 +314,7 @@ namespace NomiMex.Presentacion.Formularios
             this.dtpInicio.Format = DateTimePickerFormat.Short;
             this.dtpInicio.Name = "dtpInicio";
             this.dtpInicio.Width = 120;
-            this.dtpInicio.TabIndex = 1;
+            this.dtpInicio.TabIndex = 0;
             this.lblAguinaldo.Anchor = System.Windows.Forms.AnchorStyles.Left;
             this.lblAguinaldo.AutoSize = true;
             this.lblAguinaldo.Name = "lblAguinaldo";
@@ -309,7 +336,7 @@ namespace NomiMex.Presentacion.Formularios
             this.nudPrimaVacacional.Minimum = new decimal(new int[] { 25, 0, 0, 0 });
             this.nudPrimaVacacional.Name = "nudPrimaVacacional";
             this.nudPrimaVacacional.Size = new System.Drawing.Size(120, 23);
-            this.nudPrimaVacacional.TabIndex = 3;
+            this.nudPrimaVacacional.TabIndex = 4;
             this.nudPrimaVacacional.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
             this.nudPrimaVacacional.Value = new decimal(new int[] { 25, 0, 0, 0 });
             this.lblPrimaAntiguedad.Anchor = System.Windows.Forms.AnchorStyles.Left;
@@ -321,7 +348,7 @@ namespace NomiMex.Presentacion.Formularios
             this.nudPrimaAntiguedad.Minimum = new decimal(new int[] { 12, 0, 0, 0 });
             this.nudPrimaAntiguedad.Name = "nudPrimaAntiguedad";
             this.nudPrimaAntiguedad.Size = new System.Drawing.Size(120, 23);
-            this.nudPrimaAntiguedad.TabIndex = 4;
+            this.nudPrimaAntiguedad.TabIndex = 6;
             this.nudPrimaAntiguedad.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
             this.nudPrimaAntiguedad.Value = new decimal(new int[] { 12, 0, 0, 0 });
             this.lblTopeAntiguedad.Anchor = System.Windows.Forms.AnchorStyles.Left;
@@ -333,7 +360,7 @@ namespace NomiMex.Presentacion.Formularios
             this.nudTopeAntiguedad.Minimum = new decimal(new int[] { 2, 0, 0, 0 });
             this.nudTopeAntiguedad.Name = "nudTopeAntiguedad";
             this.nudTopeAntiguedad.Size = new System.Drawing.Size(120, 23);
-            this.nudTopeAntiguedad.TabIndex = 5;
+            this.nudTopeAntiguedad.TabIndex = 8;
             this.nudTopeAntiguedad.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
             this.nudTopeAntiguedad.Value = new decimal(new int[] { 2, 0, 0, 0 });
             this.lblIndem3Meses.Anchor = System.Windows.Forms.AnchorStyles.Left;
@@ -345,7 +372,7 @@ namespace NomiMex.Presentacion.Formularios
             this.nudIndem3Meses.Minimum = new decimal(new int[] { 90, 0, 0, 0 });
             this.nudIndem3Meses.Name = "nudIndem3Meses";
             this.nudIndem3Meses.Size = new System.Drawing.Size(120, 23);
-            this.nudIndem3Meses.TabIndex = 6;
+            this.nudIndem3Meses.TabIndex = 9;
             this.nudIndem3Meses.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
             this.nudIndem3Meses.Value = new decimal(new int[] { 90, 0, 0, 0 });
             this.lblHEDoble.Anchor = System.Windows.Forms.AnchorStyles.Left;
@@ -357,7 +384,7 @@ namespace NomiMex.Presentacion.Formularios
             this.nudHEDoble.Minimum = new decimal(new int[] { 2, 0, 0, 0 });
             this.nudHEDoble.Name = "nudHEDoble";
             this.nudHEDoble.Size = new System.Drawing.Size(120, 23);
-            this.nudHEDoble.TabIndex = 7;
+            this.nudHEDoble.TabIndex = 1;
             this.nudHEDoble.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
             this.nudHEDoble.Value = new decimal(new int[] { 2, 0, 0, 0 });
             this.lblHETriple.Anchor = System.Windows.Forms.AnchorStyles.Left;
@@ -369,7 +396,7 @@ namespace NomiMex.Presentacion.Formularios
             this.nudHETriple.Minimum = new decimal(new int[] { 3, 0, 0, 0 });
             this.nudHETriple.Name = "nudHETriple";
             this.nudHETriple.Size = new System.Drawing.Size(120, 23);
-            this.nudHETriple.TabIndex = 8;
+            this.nudHETriple.TabIndex = 3;
             this.nudHETriple.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
             this.nudHETriple.Value = new decimal(new int[] { 3, 0, 0, 0 });
             this.lblFestivo.Anchor = System.Windows.Forms.AnchorStyles.Left;
@@ -381,7 +408,7 @@ namespace NomiMex.Presentacion.Formularios
             this.nudFestivo.Minimum = new decimal(new int[] { 2, 0, 0, 0 });
             this.nudFestivo.Name = "nudFestivo";
             this.nudFestivo.Size = new System.Drawing.Size(120, 23);
-            this.nudFestivo.TabIndex = 9;
+            this.nudFestivo.TabIndex = 5;
             this.nudFestivo.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
             this.nudFestivo.Value = new decimal(new int[] { 2, 0, 0, 0 });
             this.lblPrimaDominical.Anchor = System.Windows.Forms.AnchorStyles.Left;
@@ -393,7 +420,7 @@ namespace NomiMex.Presentacion.Formularios
             this.nudPrimaDominical.Minimum = new decimal(new int[] { 25, 0, 0, 0 });
             this.nudPrimaDominical.Name = "nudPrimaDominical";
             this.nudPrimaDominical.Size = new System.Drawing.Size(120, 23);
-            this.nudPrimaDominical.TabIndex = 10;
+            this.nudPrimaDominical.TabIndex = 7;
             this.nudPrimaDominical.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
             this.nudPrimaDominical.Value = new decimal(new int[] { 25, 0, 0, 0 });
             this.lblIndem20Dias.Anchor = System.Windows.Forms.AnchorStyles.Left;
@@ -405,7 +432,7 @@ namespace NomiMex.Presentacion.Formularios
             this.nudIndem20Dias.Minimum = new decimal(new int[] { 20, 0, 0, 0 });
             this.nudIndem20Dias.Name = "nudIndem20Dias";
             this.nudIndem20Dias.Size = new System.Drawing.Size(120, 23);
-            this.nudIndem20Dias.TabIndex = 11;
+            this.nudIndem20Dias.TabIndex = 10;
             this.nudIndem20Dias.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
             this.nudIndem20Dias.Value = new decimal(new int[] { 20, 0, 0, 0 });
 
@@ -421,24 +448,32 @@ namespace NomiMex.Presentacion.Formularios
             this.btnMinimosLey.Location = new Point(590, 208);
             this.btnMinimosLey.Name = "btnMinimosLey";
             this.btnMinimosLey.Size = new Size(120, 30);
-            this.btnMinimosLey.TabIndex = 12;
+            this.btnMinimosLey.TabIndex = 1;
             this.btnMinimosLey.Text = "Mínimos de ley";
-            this.btnMinimosLey.UseVisualStyleBackColor = true;
-            this.btnMinimosLey.Click += new System.EventHandler(this.BtnMinimosLey_Click);
+            this.btnMinimosLey.Click += new System.EventHandler(this.btnMinimosLey_Click);
+            this.btnMinimosLey.BackColor = System.Drawing.Color.White;
+            this.btnMinimosLey.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnMinimosLey.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(203)))), ((int)(((byte)(213)))), ((int)(((byte)(225)))));
+            this.btnMinimosLey.FlatAppearance.BorderSize = 1;
+            this.btnMinimosLey.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnMinimosLey.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.btnMinimosLey.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.btnMinimosLey.UseVisualStyleBackColor = false;
 
             // btnRegistrar
-            this.btnRegistrar.BackColor = Color.FromArgb(0, 135, 90);
-            this.btnRegistrar.FlatAppearance.BorderSize = 0;
-            this.btnRegistrar.FlatStyle = FlatStyle.Flat;
-            this.btnRegistrar.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            this.btnRegistrar.ForeColor = Color.White;
             this.btnRegistrar.Location = new Point(716, 208);
             this.btnRegistrar.Name = "btnRegistrar";
             this.btnRegistrar.Size = new Size(140, 30);
-            this.btnRegistrar.TabIndex = 13;
+            this.btnRegistrar.TabIndex = 2;
             this.btnRegistrar.Text = "Registrar vigencia";
+            this.btnRegistrar.Click += new System.EventHandler(this.btnRegistrar_Click);
+            this.btnRegistrar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(135)))), ((int)(((byte)(90)))));
+            this.btnRegistrar.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnRegistrar.FlatAppearance.BorderSize = 0;
+            this.btnRegistrar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnRegistrar.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.btnRegistrar.ForeColor = System.Drawing.Color.White;
             this.btnRegistrar.UseVisualStyleBackColor = false;
-            this.btnRegistrar.Click += new System.EventHandler(this.BtnRegistrar_Click);
 
             // pnlBotones
             this.pnlBotones.Controls.Add(this.btnCerrar);
@@ -453,18 +488,25 @@ namespace NomiMex.Presentacion.Formularios
             this.btnCerrar.Size = new Size(100, 30);
             this.btnCerrar.TabIndex = 0;
             this.btnCerrar.Text = "Cerrar";
-            this.btnCerrar.UseVisualStyleBackColor = true;
+            this.btnCerrar.BackColor = System.Drawing.Color.White;
+            this.btnCerrar.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnCerrar.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(203)))), ((int)(((byte)(213)))), ((int)(((byte)(225)))));
+            this.btnCerrar.FlatAppearance.BorderSize = 1;
+            this.btnCerrar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnCerrar.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.btnCerrar.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.btnCerrar.UseVisualStyleBackColor = false;
 
             // FrmPoliticaEmpresarial
             this.AutoScaleDimensions = new SizeF(7F, 15F);
             this.AutoScaleMode = AutoScaleMode.Font;
             this.CancelButton = this.btnCerrar;
-            this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(241)))), ((int)(((byte)(245)))), ((int)(((byte)(249)))));
-            this.ClientSize = new Size(870, 600);
+            this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(244)))), ((int)(((byte)(246)))), ((int)(((byte)(249)))));
+            this.ClientSize = new System.Drawing.Size(870, 606);
             this.Controls.Add(this.grpVigencias);
             this.Controls.Add(this.grpCaptura);
             this.Controls.Add(this.pnlBotones);
-            this.Controls.Add(this.pnlHeader);
+            this.Controls.Add(this.pnlEncabezado);
             this.Font = new Font("Segoe UI", 9F);
             this.MinimizeBox = false;
             this.MinimumSize = new Size(886, 560);
@@ -474,8 +516,8 @@ namespace NomiMex.Presentacion.Formularios
             this.Text = "NomiMex - Política de prestaciones";
             this.Load += new System.EventHandler(this.FrmPoliticaEmpresarial_Load);
 
-            this.pnlHeader.ResumeLayout(false);
-            this.pnlHeader.PerformLayout();
+            this.pnlEncabezado.ResumeLayout(false);
+            this.pnlEncabezado.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvVigencias)).EndInit();
             this.grpVigencias.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.nudAguinaldo)).EndInit();
@@ -488,7 +530,7 @@ namespace NomiMex.Presentacion.Formularios
             ((System.ComponentModel.ISupportInitialize)(this.nudPrimaDominical)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.nudIndem3Meses)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.nudIndem20Dias)).EndInit();
-            this.tblCampos.ResumeLayout(false);
+            this.tlpCampos.ResumeLayout(false);
             this.grpCaptura.ResumeLayout(false);
             this.pnlBotones.ResumeLayout(false);
             this.ResumeLayout(false);
@@ -496,7 +538,7 @@ namespace NomiMex.Presentacion.Formularios
 
         #endregion
 
-        private Panel pnlHeader;
+        private Panel pnlEncabezado;
         private Label lblTitulo;
         private Label lblSubtitulo;
         private GroupBox grpVigencias;
@@ -515,7 +557,7 @@ namespace NomiMex.Presentacion.Formularios
         private DataGridViewCheckBoxColumn colActiva;
         private DataGridViewTextBoxColumn colCreadoPor;
         private GroupBox grpCaptura;
-        private TableLayoutPanel tblCampos;
+        private TableLayoutPanel tlpCampos;
         private Label lblInicio;
         private DateTimePicker dtpInicio;
         private Label lblAguinaldo;
@@ -543,5 +585,6 @@ namespace NomiMex.Presentacion.Formularios
         private Button btnRegistrar;
         private Panel pnlBotones;
         private Button btnCerrar;
+        private System.Windows.Forms.Panel pnlLineaEncabezado;
     }
 }

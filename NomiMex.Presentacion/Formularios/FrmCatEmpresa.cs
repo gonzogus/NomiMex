@@ -1,4 +1,4 @@
-using NomiMex.Entidades.Vistas;
+﻿using NomiMex.Entidades.Vistas;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -7,6 +7,7 @@ using System.IO;
 using System.Linq;
 using System.Windows.Forms;
 using NomiMex.Entidades.Catalogos;
+using NomiMex.Entidades.Constantes;
 using NomiMex.Negocio;
 
 namespace NomiMex.Presentacion.Formularios
@@ -26,6 +27,7 @@ namespace NomiMex.Presentacion.Formularios
         private byte[] _keyBytes;
         private bool _enEdicion;
         private readonly bool _crearAlAbrir;
+        private readonly bool _puedeEscribir;
 
         public event EventHandler EmpresasActualizadas;
 
@@ -40,6 +42,7 @@ namespace NomiMex.Presentacion.Formularios
             _crearAlAbrir = crearAlAbrir;
             _empresaBll = new EmpresaBLL();
             _catalogoSatBll = new CatalogoSatBLL();
+            _puedeEscribir = ControlAcceso.Puede(ModuloSistema.Empresa, AccionSistema.Escribir);
         }
 
         private void FrmCatEmpresa_Load(object sender, EventArgs e)
@@ -50,13 +53,12 @@ namespace NomiMex.Presentacion.Formularios
                 CargarCatalogosSat();
                 CargarEmpresas();
                 EstablecerModoEdicion(false);
-                if (_crearAlAbrir)
+                if (_crearAlAbrir && Permisos.Verificar(ModuloSistema.Empresa, AccionSistema.Escribir, "Empresas"))
                     btnNuevo_Click(this, EventArgs.Empty);
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Error al inicializar el módulo de Empresas:\n" + ex.Message,
-                    "NomiMex", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                Mensajes.Mostrar(ex, "Empresas");
             }
         }
 
@@ -229,13 +231,14 @@ namespace NomiMex.Presentacion.Formularios
         private void EstablecerModoEdicion(bool editar)
         {
             _enEdicion = editar;
-            btnNuevo.Enabled = !editar;
-            btnEditar.Enabled = !editar && _empresaIdActual > 0;
-            btnEliminar.Enabled = !editar && _empresaIdActual > 0;
+            btnNuevo.Enabled = _puedeEscribir && !editar;
+            btnEditar.Enabled = _puedeEscribir && !editar && _empresaIdActual > 0;
+            btnEliminar.Enabled = _puedeEscribir && !editar && _empresaIdActual > 0;
             btnPolitica.Enabled = !editar && _empresaIdActual > 0;
             btnGuardar.Enabled = editar;
             btnCancelar.Enabled = editar;
             dgvEmpresas.Enabled = !editar;
+            if (!editar) errValidacion.Clear();
 
             HabilitarControlesTab(tabGenerales, editar);
             HabilitarControlesTab(tabPatronales, editar);
@@ -314,8 +317,8 @@ namespace NomiMex.Presentacion.Formularios
             if (_enEdicion) return;
             var emp = dgvEmpresas.CurrentRow?.DataBoundItem as CatEmpresa;
             CargarEmpresaEnFormulario(emp);
-            btnEditar.Enabled = emp != null;
-            btnEliminar.Enabled = emp != null && emp.Activa;
+            btnEditar.Enabled = _puedeEscribir && emp != null;
+            btnEliminar.Enabled = _puedeEscribir && emp != null && emp.Activa;
             btnPolitica.Enabled = emp != null;
         }
 
@@ -350,7 +353,7 @@ namespace NomiMex.Presentacion.Formularios
                 int idGuardado = _empresaBll.Guardar(empresa);
                 EstablecerModoEdicion(false);
                 CargarEmpresas(idGuardado);
-                MessageBox.Show("Empresa guardada correctamente.", "NomiMex", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                Mensajes.Exito("Empresa guardada correctamente.", "Empresas");
                 EmpresasActualizadas?.Invoke(this, EventArgs.Empty);
                 if (_crearAlAbrir)
                 {
@@ -360,7 +363,7 @@ namespace NomiMex.Presentacion.Formularios
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message, "Validación de Empresa", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                Mensajes.Mostrar(ex, "Empresas");
             }
         }
 
@@ -380,8 +383,8 @@ namespace NomiMex.Presentacion.Formularios
         private void btnEliminar_Click(object sender, EventArgs e)
         {
             if (_empresaIdActual <= 0) return;
-            if (MessageBox.Show("¿Desea dar de baja lógica esta empresa?", "Confirmar Baja",
-                MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+            if (!Mensajes.ConfirmarAccionCritica("¿Desea dar de baja la empresa seleccionada?" + Environment.NewLine +
+                "La empresa quedará inactiva y no podrá usarse en nuevos periodos.", "Empresas"))
                 return;
 
             try
@@ -392,8 +395,15 @@ namespace NomiMex.Presentacion.Formularios
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message, "NomiMex", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                Mensajes.Mostrar(ex, "Empresas");
             }
+        }
+
+        private void txtIdentificador_TextChanged(object sender, EventArgs e)
+        {
+            if (!_enEdicion) return;
+            errValidacion.SetError(txtRfc, ValidadorIdentidad.RevisarRfc(txtRfc.Text, false) ?? string.Empty);
+            errValidacion.SetError(txtCurp, ValidadorIdentidad.RevisarCurp(txtCurp.Text) ?? string.Empty);
         }
 
         private void txtBuscar_TextChanged(object sender, EventArgs e) => AplicarFiltroEmpresas();
@@ -422,7 +432,7 @@ namespace NomiMex.Presentacion.Formularios
             int id = item.Id;
             if (_periodicidadesEdicion.Any(p => p.PeriodicidadPagoId == id))
             {
-                MessageBox.Show("Esa periodicidad ya está agregada a la empresa.", "NomiMex", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                Mensajes.Informacion("Esa periodicidad ya está agregada a la empresa.", "Empresas");
                 return;
             }
 
@@ -470,8 +480,6 @@ namespace NomiMex.Presentacion.Formularios
                 txtRutaKey.Text = dlg.FileName;
                 _keyBytes = File.ReadAllBytes(dlg.FileName);
             }
-        }       
-
-
+        }
     }
 }

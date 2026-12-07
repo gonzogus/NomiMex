@@ -57,10 +57,10 @@ namespace NomiMex.Presentacion.Formularios
         // Sin trabajador no hay captura: solo queda el catálogo y la ventana se reduce a su tamaño de selector.
         private void ConfigurarSoloSelector()
         {
-            ClientSize = new Size(ClientSize.Width, ClientSize.Height - PnlEncabezado.Height - PnlCaptura.Height);
-            PnlEncabezado.Visible = false;
-            PnlCaptura.Visible = false;
-            TabCaptura.TabPages.Remove(TabLegales);
+            ClientSize = new Size(ClientSize.Width, ClientSize.Height - pnlEncabezado.Height - pnlCaptura.Height);
+            pnlEncabezado.Visible = false;
+            pnlCaptura.Visible = false;
+            tabCaptura.TabPages.Remove(tabLegales);
         }
 
         private void FrmSeleccionarConceptoSAT_Load(object sender, EventArgs e)
@@ -68,11 +68,11 @@ namespace NomiMex.Presentacion.Formularios
             try
             {
                 _cargando = true;
-                CmbFormaCalculo.DataSource = ConceptoIncidenciaBLL.ListarFormasCalculo();
+                cmbFormaCalculo.DataSource = ConceptoIncidenciaBLL.ListarFormasCalculo();
                 _formulas = _bll.ListarFormulasIncidencia();
-                CmbFormulaImporte.DataSource = _formulas;
+                cmbFormulaImporte.DataSource = _formulas;
                 _todos = _bll.ListarCatalogo();
-                CmbTipoConcepto.SelectedIndex = _tipoInicial == "D" ? 1 : 0;
+                cmbTipoConcepto.SelectedIndex = _tipoInicial == "D" ? 1 : 0;
                 if (_modoCaptura)
                 {
                     PrepararCaptura();
@@ -83,7 +83,7 @@ namespace NomiMex.Presentacion.Formularios
             catch (Exception ex)
             {
                 _cargando = false;
-                BtnAceptar.Enabled = false;
+                btnAceptar.Enabled = false;
                 Mensajes.Mostrar(ex, "Catálogo SAT");
             }
         }
@@ -93,38 +93,38 @@ namespace NomiMex.Presentacion.Formularios
             bool percepcion = _tipoInicial == "P";
             _empleado = _preBll.ObtenerPreRecibo(_periodo.PeriodoId, _empleado.EmpleadoId, _empleado.Notas);
             _base = _bll.ObtenerBaseCalculo(_empleado.EmpleadoId);
-            LblTituloTipo.Text = percepcion ? "Agregar percepción" : "Agregar deducción";
-            PnlEncabezado.BackColor = percepcion ? Color.FromArgb(226, 240, 217) : Color.FromArgb(252, 228, 214);
-            Text = LblTituloTipo.Text;
-            BtnAceptar.Text = "Guardar";
-            LblInstruccion.Text = "Elija el concepto del catálogo oficial del SAT y capture su cantidad o valor. " +
+            lblTitulo.Text = percepcion ? "Agregar percepción" : "Agregar deducción";
+            pnlEncabezado.BackColor = percepcion ? Color.FromArgb(226, 240, 217) : Color.FromArgb(252, 228, 214);
+            Text = lblTitulo.Text;
+            btnAceptar.Text = "Guardar";
+            lblInstruccion.Text = "Elija el concepto del catálogo oficial del SAT y capture su cantidad o valor. " +
                 "Si todavía no tiene regla de cálculo, defínala para habilitarlo.";
-            CmbTipoConcepto.Enabled = false;
-            TabLegales.Text = percepcion ? "Horas extra, festivos y bonos" : "Faltas, permisos y descuentos";
-            LblAyudaLegal.Text = percepcion
+            cmbTipoConcepto.Enabled = false;
+            tabLegales.Text = percepcion ? "Horas extra, festivos y bonos" : "Faltas, permisos y descuentos";
+            lblAyudaLegal.Text = percepcion
                 ? "Horas extra, prima dominical, festivos y bonos: conservan sus reglas legales."
                 : "Faltas, retardos, permisos, suspensiones y descuentos: conservan sus reglas legales.";
-            LblEmpleado.Text = _empleado.NumeroEmpleado + " - " + _empleado.NombreCompleto;
-            LblPeriodo.Text = string.Format("Periodo {0}: {1:dd/MM/yyyy} al {2:dd/MM/yyyy}",
+            lblEmpleado.Text = _empleado.NumeroEmpleado + " - " + _empleado.NombreCompleto;
+            lblPeriodo.Text = string.Format("Periodo {0}: {1:dd/MM/yyyy} al {2:dd/MM/yyyy}",
                 _periodo.NumeroPeriodo, _periodo.FechaInicio, _periodo.FechaFin);
-            ChkPermanente.Text = "Dejar permanente (aplica en todos los periodos siguientes); desmarcado aplica solo para el Periodo #" +
+            chkPermanente.Text = "Dejar permanente (aplica en todos los periodos siguientes); desmarcado aplica solo para el Periodo #" +
                 _periodo.NumeroPeriodo;
-            ChkPermanente.Enabled = ControlAcceso.Puede(ModuloSistema.Empleados, AccionSistema.Escribir);
+            chkPermanente.Enabled = ControlAcceso.Puede(ModuloSistema.Empleados, AccionSistema.Escribir);
             _codigosLegales = new HashSet<string>(_bll.ListarTiposLegales(_tipoInicial, false).Select(t => t.Codigo));
-            CmbTipoLegal.DataSource = _bll.ListarTiposLegales(_tipoInicial, true);
-            DtpFechaLegal.MinDate = _periodo.FechaInicio.Date;
-            DtpFechaLegal.MaxDate = _periodo.FechaFin.Date;
-            DtpFechaLegal.Value = _periodo.FechaInicio.Date;
+            cmbTipoLegal.DataSource = _bll.ListarTiposLegales(_tipoInicial, true);
+            dtpFechaLegal.MinDate = _periodo.FechaInicio.Date;
+            dtpFechaLegal.MaxDate = _periodo.FechaFin.Date;
+            dtpFechaLegal.Value = _periodo.FechaInicio.Date;
         }
 
         private string TipoActual()
         {
-            return CmbTipoConcepto.SelectedIndex == 1 ? "D" : "P";
+            return cmbTipoConcepto.SelectedIndex == 1 ? "D" : "P";
         }
 
         private CatConcepto Seleccionado()
         {
-            return DgvCatalogo.SelectedRows.Count == 0 ? null : DgvCatalogo.SelectedRows[0].DataBoundItem as CatConcepto;
+            return dgvCatalogo.SelectedRows.Count == 0 ? null : dgvCatalogo.SelectedRows[0].DataBoundItem as CatConcepto;
         }
 
         private void filtro_Changed(object sender, EventArgs e)
@@ -135,28 +135,28 @@ namespace NomiMex.Presentacion.Formularios
         private void AplicarFiltro()
         {
             string tipo = TipoActual();
-            string texto = (TxtBuscarConcepto.Text ?? string.Empty).Trim();
+            string texto = (txtBuscarConcepto.Text ?? string.Empty).Trim();
             List<CatConcepto> filtrados = _todos.Where(c => c.TipoConcepto == tipo &&
                 (texto.Length == 0 ||
                  c.ClaveSAT.IndexOf(texto, StringComparison.OrdinalIgnoreCase) >= 0 ||
                  c.Descripcion.IndexOf(texto, StringComparison.OrdinalIgnoreCase) >= 0)).ToList();
             _cargando = true;
-            DgvCatalogo.DataSource = filtrados;
+            dgvCatalogo.DataSource = filtrados;
             _cargando = false;
-            if (filtrados.Count > 0) DgvCatalogo.Rows[0].Selected = true;
+            if (filtrados.Count > 0) dgvCatalogo.Rows[0].Selected = true;
             ActualizarRegla();
         }
 
-        private void DgvCatalogo_SelectionChanged(object sender, EventArgs e)
+        private void dgvCatalogo_SelectionChanged(object sender, EventArgs e)
         {
             if (!_cargando) ActualizarRegla();
         }
 
-        private void DgvCatalogo_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
+        private void dgvCatalogo_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0) return;
-            if (_modoCaptura) NudCantidadOValor.Focus();
-            else BtnAceptar_Click(sender, EventArgs.Empty);
+            if (_modoCaptura) nudCantidadOValor.Focus();
+            else btnAceptar_Click(sender, EventArgs.Empty);
         }
 
         // Un concepto habilitado muestra su regla vigente (solo lectura); uno sin regla permite definirla.
@@ -168,44 +168,44 @@ namespace NomiMex.Presentacion.Formularios
                 CatConcepto c = Seleccionado();
                 bool habilitado = c != null && !RequiereRegla(c);
                 bool editable = c != null && !habilitado;
-                CmbFormaCalculo.Enabled = editable;
-                NudFactor.Enabled = editable;
-                CmbFormulaImporte.Enabled = editable;
-                ChkGravadoConcepto.Enabled = editable && c.TipoConcepto == "P";
+                cmbFormaCalculo.Enabled = editable;
+                nudFactor.Enabled = editable;
+                cmbFormulaImporte.Enabled = editable;
+                chkGravadoConcepto.Enabled = editable && c.TipoConcepto == "P";
                 if (c == null)
                 {
-                    LblReglaEstado.Text = "No hay conceptos para el filtro indicado.";
+                    lblReglaEstado.Text = "No hay conceptos para el filtro indicado.";
                 }
                 else if (habilitado)
                 {
-                    CmbFormaCalculo.SelectedValue = c.FormaCalculo;
-                    NudFactor.Value = Math.Min(Math.Max(c.FactorMultiplicador, NudFactor.Minimum), NudFactor.Maximum);
-                    ChkGravadoConcepto.Checked = c.EsGravado;
-                    CmbFormulaImporte.SelectedValue = c.FormulaId.Value;
-                    LblReglaEstado.Text = "Concepto habilitado: el importe lo calcula la fórmula '" + c.FormulaNombre + "'.";
+                    cmbFormaCalculo.SelectedValue = c.FormaCalculo;
+                    nudFactor.Value = Math.Min(Math.Max(c.FactorMultiplicador, nudFactor.Minimum), nudFactor.Maximum);
+                    chkGravadoConcepto.Checked = c.EsGravado;
+                    cmbFormulaImporte.SelectedValue = c.FormulaId.Value;
+                    lblReglaEstado.Text = "Concepto habilitado: el importe lo calcula la fórmula '" + c.FormulaNombre + "'.";
                 }
                 else
                 {
                     if (c.EsIncidencia)
                     {
-                        CmbFormaCalculo.SelectedValue = c.FormaCalculo;
-                        NudFactor.Value = Math.Min(Math.Max(c.FactorMultiplicador, NudFactor.Minimum), NudFactor.Maximum);
-                        ChkGravadoConcepto.Checked = c.EsGravado;
+                        cmbFormaCalculo.SelectedValue = c.FormaCalculo;
+                        nudFactor.Value = Math.Min(Math.Max(c.FactorMultiplicador, nudFactor.Minimum), nudFactor.Maximum);
+                        chkGravadoConcepto.Checked = c.EsGravado;
                     }
                     else
                     {
-                        CmbFormaCalculo.SelectedIndex = 0;
-                        NudFactor.Value = 1m;
-                        ChkGravadoConcepto.Checked = true;
+                        cmbFormaCalculo.SelectedIndex = 0;
+                        nudFactor.Value = 1m;
+                        chkGravadoConcepto.Checked = true;
                     }
                     SugerirFormula();
-                    LblReglaEstado.Text = "Sin fórmula de cálculo: al seleccionarlo se vinculará la fórmula indicada arriba." +
+                    lblReglaEstado.Text = "Sin fórmula de cálculo: al seleccionarlo se vinculará la fórmula indicada arriba." +
                         (c.TipoConcepto == "P" ? " Verifique el tratamiento fiscal (gravado o exento)." : string.Empty);
                 }
                 _formulaConcepto = c == null ? null : _bll.ObtenerFormulaConcepto(c.ConceptoId);
                 if (!string.IsNullOrEmpty(_formulaConcepto))
                 {
-                    LblReglaEstado.Text += "   ·   Fórmulas fiscales del concepto: " + _formulaConcepto;
+                    lblReglaEstado.Text += "   ·   Fórmulas fiscales del concepto: " + _formulaConcepto;
                 }
             }
             finally
@@ -218,7 +218,7 @@ namespace NomiMex.Presentacion.Formularios
         private void captura_ValueChanged(object sender, EventArgs e)
         {
             if (_cargando) return;
-            if (sender == CmbFormaCalculo)
+            if (sender == cmbFormaCalculo)
             {
                 _cargando = true;
                 try { SugerirFormula(); }
@@ -235,14 +235,14 @@ namespace NomiMex.Presentacion.Formularios
         // Propone la fórmula genérica de la unidad (INCIDENCIA_<forma>); el usuario puede elegir otra del catálogo.
         private void SugerirFormula()
         {
-            string forma = CmbFormaCalculo.SelectedValue as string;
+            string forma = cmbFormaCalculo.SelectedValue as string;
             FormulaIncidencia sugerida = _formulas.FirstOrDefault(f =>
                 string.Equals(f.Nombre, "INCIDENCIA_" + forma, StringComparison.OrdinalIgnoreCase));
-            if (sugerida != null) CmbFormulaImporte.SelectedValue = sugerida.FormulaId;
-            else if (CmbFormulaImporte.Items.Count > 0 && CmbFormulaImporte.SelectedIndex < 0) CmbFormulaImporte.SelectedIndex = 0;
+            if (sugerida != null) cmbFormulaImporte.SelectedValue = sugerida.FormulaId;
+            else if (cmbFormulaImporte.Items.Count > 0 && cmbFormulaImporte.SelectedIndex < 0) cmbFormulaImporte.SelectedIndex = 0;
         }
 
-        private void TabCaptura_SelectedIndexChanged(object sender, EventArgs e)
+        private void tabCaptura_SelectedIndexChanged(object sender, EventArgs e)
         {
             if (!_cargando) ActualizarCaptura();
         }
@@ -252,19 +252,19 @@ namespace NomiMex.Presentacion.Formularios
         {
             CatConcepto c = Seleccionado();
             if (c == null || !RequiereRegla(c)) return c;
-            FormulaIncidencia formula = CmbFormulaImporte.SelectedItem as FormulaIncidencia;
+            FormulaIncidencia formula = cmbFormulaImporte.SelectedItem as FormulaIncidencia;
             return new CatConcepto
             {
                 ConceptoId = c.ConceptoId,
                 ClaveSAT = c.ClaveSAT,
                 TipoConcepto = c.TipoConcepto,
                 Descripcion = c.Descripcion,
-                FormaCalculo = CmbFormaCalculo.SelectedValue as string,
-                FactorMultiplicador = NudFactor.Value,
+                FormaCalculo = cmbFormaCalculo.SelectedValue as string,
+                FactorMultiplicador = nudFactor.Value,
                 FormulaId = formula == null ? (int?)null : formula.FormulaId,
                 FormulaNombre = formula == null ? null : formula.Nombre,
                 FormulaExpresion = formula == null ? null : formula.Expresion,
-                EsGravado = c.TipoConcepto == "D" || ChkGravadoConcepto.Checked,
+                EsGravado = c.TipoConcepto == "D" || chkGravadoConcepto.Checked,
                 EsIncidencia = true,
                 Activo = true
             };
@@ -273,7 +273,7 @@ namespace NomiMex.Presentacion.Formularios
         private decimal? ImporteActual(CatConcepto c)
         {
             if (_base == null || c == null) return null;
-            try { return ConceptoIncidenciaBLL.CalcularImporte(c, NudCantidadOValor.Value, _base.SalarioDiario, _base.HorasJornada); }
+            try { return ConceptoIncidenciaBLL.CalcularImporte(c, nudCantidadOValor.Value, _base.SalarioDiario, _base.HorasJornada); }
             catch (ExcepcionNegocio) { return null; }
         }
 
@@ -282,24 +282,24 @@ namespace NomiMex.Presentacion.Formularios
             if (!_modoCaptura || _base == null) return;
 
             CatConcepto c = ConceptoParaCaptura();
-            LblCantidad.Text = ConceptoIncidenciaBLL.EtiquetaCantidad(c);
-            LblFormula.Text = "Base: sueldo diario " + _base.SalarioDiario.ToString("C2") + " · jornada " +
+            lblCantidad.Text = ConceptoIncidenciaBLL.EtiquetaCantidad(c);
+            lblFormula.Text = "Base: sueldo diario " + _base.SalarioDiario.ToString("C2") + " · jornada " +
                 _base.HorasJornada.ToString("0.####") + " h" + (_base.HorasPredeterminadas ? " (predeterminada)" : string.Empty) +
-                "\n" + ConceptoIncidenciaBLL.DescribirCalculo(c, NudCantidadOValor.Value, _base.SalarioDiario, _base.HorasJornada);
+                "\n" + ConceptoIncidenciaBLL.DescribirCalculo(c, nudCantidadOValor.Value, _base.SalarioDiario, _base.HorasJornada);
             if (c == null)
             {
-                LblImporteCalculado.Text = "Seleccione un concepto.";
+                lblImporteCalculado.Text = "Seleccione un concepto.";
             }
             else
             {
                 try
                 {
-                    LblImporteCalculado.Text = "Importe: " +
-                        ConceptoIncidenciaBLL.CalcularImporte(c, NudCantidadOValor.Value, _base.SalarioDiario, _base.HorasJornada).ToString("C2");
+                    lblImporteCalculado.Text = "Importe: " +
+                        ConceptoIncidenciaBLL.CalcularImporte(c, nudCantidadOValor.Value, _base.SalarioDiario, _base.HorasJornada).ToString("C2");
                 }
                 catch (ExcepcionNegocio ex)
                 {
-                    LblImporteCalculado.Text = ex.Message;
+                    lblImporteCalculado.Text = ex.Message;
                 }
             }
             ActualizarTimbrado(c);
@@ -307,70 +307,70 @@ namespace NomiMex.Presentacion.Formularios
 
         private void ActualizarTimbrado(CatConcepto c)
         {
-            if (TabCaptura.SelectedTab != TabLegales)
+            if (tabCaptura.SelectedTab != tabLegales)
             {
                 if (c == null)
                 {
-                    LblClaveSAT.Text = "-";
-                    LblTratamiento.Text = "-";
-                    LblImportesFiscales.Text = "-";
+                    lblClaveSAT.Text = "-";
+                    lblTratamiento.Text = "-";
+                    lblImportesFiscales.Text = "-";
                     return;
                 }
 
-                LblClaveSAT.Text = c.Texto;
-                LblTratamiento.Text = _tipoInicial == "D" ? "Deducción (se resta del neto)"
+                lblClaveSAT.Text = c.Texto;
+                lblTratamiento.Text = _tipoInicial == "D" ? "Deducción (se resta del neto)"
                     : c.EsGravado ? "Gravado (integra la base del ISR)" : "Exento (no integra la base del ISR)";
                 decimal? importe = ImporteActual(c);
                 if (importe.HasValue)
                 {
                     decimal gravado, exento;
                     ConceptoIncidenciaBLL.DesgloseFiscal(c, importe.Value, out gravado, out exento);
-                    LblImportesFiscales.Text = "Gravado " + gravado.ToString("C2") + "   Exento " + exento.ToString("C2");
+                    lblImportesFiscales.Text = "Gravado " + gravado.ToString("C2") + "   Exento " + exento.ToString("C2");
                 }
                 else
                 {
-                    LblImportesFiscales.Text = "-";
+                    lblImportesFiscales.Text = "-";
                 }
                 return;
             }
 
-            CatTipoIncidencia t = CmbTipoLegal.SelectedItem as CatTipoIncidencia;
+            CatTipoIncidencia t = cmbTipoLegal.SelectedItem as CatTipoIncidencia;
             string clave = ConceptoIncidenciaBLL.ClaveSATLegal(t);
-            LblClaveSAT.Text = t == null ? "-" : clave != null ? "Clave SAT " + clave
+            lblClaveSAT.Text = t == null ? "-" : clave != null ? "Clave SAT " + clave
                 : "Sin concepto en el recibo: reduce los días pagados";
-            LblTratamiento.Text = t == null || clave == null ? "-" : _tipoInicial == "D" ? "Deducción (se resta del neto)"
+            lblTratamiento.Text = t == null || clave == null ? "-" : _tipoInicial == "D" ? "Deducción (se resta del neto)"
                 : "Gravado y exento según las reglas de la LFT y la LISR";
-            LblImportesFiscales.Text = clave == null ? "-" : "Se determinan al guardar y recalcular el recibo";
+            lblImportesFiscales.Text = clave == null ? "-" : "Se determinan al guardar y recalcular el recibo";
         }
 
-        private void CmbTipoLegal_SelectedIndexChanged(object sender, EventArgs e)
+        private void cmbTipoLegal_SelectedIndexChanged(object sender, EventArgs e)
         {
             if (!_cargando) ActualizarLegal();
         }
 
         private void ActualizarLegal()
         {
-            CatTipoIncidencia tipo = CmbTipoLegal.SelectedItem as CatTipoIncidencia;
-            LblUnidadLegal.Text = _preBll.UnidadDe(tipo);
+            CatTipoIncidencia tipo = cmbTipoLegal.SelectedItem as CatTipoIncidencia;
+            lblUnidadLegal.Text = _preBll.UnidadDe(tipo);
             if (tipo != null && tipo.Codigo == CodigoIncidencia.DiaFestivoLaborado &&
                 _periodo != null && _periodo.Festivos.Count > 0)
-                DtpFechaLegal.Value = _periodo.Festivos[0].Fecha;
+                dtpFechaLegal.Value = _periodo.Festivos[0].Fecha;
             ActualizarCaptura();
         }
 
         private void CargarLegales()
         {
-            DgvLegales.DataSource = _preBll.ObtenerPreRecibo(_periodo.PeriodoId, _empleado.EmpleadoId, _empleado.Notas)
+            dgvLegales.DataSource = _preBll.ObtenerPreRecibo(_periodo.PeriodoId, _empleado.EmpleadoId, _empleado.Notas)
                 .Incidencias.Where(i => _codigosLegales.Contains(i.Codigo)).ToList();
-            DgvLegales.ClearSelection();
+            dgvLegales.ClearSelection();
         }
 
-        private void BtnQuitarLegal_Click(object sender, EventArgs e)
+        private void btnQuitarLegal_Click(object sender, EventArgs e)
         {
             try
             {
-                IncidenciaListado i = DgvLegales.SelectedRows.Count == 0 ? null :
-                    DgvLegales.SelectedRows[0].DataBoundItem as IncidenciaListado;
+                IncidenciaListado i = dgvLegales.SelectedRows.Count == 0 ? null :
+                    dgvLegales.SelectedRows[0].DataBoundItem as IncidenciaListado;
                 if (i == null) throw new ExcepcionNegocio("Seleccione una incidencia legal.");
                 if (!Mensajes.Confirmar("¿Quitar '" + i.TipoIncidencia + "' de este periodo?", "Incidencias")) return;
                 _preBll.QuitarIncidencia(_periodo.PeriodoId, _empleado.EmpleadoId, i.IncidenciaId, _empleado.Notas);
@@ -380,7 +380,7 @@ namespace NomiMex.Presentacion.Formularios
             catch (Exception ex) { Mensajes.Mostrar(ex, "Incidencias"); }
         }
 
-        private void BtnAceptar_Click(object sender, EventArgs e)
+        private void btnAceptar_Click(object sender, EventArgs e)
         {
             try
             {
@@ -389,7 +389,7 @@ namespace NomiMex.Presentacion.Formularios
                     SeleccionarConcepto();
                     return;
                 }
-                if (TabCaptura.SelectedTab == TabLegales)
+                if (tabCaptura.SelectedTab == tabLegales)
                 {
                     GuardarIncidenciaLegal();
                     return;
@@ -399,7 +399,7 @@ namespace NomiMex.Presentacion.Formularios
                 if (c == null) throw new ExcepcionNegocio("Seleccione un concepto del catálogo.");
                 HabilitarSiFalta(c);
                 _bll.Registrar(_periodo.PeriodoId, _empleado.EmpleadoId, c.ConceptoId,
-                    NudCantidadOValor.Value, TxtObservaciones.Text, ChkPermanente.Checked);
+                    nudCantidadOValor.Value, txtObservaciones.Text, chkPermanente.Checked);
                 DialogResult = DialogResult.OK;
                 Close();
             }
@@ -410,10 +410,10 @@ namespace NomiMex.Presentacion.Formularios
         {
             if (RequiereRegla(c))
             {
-                FormulaIncidencia formula = CmbFormulaImporte.SelectedItem as FormulaIncidencia;
+                FormulaIncidencia formula = cmbFormulaImporte.SelectedItem as FormulaIncidencia;
                 if (formula == null) throw new ExcepcionNegocio("Seleccione la fórmula del importe.");
-                _bll.HabilitarConcepto(c.ConceptoId, CmbFormaCalculo.SelectedValue as string, NudFactor.Value,
-                    c.TipoConcepto == "D" || ChkGravadoConcepto.Checked, formula.FormulaId);
+                _bll.HabilitarConcepto(c.ConceptoId, cmbFormaCalculo.SelectedValue as string, nudFactor.Value,
+                    c.TipoConcepto == "D" || chkGravadoConcepto.Checked, formula.FormulaId);
             }
         }
 
@@ -431,8 +431,8 @@ namespace NomiMex.Presentacion.Formularios
         {
             string aviso;
             _preBll.AgregarIncidencia(_periodo.PeriodoId, _empleado.EmpleadoId,
-                CmbTipoLegal.SelectedItem as CatTipoIncidencia, NudCantidadLegal.Value, DtpFechaLegal.Value,
-                TxtObservaciones.Text, _empleado.Notas, out aviso);
+                cmbTipoLegal.SelectedItem as CatTipoIncidencia, nudCantidadLegal.Value, dtpFechaLegal.Value,
+                txtObservaciones.Text, _empleado.Notas, out aviso);
             if (aviso != null) Mensajes.Informacion(aviso, "Incidencias");
             DialogResult = DialogResult.OK;
             Close();

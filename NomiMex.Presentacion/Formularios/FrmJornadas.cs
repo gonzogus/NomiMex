@@ -26,7 +26,7 @@ namespace NomiMex.Presentacion.Formularios
             colDias.DataSource = OpcionesDias();
             bool puedeEscribir = ControlAcceso.Puede(ModuloSistema.Empleados, AccionSistema.Escribir);
             colDias.ReadOnly = !puedeEscribir;
-            BtnGuardar.Enabled = puedeEscribir;
+            btnGuardar.Enabled = puedeEscribir;
         }
 
         private static List<ItemCatalogo> OpcionesDias()

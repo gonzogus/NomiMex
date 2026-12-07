@@ -121,7 +121,7 @@ namespace NomiMex.Presentacion.Formularios
             try
             {
                 if (_filas.Any(f => f.TieneBase) &&
-                    !Mensajes.Confirmar("Se volverá a calcular la base del ejercicio " + Ejercicio + " y se perderán los ajustes y el reparto guardados. ¿Desea continuar?", Titulo))
+                    !Mensajes.ConfirmarAccionCritica("Se volverá a calcular la base del ejercicio " + Ejercicio + " y se perderán los ajustes y el reparto guardados. ¿Desea continuar?", Titulo))
                     return;
                 Mostrar(_bll.PrepararBasePtu(_empresaId, Ejercicio));
                 Mensajes.Informacion("Base calculada. Revise los días y quién participa (los directores, administradores y gerentes generales no participan), " +

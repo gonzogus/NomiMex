@@ -18,180 +18,246 @@ namespace NomiMex.Presentacion.Formularios
         private void InitializeComponent()
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FrmLogin));
-            this.PnlAccento = new System.Windows.Forms.Panel();
-            this.PicLogo = new System.Windows.Forms.PictureBox();
-            this.LblUsuario = new System.Windows.Forms.Label();
-            this.TxtUsuario = new System.Windows.Forms.TextBox();
-            this.LblContrasena = new System.Windows.Forms.Label();
-            this.TxtContrasena = new System.Windows.Forms.TextBox();
-            this.ChkMostrarContrasena = new System.Windows.Forms.CheckBox();
-            this.LnkOlvideContrasena = new System.Windows.Forms.LinkLabel();
-            this.BtnIngresar = new System.Windows.Forms.Button();
-            this.BtnSalir = new System.Windows.Forms.Button();
-            this.LblVersion = new System.Windows.Forms.Label();
-            ((System.ComponentModel.ISupportInitialize)(this.PicLogo)).BeginInit();
+            this.pnlEncabezado = new System.Windows.Forms.Panel();
+            this.lblTitulo = new System.Windows.Forms.Label();
+            this.lblSubtitulo = new System.Windows.Forms.Label();
+            this.pnlLineaEncabezado = new System.Windows.Forms.Panel();
+            this.pnlContenido = new System.Windows.Forms.Panel();
+            this.picLogo = new System.Windows.Forms.PictureBox();
+            this.lblUsuario = new System.Windows.Forms.Label();
+            this.txtUsuario = new System.Windows.Forms.TextBox();
+            this.lblContrasena = new System.Windows.Forms.Label();
+            this.lblBloqMayus = new System.Windows.Forms.Label();
+            this.txtContrasena = new System.Windows.Forms.TextBox();
+            this.chkMostrarContrasena = new System.Windows.Forms.CheckBox();
+            this.lnkOlvideContrasena = new System.Windows.Forms.LinkLabel();
+            this.btnIngresar = new System.Windows.Forms.Button();
+            this.btnSalir = new System.Windows.Forms.Button();
+            this.lblVersion = new System.Windows.Forms.Label();
+            this.pnlEncabezado.SuspendLayout();
+            this.pnlContenido.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.picLogo)).BeginInit();
             this.SuspendLayout();
             // 
-            // PnlAccento
+            // pnlEncabezado
             // 
-            this.PnlAccento.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(44)))), ((int)(((byte)(89)))));
-            this.PnlAccento.Dock = System.Windows.Forms.DockStyle.Top;
-            this.PnlAccento.Location = new System.Drawing.Point(0, 0);
-            this.PnlAccento.Name = "PnlAccento";
-            this.PnlAccento.Size = new System.Drawing.Size(440, 6);
-            this.PnlAccento.TabIndex = 0;
+            this.pnlEncabezado.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(44)))), ((int)(((byte)(89)))));
+            this.pnlEncabezado.Controls.Add(this.pnlLineaEncabezado);
+            this.pnlEncabezado.Controls.Add(this.lblSubtitulo);
+            this.pnlEncabezado.Controls.Add(this.lblTitulo);
+            this.pnlEncabezado.Dock = System.Windows.Forms.DockStyle.Top;
+            this.pnlEncabezado.Location = new System.Drawing.Point(0, 0);
+            this.pnlEncabezado.Name = "pnlEncabezado";
+            this.pnlEncabezado.Size = new System.Drawing.Size(440, 64);
+            this.pnlEncabezado.TabIndex = 0;
             // 
-            // PicLogo
+            // lblTitulo
             // 
-            this.PicLogo.BackColor = System.Drawing.Color.Transparent;
-            this.PicLogo.Image = ((System.Drawing.Image)(resources.GetObject("PicLogo.Image")));
-            this.PicLogo.Location = new System.Drawing.Point(60, 18);
-            this.PicLogo.Name = "PicLogo";
-            this.PicLogo.Size = new System.Drawing.Size(320, 247);
-            this.PicLogo.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
-            this.PicLogo.TabIndex = 1;
-            this.PicLogo.TabStop = false;
+            this.lblTitulo.AutoSize = true;
+            this.lblTitulo.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
+            this.lblTitulo.ForeColor = System.Drawing.Color.White;
+            this.lblTitulo.Location = new System.Drawing.Point(20, 8);
+            this.lblTitulo.Name = "lblTitulo";
+            this.lblTitulo.Size = new System.Drawing.Size(140, 25);
+            this.lblTitulo.TabIndex = 0;
+            this.lblTitulo.Text = "Inicio de sesión";
             // 
-            // LblUsuario
+            // lblSubtitulo
             // 
-            this.LblUsuario.AutoSize = true;
-            this.LblUsuario.Font = new System.Drawing.Font("Segoe UI", 9.75F);
-            this.LblUsuario.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(71)))), ((int)(((byte)(85)))), ((int)(((byte)(105)))));
-            this.LblUsuario.Location = new System.Drawing.Point(50, 284);
-            this.LblUsuario.Name = "LblUsuario";
-            this.LblUsuario.Size = new System.Drawing.Size(53, 17);
-            this.LblUsuario.TabIndex = 2;
-            this.LblUsuario.Text = "Usuario";
+            this.lblSubtitulo.AutoSize = true;
+            this.lblSubtitulo.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.lblSubtitulo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(203)))), ((int)(((byte)(213)))), ((int)(((byte)(225)))));
+            this.lblSubtitulo.Location = new System.Drawing.Point(21, 38);
+            this.lblSubtitulo.Name = "lblSubtitulo";
+            this.lblSubtitulo.Size = new System.Drawing.Size(287, 15);
+            this.lblSubtitulo.TabIndex = 1;
+            this.lblSubtitulo.Text = "Capture su usuario y contraseña para entrar a NomiMex.";
             // 
-            // TxtUsuario
+            // pnlLineaEncabezado
             // 
-            this.TxtUsuario.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.TxtUsuario.Font = new System.Drawing.Font("Segoe UI", 11F);
-            this.TxtUsuario.Location = new System.Drawing.Point(50, 306);
-            this.TxtUsuario.MaxLength = 50;
-            this.TxtUsuario.Name = "TxtUsuario";
-            this.TxtUsuario.Size = new System.Drawing.Size(340, 27);
-            this.TxtUsuario.TabIndex = 3;
+            this.pnlLineaEncabezado.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(135)))), ((int)(((byte)(90)))));
+            this.pnlLineaEncabezado.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.pnlLineaEncabezado.Location = new System.Drawing.Point(0, 61);
+            this.pnlLineaEncabezado.Name = "pnlLineaEncabezado";
+            this.pnlLineaEncabezado.Size = new System.Drawing.Size(440, 3);
+            this.pnlLineaEncabezado.TabIndex = 2;
             // 
-            // LblContrasena
+            // pnlContenido
             // 
-            this.LblContrasena.AutoSize = true;
-            this.LblContrasena.Font = new System.Drawing.Font("Segoe UI", 9.75F);
-            this.LblContrasena.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(71)))), ((int)(((byte)(85)))), ((int)(((byte)(105)))));
-            this.LblContrasena.Location = new System.Drawing.Point(50, 346);
-            this.LblContrasena.Name = "LblContrasena";
-            this.LblContrasena.Size = new System.Drawing.Size(74, 17);
-            this.LblContrasena.TabIndex = 4;
-            this.LblContrasena.Text = "Contraseña";
+            this.pnlContenido.Controls.Add(this.lblVersion);
+            this.pnlContenido.Controls.Add(this.btnSalir);
+            this.pnlContenido.Controls.Add(this.btnIngresar);
+            this.pnlContenido.Controls.Add(this.lnkOlvideContrasena);
+            this.pnlContenido.Controls.Add(this.chkMostrarContrasena);
+            this.pnlContenido.Controls.Add(this.txtContrasena);
+            this.pnlContenido.Controls.Add(this.lblBloqMayus);
+            this.pnlContenido.Controls.Add(this.lblContrasena);
+            this.pnlContenido.Controls.Add(this.txtUsuario);
+            this.pnlContenido.Controls.Add(this.lblUsuario);
+            this.pnlContenido.Controls.Add(this.picLogo);
+            this.pnlContenido.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlContenido.Location = new System.Drawing.Point(0, 64);
+            this.pnlContenido.Name = "pnlContenido";
+            this.pnlContenido.Size = new System.Drawing.Size(440, 511);
+            this.pnlContenido.TabIndex = 1;
             // 
-            // TxtContrasena
+            // picLogo
             // 
-            this.TxtContrasena.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.TxtContrasena.Font = new System.Drawing.Font("Segoe UI", 11F);
-            this.TxtContrasena.Location = new System.Drawing.Point(50, 368);
-            this.TxtContrasena.MaxLength = 256;
-            this.TxtContrasena.Name = "TxtContrasena";
-            this.TxtContrasena.Size = new System.Drawing.Size(340, 27);
-            this.TxtContrasena.TabIndex = 5;
-            this.TxtContrasena.UseSystemPasswordChar = true;
+            this.picLogo.BackColor = System.Drawing.Color.Transparent;
+            this.picLogo.Image = ((System.Drawing.Image)(resources.GetObject("picLogo.Image")));
+            this.picLogo.Location = new System.Drawing.Point(60, 12);
+            this.picLogo.Name = "picLogo";
+            this.picLogo.Size = new System.Drawing.Size(320, 190);
+            this.picLogo.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
+            this.picLogo.TabIndex = 0;
+            this.picLogo.TabStop = false;
             // 
-            // ChkMostrarContrasena
+            // lblUsuario
             // 
-            this.ChkMostrarContrasena.AutoSize = true;
-            this.ChkMostrarContrasena.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.ChkMostrarContrasena.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(71)))), ((int)(((byte)(85)))), ((int)(((byte)(105)))));
-            this.ChkMostrarContrasena.Location = new System.Drawing.Point(50, 406);
-            this.ChkMostrarContrasena.Name = "ChkMostrarContrasena";
-            this.ChkMostrarContrasena.Size = new System.Drawing.Size(128, 19);
-            this.ChkMostrarContrasena.TabIndex = 6;
-            this.ChkMostrarContrasena.Text = "Mostrar contraseña";
-            this.ChkMostrarContrasena.UseVisualStyleBackColor = true;
-            this.ChkMostrarContrasena.CheckedChanged += new System.EventHandler(this.ChkMostrarContrasena_CheckedChanged);
+            this.lblUsuario.AutoSize = true;
+            this.lblUsuario.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.lblUsuario.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.lblUsuario.Location = new System.Drawing.Point(50, 221);
+            this.lblUsuario.Name = "lblUsuario";
+            this.lblUsuario.Size = new System.Drawing.Size(58, 15);
+            this.lblUsuario.TabIndex = 1;
+            this.lblUsuario.Text = "Usuario *";
             // 
-            // LnkOlvideContrasena
+            // txtUsuario
             // 
-            this.LnkOlvideContrasena.ActiveLinkColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(110)))), ((int)(((byte)(74)))));
-            this.LnkOlvideContrasena.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.LnkOlvideContrasena.AutoSize = true;
-            this.LnkOlvideContrasena.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.LnkOlvideContrasena.LinkBehavior = System.Windows.Forms.LinkBehavior.HoverUnderline;
-            this.LnkOlvideContrasena.LinkColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(44)))), ((int)(((byte)(89)))));
-            this.LnkOlvideContrasena.Location = new System.Drawing.Point(234, 407);
-            this.LnkOlvideContrasena.Name = "LnkOlvideContrasena";
-            this.LnkOlvideContrasena.Size = new System.Drawing.Size(141, 15);
-            this.LnkOlvideContrasena.TabIndex = 7;
-            this.LnkOlvideContrasena.TabStop = true;
-            this.LnkOlvideContrasena.Text = "¿Olvidaste tu contraseña?";
-            this.LnkOlvideContrasena.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            this.LnkOlvideContrasena.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.LnkOlvideContrasena_LinkClicked);
+            this.txtUsuario.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.txtUsuario.Font = new System.Drawing.Font("Segoe UI", 11F);
+            this.txtUsuario.Location = new System.Drawing.Point(50, 243);
+            this.txtUsuario.MaxLength = 50;
+            this.txtUsuario.Name = "txtUsuario";
+            this.txtUsuario.Size = new System.Drawing.Size(340, 27);
+            this.txtUsuario.TabIndex = 2;
             // 
-            // BtnIngresar
+            // lblContrasena
             // 
-            this.BtnIngresar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(135)))), ((int)(((byte)(90)))));
-            this.BtnIngresar.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.BtnIngresar.FlatAppearance.BorderSize = 0;
-            this.BtnIngresar.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(110)))), ((int)(((byte)(74)))));
-            this.BtnIngresar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.BtnIngresar.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Bold);
-            this.BtnIngresar.ForeColor = System.Drawing.Color.White;
-            this.BtnIngresar.Location = new System.Drawing.Point(50, 442);
-            this.BtnIngresar.Name = "BtnIngresar";
-            this.BtnIngresar.Size = new System.Drawing.Size(340, 46);
-            this.BtnIngresar.TabIndex = 8;
-            this.BtnIngresar.Text = "Ingresar";
-            this.BtnIngresar.UseVisualStyleBackColor = false;
-            this.BtnIngresar.Click += new System.EventHandler(this.BtnIngresar_Click);
+            this.lblContrasena.AutoSize = true;
+            this.lblContrasena.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.lblContrasena.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.lblContrasena.Location = new System.Drawing.Point(50, 283);
+            this.lblContrasena.Name = "lblContrasena";
+            this.lblContrasena.Size = new System.Drawing.Size(79, 15);
+            this.lblContrasena.TabIndex = 3;
+            this.lblContrasena.Text = "Contraseña *";
             // 
-            // BtnSalir
+            // lblBloqMayus
             // 
-            this.BtnSalir.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(226)))), ((int)(((byte)(232)))), ((int)(((byte)(240)))));
-            this.BtnSalir.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.BtnSalir.DialogResult = System.Windows.Forms.DialogResult.Cancel;
-            this.BtnSalir.FlatAppearance.BorderSize = 0;
-            this.BtnSalir.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(203)))), ((int)(((byte)(213)))), ((int)(((byte)(225)))));
-            this.BtnSalir.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.BtnSalir.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.BtnSalir.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(51)))), ((int)(((byte)(65)))), ((int)(((byte)(85)))));
-            this.BtnSalir.Location = new System.Drawing.Point(50, 498);
-            this.BtnSalir.Name = "BtnSalir";
-            this.BtnSalir.Size = new System.Drawing.Size(340, 36);
-            this.BtnSalir.TabIndex = 9;
-            this.BtnSalir.Text = "Salir";
-            this.BtnSalir.UseVisualStyleBackColor = false;
-            this.BtnSalir.Click += new System.EventHandler(this.BtnSalir_Click);
+            this.lblBloqMayus.Font = new System.Drawing.Font("Segoe UI", 8.25F, System.Drawing.FontStyle.Bold);
+            this.lblBloqMayus.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(180)))), ((int)(((byte)(83)))), ((int)(((byte)(9)))));
+            this.lblBloqMayus.Location = new System.Drawing.Point(210, 284);
+            this.lblBloqMayus.Name = "lblBloqMayus";
+            this.lblBloqMayus.Size = new System.Drawing.Size(180, 17);
+            this.lblBloqMayus.TabIndex = 4;
+            this.lblBloqMayus.Text = "Bloq Mayús activado";
+            this.lblBloqMayus.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.lblBloqMayus.Visible = false;
             // 
-            // LblVersion
+            // txtContrasena
             // 
-            this.LblVersion.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left) 
+            this.txtContrasena.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.txtContrasena.Font = new System.Drawing.Font("Segoe UI", 11F);
+            this.txtContrasena.Location = new System.Drawing.Point(50, 305);
+            this.txtContrasena.MaxLength = 256;
+            this.txtContrasena.Name = "txtContrasena";
+            this.txtContrasena.Size = new System.Drawing.Size(340, 27);
+            this.txtContrasena.TabIndex = 5;
+            this.txtContrasena.UseSystemPasswordChar = true;
+            this.txtContrasena.Enter += new System.EventHandler(this.txtContrasena_EstadoTeclado);
+            this.txtContrasena.KeyUp += new System.Windows.Forms.KeyEventHandler(this.txtContrasena_KeyUp);
+            this.txtContrasena.Leave += new System.EventHandler(this.txtContrasena_Leave);
+            // 
+            // chkMostrarContrasena
+            // 
+            this.chkMostrarContrasena.AutoSize = true;
+            this.chkMostrarContrasena.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.chkMostrarContrasena.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.chkMostrarContrasena.Location = new System.Drawing.Point(50, 343);
+            this.chkMostrarContrasena.Name = "chkMostrarContrasena";
+            this.chkMostrarContrasena.Size = new System.Drawing.Size(128, 19);
+            this.chkMostrarContrasena.TabIndex = 6;
+            this.chkMostrarContrasena.Text = "Mostrar contraseña";
+            this.chkMostrarContrasena.UseVisualStyleBackColor = true;
+            this.chkMostrarContrasena.CheckedChanged += new System.EventHandler(this.chkMostrarContrasena_CheckedChanged);
+            // 
+            // lnkOlvideContrasena
+            // 
+            this.lnkOlvideContrasena.ActiveLinkColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(135)))), ((int)(((byte)(90)))));
+            this.lnkOlvideContrasena.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.lnkOlvideContrasena.AutoSize = true;
+            this.lnkOlvideContrasena.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.lnkOlvideContrasena.LinkBehavior = System.Windows.Forms.LinkBehavior.HoverUnderline;
+            this.lnkOlvideContrasena.LinkColor = System.Drawing.Color.FromArgb(((int)(((byte)(43)))), ((int)(((byte)(108)))), ((int)(((byte)(176)))));
+            this.lnkOlvideContrasena.Location = new System.Drawing.Point(249, 344);
+            this.lnkOlvideContrasena.Name = "lnkOlvideContrasena";
+            this.lnkOlvideContrasena.Size = new System.Drawing.Size(141, 15);
+            this.lnkOlvideContrasena.TabIndex = 7;
+            this.lnkOlvideContrasena.TabStop = true;
+            this.lnkOlvideContrasena.Text = "¿Olvidaste tu contraseña?";
+            this.lnkOlvideContrasena.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.lnkOlvideContrasena.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.lnkOlvideContrasena_LinkClicked);
+            // 
+            // btnIngresar
+            // 
+            this.btnIngresar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(135)))), ((int)(((byte)(90)))));
+            this.btnIngresar.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnIngresar.FlatAppearance.BorderSize = 0;
+            this.btnIngresar.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(110)))), ((int)(((byte)(74)))));
+            this.btnIngresar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnIngresar.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Bold);
+            this.btnIngresar.ForeColor = System.Drawing.Color.White;
+            this.btnIngresar.Location = new System.Drawing.Point(50, 379);
+            this.btnIngresar.Name = "btnIngresar";
+            this.btnIngresar.Size = new System.Drawing.Size(340, 46);
+            this.btnIngresar.TabIndex = 8;
+            this.btnIngresar.Text = "Ingresar";
+            this.btnIngresar.UseVisualStyleBackColor = false;
+            this.btnIngresar.Click += new System.EventHandler(this.btnIngresar_Click);
+            // 
+            // btnSalir
+            // 
+            this.btnSalir.BackColor = System.Drawing.Color.White;
+            this.btnSalir.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnSalir.DialogResult = System.Windows.Forms.DialogResult.Cancel;
+            this.btnSalir.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(203)))), ((int)(((byte)(213)))), ((int)(((byte)(225)))));
+            this.btnSalir.FlatAppearance.BorderSize = 1;
+            this.btnSalir.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnSalir.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.btnSalir.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.btnSalir.Location = new System.Drawing.Point(50, 435);
+            this.btnSalir.Name = "btnSalir";
+            this.btnSalir.Size = new System.Drawing.Size(340, 36);
+            this.btnSalir.TabIndex = 9;
+            this.btnSalir.Text = "Salir";
+            this.btnSalir.UseVisualStyleBackColor = false;
+            this.btnSalir.Click += new System.EventHandler(this.btnSalir_Click);
+            // 
+            // lblVersion
+            // 
+            this.lblVersion.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
-            this.LblVersion.Font = new System.Drawing.Font("Segoe UI", 8F);
-            this.LblVersion.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(148)))), ((int)(((byte)(163)))), ((int)(((byte)(184)))));
-            this.LblVersion.Location = new System.Drawing.Point(0, 550);
-            this.LblVersion.Name = "LblVersion";
-            this.LblVersion.Size = new System.Drawing.Size(440, 20);
-            this.LblVersion.TabIndex = 10;
-            this.LblVersion.Text = "NomiMex v1.0";
-            this.LblVersion.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.lblVersion.Font = new System.Drawing.Font("Segoe UI", 8F);
+            this.lblVersion.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
+            this.lblVersion.Location = new System.Drawing.Point(0, 487);
+            this.lblVersion.Name = "lblVersion";
+            this.lblVersion.Size = new System.Drawing.Size(440, 20);
+            this.lblVersion.TabIndex = 10;
+            this.lblVersion.Text = "NomiMex v1.0";
+            this.lblVersion.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
             // FrmLogin
             // 
-            this.AcceptButton = this.BtnIngresar;
+            this.AcceptButton = this.btnIngresar;
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(244)))), ((int)(((byte)(246)))), ((int)(((byte)(249)))));
-            this.CancelButton = this.BtnSalir;
-            this.ClientSize = new System.Drawing.Size(440, 574);
-            this.Controls.Add(this.LblVersion);
-            this.Controls.Add(this.BtnSalir);
-            this.Controls.Add(this.BtnIngresar);
-            this.Controls.Add(this.LnkOlvideContrasena);
-            this.Controls.Add(this.ChkMostrarContrasena);
-            this.Controls.Add(this.TxtContrasena);
-            this.Controls.Add(this.LblContrasena);
-            this.Controls.Add(this.TxtUsuario);
-            this.Controls.Add(this.LblUsuario);
-            this.Controls.Add(this.PicLogo);
-            this.Controls.Add(this.PnlAccento);
+            this.CancelButton = this.btnSalir;
+            this.ClientSize = new System.Drawing.Size(440, 575);
+            this.Controls.Add(this.pnlContenido);
+            this.Controls.Add(this.pnlEncabezado);
             this.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog;
             this.MaximizeBox = false;
@@ -199,26 +265,35 @@ namespace NomiMex.Presentacion.Formularios
             this.Name = "FrmLogin";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "NomiMex - Inicio de sesión";
+            this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.FrmLogin_FormClosing);
             this.Load += new System.EventHandler(this.FrmLogin_Load);
             this.Shown += new System.EventHandler(this.FrmLogin_Shown);
-            ((System.ComponentModel.ISupportInitialize)(this.PicLogo)).EndInit();
+            this.pnlEncabezado.ResumeLayout(false);
+            this.pnlEncabezado.PerformLayout();
+            this.pnlContenido.ResumeLayout(false);
+            this.pnlContenido.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.picLogo)).EndInit();
             this.ResumeLayout(false);
-            this.PerformLayout();
 
         }
 
         #endregion
 
-        private System.Windows.Forms.Panel PnlAccento;
-        private System.Windows.Forms.PictureBox PicLogo;
-        private System.Windows.Forms.Label LblUsuario;
-        private System.Windows.Forms.TextBox TxtUsuario;
-        private System.Windows.Forms.Label LblContrasena;
-        private System.Windows.Forms.TextBox TxtContrasena;
-        private System.Windows.Forms.CheckBox ChkMostrarContrasena;
-        private System.Windows.Forms.LinkLabel LnkOlvideContrasena;
-        private System.Windows.Forms.Button BtnIngresar;
-        private System.Windows.Forms.Button BtnSalir;
-        private System.Windows.Forms.Label LblVersion;
+        private System.Windows.Forms.Panel pnlEncabezado;
+        private System.Windows.Forms.Label lblTitulo;
+        private System.Windows.Forms.Label lblSubtitulo;
+        private System.Windows.Forms.Panel pnlLineaEncabezado;
+        private System.Windows.Forms.Panel pnlContenido;
+        private System.Windows.Forms.PictureBox picLogo;
+        private System.Windows.Forms.Label lblUsuario;
+        private System.Windows.Forms.TextBox txtUsuario;
+        private System.Windows.Forms.Label lblContrasena;
+        private System.Windows.Forms.Label lblBloqMayus;
+        private System.Windows.Forms.TextBox txtContrasena;
+        private System.Windows.Forms.CheckBox chkMostrarContrasena;
+        private System.Windows.Forms.LinkLabel lnkOlvideContrasena;
+        private System.Windows.Forms.Button btnIngresar;
+        private System.Windows.Forms.Button btnSalir;
+        private System.Windows.Forms.Label lblVersion;
     }
 }

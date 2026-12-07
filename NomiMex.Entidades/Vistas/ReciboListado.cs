@@ -12,6 +12,8 @@ namespace NomiMex.Entidades.Vistas
         public string NombreEmpleado { get; set; }
         public string Puesto { get; set; }
         public string Departamento { get; set; }
+        /// <summary>Centro de costo del contrato vigente en el periodo; solo se llena en el listado para reportes.</summary>
+        public string CentroCosto { get; set; }
         public decimal SnapshotDiasPagados { get; set; }
         public decimal? DiasPagadosReporte { get; set; }
         public decimal? SnapshotSalarioDiario { get; set; }

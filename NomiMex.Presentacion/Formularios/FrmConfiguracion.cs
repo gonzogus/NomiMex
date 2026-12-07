@@ -1,5 +1,6 @@
-using NomiMex.Entidades.Configuracion;
+﻿using NomiMex.Entidades.Configuracion;
 using NomiMex.Negocio;
+using NomiMex.Entidades.Constantes;
 using System;
 using System.Diagnostics;
 using System.IO;
@@ -34,6 +35,9 @@ namespace NomiMex.Presentacion.Formularios
 
         private void FrmConfiguracion_Load(object sender, EventArgs e)
         {
+            // Antes de iniciar sesión no hay usuario ni permisos para consultar las bitácoras en la base de datos.
+            btnVerBitacoras.Visible = !_llamadoDesdeLogin;
+            lblReglasCalculo.Visible = btnFormulasCalculo.Visible = !_llamadoDesdeLogin;
             CargarConfiguracion();
         }
 
@@ -51,30 +55,30 @@ namespace NomiMex.Presentacion.Formularios
 
         private void MostrarEnFormulario(AppConfiguracion config)
         {
-            TxtServidor.Text = config.ServidorBaseDatos;
-            TxtBaseDatos.Text = config.NombreBaseDatos;
-            CmbAutenticacion.SelectedIndex = config.EsAutenticacionWindows ? 0 : 1;
-            TxtUsuario.Text = config.UsuarioBaseDatos;
-            TxtPassword.Text = config.PasswordBaseDatos;
-            NudTimeout.Value = Acotar(config.TiempoEsperaConexion, NudTimeout);
+            txtServidor.Text = config.ServidorBaseDatos;
+            txtBaseDatos.Text = config.NombreBaseDatos;
+            cmbAutenticacion.SelectedIndex = config.EsAutenticacionWindows ? 0 : 1;
+            txtUsuario.Text = config.UsuarioBaseDatos;
+            txtPassword.Text = config.PasswordBaseDatos;
+            nudTimeout.Value = Acotar(config.TiempoEsperaConexion, nudTimeout);
 
-            TxtSmtpServidor.Text = config.ServidorSmtp;
-            NudPuerto.Value = Acotar(config.PuertoSmtp, NudPuerto);
-            ChkSsl.Checked = config.UsarSsl;
-            TxtRemitente.Text = config.CorreoRemitente;
-            TxtNombreMostrar.Text = config.NombreMostrar;
-            TxtSmtpPassword.Text = config.PasswordSmtp;
-            TxtAsunto.Text = config.AsuntoRecibo;
-            TxtCuerpo.Text = config.CuerpoRecibo;
+            txtSmtpServidor.Text = config.ServidorSmtp;
+            nudPuerto.Value = Acotar(config.PuertoSmtp, nudPuerto);
+            chkSsl.Checked = config.UsarSsl;
+            txtRemitente.Text = config.CorreoRemitente;
+            txtNombreMostrar.Text = config.NombreMostrar;
+            txtSmtpPassword.Text = config.PasswordSmtp;
+            txtAsunto.Text = config.AsuntoRecibo;
+            txtCuerpo.Text = config.CuerpoRecibo;
 
-            TxtCarpetaLogs.Text = config.CarpetaLogs;
-            CmbNivelLog.SelectedIndex = AcotarIndice((int)config.Nivel, CmbNivelLog);
-            NudDiasRetencion.Value = Acotar(config.DiasRetencionLogs, NudDiasRetencion);
-            TxtRutaExportRecibos.Text = config.RutaExportacionRecibos;
+            txtCarpetaLogs.Text = config.CarpetaLogs;
+            cmbNivelLog.SelectedIndex = AcotarIndice((int)config.Nivel, cmbNivelLog);
+            nudDiasRetencion.Value = Acotar(config.DiasRetencionLogs, nudDiasRetencion);
+            txtRutaExportRecibos.Text = config.RutaExportacionRecibos;
 
-            NudMinutosInactividad.Value = Acotar(config.MinutosInactividad, NudMinutosInactividad);
-            ChkVerificarConexionInicio.Checked = config.VerificarConexionAlInicio;
-            TxtRutaRespaldos.Text = config.RutaRespaldosLocal;
+            nudMinutosInactividad.Value = Acotar(config.MinutosInactividad, nudMinutosInactividad);
+            chkVerificarConexionInicio.Checked = config.VerificarConexionAlInicio;
+            txtRutaRespaldos.Text = config.RutaRespaldosLocal;
 
             ActualizarCamposAutenticacion();
         }
@@ -83,86 +87,86 @@ namespace NomiMex.Presentacion.Formularios
         {
             return new AppConfiguracion
             {
-                ServidorBaseDatos = TxtServidor.Text,
-                NombreBaseDatos = TxtBaseDatos.Text,
-                Autenticacion = CmbAutenticacion.SelectedIndex == 0 ? TipoAutenticacion.Windows : TipoAutenticacion.SqlServer,
-                UsuarioBaseDatos = TxtUsuario.Text,
-                PasswordBaseDatos = TxtPassword.Text,
-                TiempoEsperaConexion = (int)NudTimeout.Value,
+                ServidorBaseDatos = txtServidor.Text,
+                NombreBaseDatos = txtBaseDatos.Text,
+                Autenticacion = cmbAutenticacion.SelectedIndex == 0 ? TipoAutenticacion.Windows : TipoAutenticacion.SqlServer,
+                UsuarioBaseDatos = txtUsuario.Text,
+                PasswordBaseDatos = txtPassword.Text,
+                TiempoEsperaConexion = (int)nudTimeout.Value,
 
-                ServidorSmtp = TxtSmtpServidor.Text,
-                PuertoSmtp = (int)NudPuerto.Value,
-                UsarSsl = ChkSsl.Checked,
-                CorreoRemitente = TxtRemitente.Text,
-                NombreMostrar = TxtNombreMostrar.Text,
-                PasswordSmtp = TxtSmtpPassword.Text,
-                AsuntoRecibo = TxtAsunto.Text,
-                CuerpoRecibo = TxtCuerpo.Text,
+                ServidorSmtp = txtSmtpServidor.Text,
+                PuertoSmtp = (int)nudPuerto.Value,
+                UsarSsl = chkSsl.Checked,
+                CorreoRemitente = txtRemitente.Text,
+                NombreMostrar = txtNombreMostrar.Text,
+                PasswordSmtp = txtSmtpPassword.Text,
+                AsuntoRecibo = txtAsunto.Text,
+                CuerpoRecibo = txtCuerpo.Text,
 
-                CarpetaLogs = TxtCarpetaLogs.Text,
-                Nivel = (NivelBitacora)Math.Max(0, CmbNivelLog.SelectedIndex),
-                DiasRetencionLogs = (int)NudDiasRetencion.Value,
-                RutaExportacionRecibos = TxtRutaExportRecibos.Text,
+                CarpetaLogs = txtCarpetaLogs.Text,
+                Nivel = (NivelBitacora)Math.Max(0, cmbNivelLog.SelectedIndex),
+                DiasRetencionLogs = (int)nudDiasRetencion.Value,
+                RutaExportacionRecibos = txtRutaExportRecibos.Text,
 
-                MinutosInactividad = (int)NudMinutosInactividad.Value,
-                VerificarConexionAlInicio = ChkVerificarConexionInicio.Checked,
-                RutaRespaldosLocal = TxtRutaRespaldos.Text
+                MinutosInactividad = (int)nudMinutosInactividad.Value,
+                VerificarConexionAlInicio = chkVerificarConexionInicio.Checked,
+                RutaRespaldosLocal = txtRutaRespaldos.Text
             };
         }
 
-        private void CmbAutenticacion_SelectedIndexChanged(object sender, EventArgs e)
+        private void cmbAutenticacion_SelectedIndexChanged(object sender, EventArgs e)
         {
             ActualizarCamposAutenticacion();
         }
 
         private void ActualizarCamposAutenticacion()
         {
-            bool usaSql = CmbAutenticacion.SelectedIndex != 0;
-            TxtUsuario.Enabled = usaSql;
-            TxtPassword.Enabled = usaSql;
-            ChkMostrarPassword.Enabled = usaSql;
+            bool usaSql = cmbAutenticacion.SelectedIndex != 0;
+            txtUsuario.Enabled = usaSql;
+            txtPassword.Enabled = usaSql;
+            chkMostrarPassword.Enabled = usaSql;
         }
 
-        private void ChkMostrarPassword_CheckedChanged(object sender, EventArgs e)
+        private void chkMostrarPassword_CheckedChanged(object sender, EventArgs e)
         {
-            TxtPassword.UseSystemPasswordChar = !ChkMostrarPassword.Checked;
+            txtPassword.UseSystemPasswordChar = !chkMostrarPassword.Checked;
         }
 
-        private void ChkMostrarSmtp_CheckedChanged(object sender, EventArgs e)
+        private void chkMostrarSmtp_CheckedChanged(object sender, EventArgs e)
         {
-            TxtSmtpPassword.UseSystemPasswordChar = !ChkMostrarSmtp.Checked;
+            txtSmtpPassword.UseSystemPasswordChar = !chkMostrarSmtp.Checked;
         }
 
         private void FrmConfiguracion_Shown(object sender, EventArgs e)
         {
             if (_llamadoDesdeLogin)
             {
-                TabCorreo.Visible = false;
-                TabBitacoras.Visible = false;
-                TabGeneral.Visible = false;
-                BtnGuardar.Visible = false;
-                BtnCancelar.Visible = false;
+                tabCorreo.Visible = false;
+                tabBitacoras.Visible = false;
+                tabGeneral.Visible = false;
+                btnGuardar.Visible = false;
+                btnCancelar.Visible = false;
 
-                BtnGuardaConexion.Visible = true;
-                BtnGuardaConexion.Enabled = false; // Se habilita hasta que exista la BD y conecte
+                btnGuardaConexion.Visible = true;
+                btnGuardaConexion.Enabled = false; // Se habilita hasta que exista la BD y conecte
 
-                BtnCrearBD.Visible = true;
-                BtnCrearBD.Enabled = false;        // Se habilita solo si conecta al servidor y NO existe la BD
+                btnCrearBD.Visible = true;
+                btnCrearBD.Enabled = false;        // Se habilita solo si conecta al servidor y NO existe la BD
 
-                TxtScrptsBD.Visible = true;
-                TxtScrptsBD.ReadOnly = true;
+                txtScrptsBD.Visible = true;
+                txtScrptsBD.ReadOnly = true;
             }
         }
 
-        private void BtnProbarConexion_Click(object sender, EventArgs e)
+        private void btnProbarConexion_Click(object sender, EventArgs e)
         {
             try
             {
                 Cursor = Cursors.WaitCursor;
-                BtnProbarConexion.Enabled = false;
-                BtnCrearBD.Enabled = false;
-                BtnGuardaConexion.Enabled = false;
-                LblEstadoConexion.Text = "Conectando...";
+                btnProbarConexion.Enabled = false;
+                btnCrearBD.Enabled = false;
+                btnGuardaConexion.Enabled = false;
+                lblEstadoConexion.Text = "Conectando...";
 
                 AppConfiguracion config = LeerFormulario();
 
@@ -172,10 +176,10 @@ namespace NomiMex.Presentacion.Formularios
 
                     if (resultado.BaseDatosExiste)
                     {
-                        LblEstadoConexion.ForeColor = System.Drawing.Color.FromArgb(0, 135, 90);
-                        LblEstadoConexion.Text = "Conexión correcta. SQL Server " + resultado.VersionSqlServer;
-                        BtnCrearBD.Enabled = false;
-                        BtnGuardaConexion.Enabled = true;
+                        lblEstadoConexion.ForeColor = System.Drawing.Color.FromArgb(0, 135, 90);
+                        lblEstadoConexion.Text = "Conexión correcta. SQL Server " + resultado.VersionSqlServer;
+                        btnCrearBD.Enabled = false;
+                        btnGuardaConexion.Enabled = true;
 
                         Mensajes.Informacion(
                             "La conexión con el servidor y la base de datos se estableció correctamente.",
@@ -183,10 +187,10 @@ namespace NomiMex.Presentacion.Formularios
                     }
                     else
                     {
-                        LblEstadoConexion.ForeColor = System.Drawing.Color.FromArgb(180, 83, 9);
-                        LblEstadoConexion.Text = "Servidor conectado, pero la base de datos no existe.";
-                        BtnCrearBD.Enabled = true;
-                        BtnGuardaConexion.Enabled = false;
+                        lblEstadoConexion.ForeColor = System.Drawing.Color.FromArgb(180, 83, 9);
+                        lblEstadoConexion.Text = "Servidor conectado, pero la base de datos no existe.";
+                        btnCrearBD.Enabled = true;
+                        btnGuardaConexion.Enabled = false;
 
                         Mensajes.Advertencia(
                             $"Se conectó correctamente al servidor '{config.ServidorBaseDatos}', pero la base de datos '{config.NombreBaseDatos}' no existe.\n\n" +
@@ -197,52 +201,52 @@ namespace NomiMex.Presentacion.Formularios
                 else
                 {
                     string version = _configuracion.ProbarConexion(config);
-                    LblEstadoConexion.ForeColor = System.Drawing.Color.FromArgb(0, 135, 90);
-                    LblEstadoConexion.Text = "Conexión correcta. SQL Server " + version;
+                    lblEstadoConexion.ForeColor = System.Drawing.Color.FromArgb(0, 135, 90);
+                    lblEstadoConexion.Text = "Conexión correcta. SQL Server " + version;
                     Mensajes.Informacion("La conexión con la base de datos se estableció correctamente.", "Probar conexión");
                 }
             }
             catch (Exception ex)
             {
-                LblEstadoConexion.ForeColor = System.Drawing.Color.FromArgb(185, 28, 28);
-                LblEstadoConexion.Text = "No fue posible conectar.";
-                BtnCrearBD.Enabled = false;
-                BtnGuardaConexion.Enabled = false;
+                lblEstadoConexion.ForeColor = System.Drawing.Color.FromArgb(185, 28, 28);
+                lblEstadoConexion.Text = "No fue posible conectar.";
+                btnCrearBD.Enabled = false;
+                btnGuardaConexion.Enabled = false;
                 Mensajes.Mostrar(ex, "Probar conexión");
             }
             finally
             {
                 Cursor = Cursors.Default;
-                BtnProbarConexion.Enabled = true;
+                btnProbarConexion.Enabled = true;
             }
         }
 
-        private async void BtnCrearBD_Click(object sender, EventArgs e)
+        private async void btnCrearBD_Click(object sender, EventArgs e)
         {
             AppConfiguracion config = LeerFormulario();
-            TxtScrptsBD.Clear();
+            txtScrptsBD.Clear();
 
             try
             {
                 Cursor = Cursors.WaitCursor;
-                BtnCrearBD.Enabled = false;
-                BtnProbarConexion.Enabled = false;
-                BtnGuardaConexion.Enabled = false;
-                LblEstadoConexion.ForeColor = System.Drawing.Color.FromArgb(30, 64, 175);
-                LblEstadoConexion.Text = "Instalando base de datos...";
+                btnCrearBD.Enabled = false;
+                btnProbarConexion.Enabled = false;
+                btnGuardaConexion.Enabled = false;
+                lblEstadoConexion.ForeColor = System.Drawing.Color.FromArgb(30, 64, 175);
+                lblEstadoConexion.Text = "Instalando base de datos...";
 
                 Action<string> registrarLog = mensaje =>
                 {
-                    if (TxtScrptsBD.InvokeRequired)
+                    if (txtScrptsBD.InvokeRequired)
                     {
-                        TxtScrptsBD.BeginInvoke(new Action(() =>
+                        txtScrptsBD.BeginInvoke(new Action(() =>
                         {
-                            TxtScrptsBD.AppendText(mensaje + Environment.NewLine);
+                            txtScrptsBD.AppendText(mensaje + Environment.NewLine);
                         }));
                     }
                     else
                     {
-                        TxtScrptsBD.AppendText(mensaje + Environment.NewLine);
+                        txtScrptsBD.AppendText(mensaje + Environment.NewLine);
                     }
                 };
 
@@ -253,8 +257,8 @@ namespace NomiMex.Presentacion.Formularios
                 registrarLog("Guardando configuración en App.config...");
                 _configuracion.Guardar(config);
 
-                LblEstadoConexion.ForeColor = System.Drawing.Color.FromArgb(0, 135, 90);
-                LblEstadoConexion.Text = "Base de datos creada y configurada.";
+                lblEstadoConexion.ForeColor = System.Drawing.Color.FromArgb(0, 135, 90);
+                lblEstadoConexion.Text = "Base de datos creada y configurada.";
 
                 Mensajes.Informacion(
                     "La base de datos se instaló correctamente y la configuración ha sido guardada.\n\nLa aplicación se reiniciará ahora.",
@@ -266,10 +270,10 @@ namespace NomiMex.Presentacion.Formularios
             }
             catch (Exception ex)
             {
-                LblEstadoConexion.ForeColor = System.Drawing.Color.FromArgb(185, 28, 28);
-                LblEstadoConexion.Text = "Error al crear la base de datos.";
-                BtnCrearBD.Enabled = true;
-                BtnProbarConexion.Enabled = true;
+                lblEstadoConexion.ForeColor = System.Drawing.Color.FromArgb(185, 28, 28);
+                lblEstadoConexion.Text = "Error al crear la base de datos.";
+                btnCrearBD.Enabled = true;
+                btnProbarConexion.Enabled = true;
                 Mensajes.Mostrar(ex, "Crear base de datos");
             }
             finally
@@ -278,12 +282,12 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void BtnGuardaConexion_Click(object sender, EventArgs e)
+        private void btnGuardaConexion_Click(object sender, EventArgs e)
         {
             try
             {
                 Cursor = Cursors.WaitCursor;
-                BtnGuardaConexion.Enabled = false;
+                btnGuardaConexion.Enabled = false;
 
                 AppConfiguracion config = LeerFormulario();
                 _configuracion.ProbarConexion(config);
@@ -298,7 +302,7 @@ namespace NomiMex.Presentacion.Formularios
             }
             catch (Exception ex)
             {
-                BtnGuardaConexion.Enabled = true;
+                btnGuardaConexion.Enabled = true;
                 Mensajes.Mostrar(ex, "Guardar conexión");
             }
             finally
@@ -307,14 +311,14 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void BtnEnviarPrueba_Click(object sender, EventArgs e)
+        private void btnEnviarPrueba_Click(object sender, EventArgs e)
         {
             try
             {
                 Cursor = Cursors.WaitCursor;
-                BtnEnviarPrueba.Enabled = false;
+                btnEnviarPrueba.Enabled = false;
 
-                _configuracion.EnviarCorreoPrueba(LeerFormulario(), TxtCorreoPrueba.Text);
+                _configuracion.EnviarCorreoPrueba(LeerFormulario(), txtCorreoPrueba.Text);
 
                 Mensajes.Informacion("El correo de prueba se envió correctamente.", "Correo de prueba");
             }
@@ -325,27 +329,29 @@ namespace NomiMex.Presentacion.Formularios
             finally
             {
                 Cursor = Cursors.Default;
-                BtnEnviarPrueba.Enabled = true;
+                btnEnviarPrueba.Enabled = true;
             }
         }
 
-        private void BtnExaminarLogs_Click(object sender, EventArgs e)
+        private void btnExaminarLogs_Click(object sender, EventArgs e)
         {
-            SeleccionarCarpeta(TxtCarpetaLogs);
+            SeleccionarCarpeta(txtCarpetaLogs);
         }
 
-        private void BtnExaminarExport_Click(object sender, EventArgs e)
+        private void btnExaminarExport_Click(object sender, EventArgs e)
         {
-            SeleccionarCarpeta(TxtRutaExportRecibos);
+            SeleccionarCarpeta(txtRutaExportRecibos);
         }
 
-        private void BtnExaminarRespaldos_Click(object sender, EventArgs e)
+        private void btnExaminarRespaldos_Click(object sender, EventArgs e)
         {
-            SeleccionarCarpeta(TxtRutaRespaldos);
+            SeleccionarCarpeta(txtRutaRespaldos);
         }
 
-        private async void BtnCrearRespaldo_Click(object sender, EventArgs e)
+        private async void btnCrearRespaldo_Click(object sender, EventArgs e)
         {
+
+            if (SesionActual.HaySesion && !Permisos.Verificar(ModuloSistema.Configuracion, AccionSistema.Escribir, "Configuración")) return;
             AppConfiguracion config = LeerFormulario();
             if (!Mensajes.Confirmar("Se creará y verificará un respaldo de la base indicada. La ruta debe ser accesible " +
                                    "para el servicio de SQL Server. ¿Desea continuar?", "Respaldo"))
@@ -354,9 +360,9 @@ namespace NomiMex.Presentacion.Formularios
             try
             {
                 _respaldoEnCurso = true;
-                BtnCrearRespaldo.Enabled = false;
-                BtnGuardar.Enabled = false;
-                BtnCancelar.Enabled = false;
+                btnCrearRespaldo.Enabled = false;
+                btnGuardar.Enabled = false;
+                btnCancelar.Enabled = false;
                 Cursor = Cursors.WaitCursor;
                 string ruta = await Task.Run(() => _configuracion.CrearRespaldo(config));
                 Mensajes.Informacion("Respaldo creado y verificado:\n" + ruta, "Respaldo");
@@ -368,9 +374,9 @@ namespace NomiMex.Presentacion.Formularios
             finally
             {
                 _respaldoEnCurso = false;
-                BtnCrearRespaldo.Enabled = true;
-                BtnGuardar.Enabled = true;
-                BtnCancelar.Enabled = true;
+                btnCrearRespaldo.Enabled = true;
+                btnGuardar.Enabled = true;
+                btnCancelar.Enabled = true;
                 Cursor = Cursors.Default;
             }
         }
@@ -389,18 +395,18 @@ namespace NomiMex.Presentacion.Formularios
         {
             if (!string.IsNullOrWhiteSpace(destino.Text) && Directory.Exists(destino.Text))
             {
-                folderBrowserDialog.SelectedPath = destino.Text;
+                fbdBrowserDialog.SelectedPath = destino.Text;
             }
 
-            if (folderBrowserDialog.ShowDialog(this) == DialogResult.OK)
+            if (fbdBrowserDialog.ShowDialog(this) == DialogResult.OK)
             {
-                destino.Text = folderBrowserDialog.SelectedPath;
+                destino.Text = fbdBrowserDialog.SelectedPath;
             }
         }
 
-        private void BtnAbrirCarpetaLogs_Click(object sender, EventArgs e)
+        private void btnAbrirCarpetaLogs_Click(object sender, EventArgs e)
         {
-            string carpeta = TxtCarpetaLogs.Text.Trim();
+            string carpeta = txtCarpetaLogs.Text.Trim();
             if (string.IsNullOrEmpty(carpeta) || !Directory.Exists(carpeta))
             {
                 Mensajes.Advertencia("La carpeta de bitácoras indicada no existe todavía. Guarde la configuración para crearla.",
@@ -418,12 +424,31 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void BtnGuardar_Click(object sender, EventArgs e)
+        private void btnVerBitacoras_Click(object sender, EventArgs e)
         {
+            int dias = Math.Max(1, (int)nudDiasRetencion.Value);
+            using (FrmBitacoras frm = new FrmBitacoras(dias))
+            {
+                frm.ShowDialog(this);
+            }
+        }
+
+        private void btnFormulasCalculo_Click(object sender, EventArgs e)
+        {
+            using (FrmFormulasCalculo frm = new FrmFormulasCalculo())
+            {
+                frm.ShowDialog(this);
+            }
+        }
+
+        private void btnGuardar_Click(object sender, EventArgs e)
+        {
+
+            if (SesionActual.HaySesion && !Permisos.Verificar(ModuloSistema.Configuracion, AccionSistema.Escribir, "Configuración")) return;
             try
             {
                 Cursor = Cursors.WaitCursor;
-                BtnGuardar.Enabled = false;
+                btnGuardar.Enabled = false;
 
                 _configuracion.Guardar(LeerFormulario());
 
@@ -436,11 +461,11 @@ namespace NomiMex.Presentacion.Formularios
             finally
             {
                 Cursor = Cursors.Default;
-                BtnGuardar.Enabled = true;
+                btnGuardar.Enabled = true;
             }
         }
 
-        private void BtnCancelar_Click(object sender, EventArgs e)
+        private void btnCancelar_Click(object sender, EventArgs e)
         {
             Close();
         }

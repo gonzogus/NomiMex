@@ -1,3 +1,4 @@
+﻿using NomiMex.Entidades.Constantes;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -250,6 +251,8 @@ namespace NomiMex.Presentacion.Formularios
 
         private void btnNuevoPeriodo_Click(object sender, EventArgs e)
         {
+
+            if (!Permisos.Verificar(ModuloSistema.Periodos, AccionSistema.Escribir, "Vacaciones")) return;
             int empresaId = EmpresaSeleccionada();
             if (empresaId <= 0)
             {
@@ -357,6 +360,8 @@ namespace NomiMex.Presentacion.Formularios
 
         private void btnAplicarVacaciones_Click(object sender, EventArgs e)
         {
+
+            if (!Permisos.Verificar(ModuloSistema.Nomina, AccionSistema.Escribir, "Vacaciones")) return;
             ItemCatalogo empleado = cmbEmpleado.SelectedItem as ItemCatalogo;
             ItemCatalogo periodo = PeriodoSeleccionado();
             if (empleado == null || empleado.Id <= 0)
@@ -439,8 +444,9 @@ namespace NomiMex.Presentacion.Formularios
                 return dialogo.ShowDialog(this) == DialogResult.OK ? dialogo.Distribucion : null;
         }
 
-        private void DistribuirRegistradas_Click(object sender, EventArgs e)
+        private void btnDistribuirRegistradas_Click(object sender, EventArgs e)
         {
+            if (!Permisos.Verificar(ModuloSistema.Nomina, AccionSistema.Escribir, "Vacaciones")) return;
             VacacionesEnviadasItem item = dgvEnviadas.SelectedRows.Count == 0
                 ? null : dgvEnviadas.SelectedRows[0].DataBoundItem as VacacionesEnviadasItem;
             int empleadoId = EmpleadoSeleccionado();

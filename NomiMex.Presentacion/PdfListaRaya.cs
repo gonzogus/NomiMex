@@ -98,6 +98,16 @@ namespace NomiMex.Presentacion
             g.DrawString("Estatus: " + p.Estatus +
                 (lista.EsProvisional ? "  -  PROVISIONAL: solo recibos guardados; puede estar incompleto." : ""), negritas,
                 lista.EsProvisional ? XBrushes.DarkRed : XBrushes.Black, Margen, y);
+            if (!string.IsNullOrWhiteSpace(lista.Filtro))
+            {
+                y += 12;
+                foreach (string linea in Partir(g, normal, "Filtro: " + lista.Filtro + "  (" + lista.Recibos.Count + " trabajador(es))", Anchos.Sum()))
+                {
+                    g.DrawString(linea, normal, XBrushes.Black, Margen, y);
+                    y += 12;
+                }
+                y -= 12;
+            }
             g.DrawString("Página " + pagina, normal, XBrushes.Black, new XRect(680, 21, 88, 14), XStringFormats.TopRight);
             y += 10;
             string[] encabezados = { "No.", "Trabajador", "Días", "Percepciones ($)", "Deducciones ($)", "Neto ($)" };

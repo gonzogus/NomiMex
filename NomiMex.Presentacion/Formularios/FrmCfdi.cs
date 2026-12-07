@@ -1,5 +1,6 @@
-using NomiMex.Entidades.Vistas;
+﻿using NomiMex.Entidades.Vistas;
 using NomiMex.Negocio;
+using NomiMex.Entidades.Constantes;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -140,6 +141,8 @@ namespace NomiMex.Presentacion.Formularios
 
         private void btnSellar_Click(object sender, EventArgs e)
         {
+
+            if (!Permisos.Verificar(ModuloSistema.Nomina, AccionSistema.Autorizar, Titulo)) return;
             try
             {
                 List<int> ids = Seleccionados().Where(c => c.EstadoCFDI == 1 || c.EstadoCFDI == 5).Select(c => c.CFDIId).ToList();
@@ -154,10 +157,12 @@ namespace NomiMex.Presentacion.Formularios
 
         private void btnTimbrar_Click(object sender, EventArgs e)
         {
+
+            if (!Permisos.Verificar(ModuloSistema.Nomina, AccionSistema.Autorizar, Titulo)) return;
             try
             {
                 List<int> ids = Seleccionados().Where(c => (c.EstadoCFDI == 1 || c.EstadoCFDI == 5) && c.Sellado).Select(c => c.CFDIId).ToList();
-                if (ids.Count == 0 || !Mensajes.Confirmar(string.Format("Se enviarán {0} CFDI al PAC para timbrar. ¿Continuar?", ids.Count), Titulo)) return;
+                if (ids.Count == 0 || !Mensajes.ConfirmarAccionCritica(string.Format("Se enviarán {0} CFDI al PAC para timbrar. ¿Continuar?", ids.Count), Titulo)) return;
                 List<ResultadoCfdi> resultados;
                 using (new CursorEspera(this)) resultados = _bll.Timbrar(_empresaId, ids);
                 Refrescar(CfdiActual?.CFDIId);
@@ -197,6 +202,8 @@ namespace NomiMex.Presentacion.Formularios
 
         private void btnCancelar_Click(object sender, EventArgs e)
         {
+
+            if (!Permisos.Verificar(ModuloSistema.Nomina, AccionSistema.Autorizar, Titulo)) return;
             try
             {
                 CfdiNominaListado actual = CfdiActual;
@@ -209,7 +216,7 @@ namespace NomiMex.Presentacion.Formularios
                         throw new ExcepcionNegocio("El UUID de sustitución no tiene un formato válido.");
                     sustitucion = uuid;
                 }
-                if (!Mensajes.Confirmar("¿Solicitar al SAT la cancelación del CFDI " + actual.UUID + " con motivo " + motivo.Texto + "?", Titulo)) return;
+                if (!Mensajes.ConfirmarAccionCritica("¿Solicitar al SAT la cancelación del CFDI " + actual.UUID + " con motivo " + motivo.Texto + "?", Titulo)) return;
                 _bll.Cancelar(_empresaId, actual.CFDIId, motivo, sustitucion);
                 Refrescar(actual.CFDIId);
                 Mensajes.Informacion("Cancelación aceptada.", Titulo);
@@ -223,6 +230,8 @@ namespace NomiMex.Presentacion.Formularios
 
         private void btnSustituto_Click(object sender, EventArgs e)
         {
+
+            if (!Permisos.Verificar(ModuloSistema.Nomina, AccionSistema.Autorizar, Titulo)) return;
             try
             {
                 CfdiNominaListado actual = CfdiActual;

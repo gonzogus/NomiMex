@@ -283,7 +283,7 @@ USING (VALUES
     (N'BCS', N'MEX', N'Baja California Sur'), (N'CAM', N'MEX', N'Campeche'),
     (N'CHP', N'MEX', N'Chiapas'), (N'CHH', N'MEX', N'Chihuahua'),
     (N'COA', N'MEX', N'Coahuila'), (N'COL', N'MEX', N'Colima'),
-    (N'DIF', N'MEX', N'Ciudad de México'), (N'DUR', N'MEX', N'Durango'),
+    (N'CMX', N'MEX', N'Ciudad de México'), (N'DUR', N'MEX', N'Durango'),
     (N'GUA', N'MEX', N'Guanajuato'), (N'GRO', N'MEX', N'Guerrero'),
     (N'HID', N'MEX', N'Hidalgo'), (N'JAL', N'MEX', N'Jalisco'),
     (N'MEX', N'MEX', N'Estado de México'), (N'MIC', N'MEX', N'Michoacán'),

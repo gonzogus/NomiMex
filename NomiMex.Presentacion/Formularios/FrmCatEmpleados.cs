@@ -61,8 +61,8 @@ namespace NomiMex.Presentacion.Formularios
             {
                 _empresaId = SesionActual.ExigirEmpresaSeleccionada();
                 new PrerrequisitosNomina().ExigirEmpresaActiva(_empresaId);
-                LblEmpresaActual.Text = SesionActual.NombreEmpresa;
-                LblEmpresaFiltro.Text = SesionActual.NombreEmpresa;
+                lblEmpresaActual.Text = SesionActual.NombreEmpresa;
+                lblEmpresaFiltro.Text = SesionActual.NombreEmpresa;
                 CargarCombos();
                 CargarEmpleados();
                 SeleccionarPrimerEmpleadoOVacio();
@@ -82,16 +82,16 @@ namespace NomiMex.Presentacion.Formularios
                 .Where(p => !p.Descripcion.EndsWith("(inactiva)")).ToList();
             if (periodicidades.Count == 1)
             {
-                AyudaCombos.SeleccionarId(CmbTipoPeriodo, periodicidades[0].Id);
+                AyudaCombos.SeleccionarId(cmbTipoPeriodo, periodicidades[0].Id);
             }
         }
 
         private void MostrarPeriodicidades(int? seleccionado)
         {
-            AyudaCombos.CargarCatalogo(CmbTipoPeriodo,
+            AyudaCombos.CargarCatalogo(cmbTipoPeriodo,
                 _periodicidadesTodas.Where(p => !p.Descripcion.EndsWith("(inactiva)") || p.Id == seleccionado));
-            AyudaCombos.SeleccionarId(CmbTipoPeriodo, seleccionado);
-            if (seleccionado.HasValue && AyudaCombos.Id(CmbTipoPeriodo) != seleccionado)
+            AyudaCombos.SeleccionarId(cmbTipoPeriodo, seleccionado);
+            if (seleccionado.HasValue && AyudaCombos.Id(cmbTipoPeriodo) != seleccionado)
                 throw new ExcepcionNegocio("La periodicidad del contrato no existe en la configuración de la empresa.");
         }
 
@@ -109,40 +109,40 @@ namespace NomiMex.Presentacion.Formularios
                     .Select(d => new ItemCatalogo { Id = d.DepartamentoId, Clave = d.Clave, Descripcion = d.Descripcion + (d.Activo ? string.Empty : " (inactivo)") })
                     .ToList()
                 : new List<ItemCatalogo>();
-            AyudaCombos.CargarCatalogo(CmbPuesto, _puestosTodos.Where(p => !p.Descripcion.EndsWith("(inactivo)")));
-            AyudaCombos.CargarCatalogo(CmbDepartamento, _departamentosTodos.Where(d => !d.Descripcion.EndsWith("(inactivo)")));
+            AyudaCombos.CargarCatalogo(cmbPuesto, _puestosTodos.Where(p => !p.Descripcion.EndsWith("(inactivo)")));
+            AyudaCombos.CargarCatalogo(cmbDepartamento, _departamentosTodos.Where(d => !d.Descripcion.EndsWith("(inactivo)")));
             _centrosCostoTodos = _centroCostoBll.Listar(false)
                 .Select(c => new ItemCatalogo { Id = c.CentroCostoId, Clave = c.Clave, Descripcion = c.Descripcion + (c.Activo ? string.Empty : " (inactivo)") })
                 .ToList();
-            AyudaCombos.CargarCatalogo(CmbCentroCosto, _centrosCostoTodos.Where(c => !c.Descripcion.EndsWith("(inactivo)")));
+            AyudaCombos.CargarCatalogo(cmbCentroCosto, _centrosCostoTodos.Where(c => !c.Descripcion.EndsWith("(inactivo)")));
         }
 
         private void CargarCombos()
         {
-            AyudaCombos.CargarTextos(CmbEstatus, _catalogoBll.ListarEstatusEmpleado(), false);
-            AyudaCombos.CargarTextos(CmbSexo, _catalogoBll.ListarSexos(), true);
-            AyudaCombos.CargarTextos(CmbEstadoCivil, _catalogoBll.ListarEstadosCiviles(), true);
+            AyudaCombos.CargarTextos(cmbEstatus, _catalogoBll.ListarEstatusEmpleado(), false);
+            AyudaCombos.CargarTextos(cmbSexo, _catalogoBll.ListarSexos(), true);
+            AyudaCombos.CargarTextos(cmbEstadoCivil, _catalogoBll.ListarEstadosCiviles(), true);
 
-            AyudaCombos.CargarCatalogo(CmbRegimenFiscal, _catalogoBll.ListarRegimenesFiscales());
-            AyudaCombos.CargarEstados(CmbEstadoFiscal, _estadoBll.Listar(true));
+            AyudaCombos.CargarCatalogo(cmbRegimenFiscal, _catalogoBll.ListarRegimenesFiscales());
+            AyudaCombos.CargarEstados(cmbEstadoFiscal, _estadoBll.Listar(true));
 
-            AyudaCombos.CargarCatalogo(CmbRiesgo, _catalogoBll.ListarRiesgosPuesto());
+            AyudaCombos.CargarCatalogo(cmbRiesgo, _catalogoBll.ListarRiesgosPuesto());
             _bancosTodos = _catalogoBll.ListarBancosConInactivos();
             _formasPagoTodas = _catalogoBll.ListarFormasPago();
             MostrarBanco(null);
             MostrarFormasPago(null);
 
-            AyudaCombos.CargarCatalogo(CmbTipoContrato, _catalogoBll.ListarTiposContrato());
-            AyudaCombos.CargarCatalogo(CmbTipoRegimen, _catalogoBll.ListarTiposRegimen());
-            AyudaCombos.CargarCatalogo(CmbTipoJornada, _catalogoBll.ListarTiposJornada());
+            AyudaCombos.CargarCatalogo(cmbTipoContrato, _catalogoBll.ListarTiposContrato());
+            AyudaCombos.CargarCatalogo(cmbTipoRegimen, _catalogoBll.ListarTiposRegimen());
+            AyudaCombos.CargarCatalogo(cmbTipoJornada, _catalogoBll.ListarTiposJornada());
             CargarTurnos(null);
             CargarPeriodicidadesEmpresa();
-            AyudaCombos.CargarDiasLaborados(CmbDiasSemana, "Según la jornada");
-            AyudaCombos.CargarTextos(CmbZonaSMG, _catalogoBll.ListarZonasSMG(), false);
+            AyudaCombos.CargarDiasLaborados(cmbDiasSemana, "Según la jornada");
+            AyudaCombos.CargarTextos(cmbZonaSMG, _catalogoBll.ListarZonasSMG(), false);
 
             CargarDepartamentosPuestosEmpresa();
-            CmbConceptoFijo.DisplayMember = "Texto";
-            CmbConceptoFijo.ValueMember = "ConceptoId";
+            cmbConceptoFijo.DisplayMember = "Texto";
+            cmbConceptoFijo.ValueMember = "ConceptoId";
             ActualizarComboConceptosFijos();
         }
 
@@ -161,17 +161,17 @@ namespace NomiMex.Presentacion.Formularios
 
         private void MostrarTurnos(int? seleccionado)
         {
-            AyudaCombos.CargarCatalogo(CmbTurno,
+            AyudaCombos.CargarCatalogo(cmbTurno,
                 _turnosTodos.Where(t => !t.Descripcion.EndsWith("(inactivo)") || t.Id == seleccionado));
-            AyudaCombos.SeleccionarId(CmbTurno, seleccionado);
+            AyudaCombos.SeleccionarId(cmbTurno, seleccionado);
         }
 
         private void MostrarBanco(int? seleccionado)
         {
-            AyudaCombos.CargarCatalogo(CmbBanco,
+            AyudaCombos.CargarCatalogo(cmbBanco,
                 _bancosTodos.Where(b => !b.Descripcion.EndsWith("(inactivo)") || b.Id == seleccionado));
-            AyudaCombos.SeleccionarId(CmbBanco, seleccionado);
-            if (seleccionado.HasValue && AyudaCombos.Id(CmbBanco) != seleccionado)
+            AyudaCombos.SeleccionarId(cmbBanco, seleccionado);
+            if (seleccionado.HasValue && AyudaCombos.Id(cmbBanco) != seleccionado)
                 throw new ExcepcionNegocio("El banco de la cuenta no existe en el catálogo SAT.");
         }
 
@@ -179,21 +179,21 @@ namespace NomiMex.Presentacion.Formularios
         {
             var opciones = new List<ItemCatalogo> { new ItemCatalogo { Clave = string.Empty, Descripcion = "(Sin especificar)" } };
             opciones.AddRange(_formasPagoTodas.Where(f => !f.Descripcion.EndsWith("(inactivo)") || f.Clave == seleccionada));
-            CmbFormaPago.DataSource = null;
-            CmbFormaPago.DisplayMember = "Texto";
-            CmbFormaPago.ValueMember = "Clave";
-            CmbFormaPago.DataSource = opciones;
-            AyudaCombos.SeleccionarClave(CmbFormaPago, seleccionada);
-            if (!string.IsNullOrEmpty(seleccionada) && AyudaCombos.Clave(CmbFormaPago) != seleccionada)
+            cmbFormaPago.DataSource = null;
+            cmbFormaPago.DisplayMember = "Texto";
+            cmbFormaPago.ValueMember = "Clave";
+            cmbFormaPago.DataSource = opciones;
+            AyudaCombos.SeleccionarClave(cmbFormaPago, seleccionada);
+            if (!string.IsNullOrEmpty(seleccionada) && AyudaCombos.Clave(cmbFormaPago) != seleccionada)
                 throw new ExcepcionNegocio("La forma de pago de la cuenta no existe en el catálogo SAT.");
         }
 
-        private void BtnCatalogoTurnos_Click(object sender, EventArgs e)
+        private void btnCatalogoTurnos_Click(object sender, EventArgs e)
         {
             try
             {
                 ControlAcceso.Exigir(ModuloSistema.Configuracion, AccionSistema.Escribir);
-                int? seleccionado = AyudaCombos.Id(CmbTurno);
+                int? seleccionado = AyudaCombos.Id(cmbTurno);
                 using (var formulario = new FrmTurnos())
                     formulario.ShowDialog(this);
                 CargarTurnos(seleccionado);
@@ -204,18 +204,18 @@ namespace NomiMex.Presentacion.Formularios
         // El combo "Concepto SAT" muestra solo ingresos (P) o egresos (D) según la sub-pestaña activa (Percepciones/Deducciones).
         private void ActualizarComboConceptosFijos()
         {
-            string tipo = TabConceptos.SelectedTab == TabDeduccionesFijas ? "D" : "P";
-            CmbConceptoFijo.DataSource = _incidenciaFijaBll.ListarConceptos(tipo);
+            string tipo = tabConceptos.SelectedTab == tabDeduccionesFijas ? "D" : "P";
+            cmbConceptoFijo.DataSource = _incidenciaFijaBll.ListarConceptos(tipo);
         }
 
-        private void TabConceptos_SelectedIndexChanged(object sender, EventArgs e)
+        private void tabConceptos_SelectedIndexChanged(object sender, EventArgs e)
         {
             ActualizarComboConceptosFijos();
             _sincronizandoSeleccionFija = true;
             try
             {
-                DgvIncidenciasFijas.ClearSelection();
-                DgvDeduccionesFijas.ClearSelection();
+                dgvIncidenciasFijas.ClearSelection();
+                dgvDeduccionesFijas.ClearSelection();
             }
             finally { _sincronizandoSeleccionFija = false; }
             _gridFijasActivo = null;
@@ -225,24 +225,24 @@ namespace NomiMex.Presentacion.Formularios
         private void CargarEmpleados()
         {
             SesionActual.ExigirEmpresa(_empresaId);
-            _empleados = _empleadoBll.Listar(_empresaId, ChkSoloActivos.Checked);
+            _empleados = _empleadoBll.Listar(_empresaId, chkSoloActivos.Checked);
             AplicarFiltro();
         }
 
         private void AplicarFiltro()
         {
-            List<EmpleadoListado> filtrados = _empleadoBll.Filtrar(_empleados, TxtBuscar.Text);
-            DgvEmpleados.DataSource = filtrados;
-            LblConteo.Text = filtrados.Count + " de " + _empleados.Count + " registros";
+            List<EmpleadoListado> filtrados = _empleadoBll.Filtrar(_empleados, txtBuscar.Text);
+            dgvEmpleados.DataSource = filtrados;
+            lblConteo.Text = filtrados.Count + " de " + _empleados.Count + " registros";
         }
 
         private void SeleccionarPrimerEmpleadoOVacio()
         {
-            if (DgvEmpleados.Rows.Count > 0)
+            if (dgvEmpleados.Rows.Count > 0)
             {
-                DgvEmpleados.ClearSelection();
-                DgvEmpleados.Rows[0].Selected = true;
-                if (DgvEmpleados.Rows[0].DataBoundItem is EmpleadoListado fila)
+                dgvEmpleados.ClearSelection();
+                dgvEmpleados.Rows[0].Selected = true;
+                if (dgvEmpleados.Rows[0].DataBoundItem is EmpleadoListado fila)
                 {
                     CargarFormulario(_empleadoBll.ObtenerExpediente(fila.EmpleadoId));
                 }
@@ -256,12 +256,12 @@ namespace NomiMex.Presentacion.Formularios
 
         private void SeleccionarEmpleadoPorId(int empleadoId)
         {
-            for (int i = 0; i < DgvEmpleados.Rows.Count; i++)
+            for (int i = 0; i < dgvEmpleados.Rows.Count; i++)
             {
-                if (DgvEmpleados.Rows[i].DataBoundItem is EmpleadoListado fila && fila.EmpleadoId == empleadoId)
+                if (dgvEmpleados.Rows[i].DataBoundItem is EmpleadoListado fila && fila.EmpleadoId == empleadoId)
                 {
-                    DgvEmpleados.ClearSelection();
-                    DgvEmpleados.Rows[i].Selected = true;
+                    dgvEmpleados.ClearSelection();
+                    dgvEmpleados.Rows[i].Selected = true;
                     CargarFormulario(_empleadoBll.ObtenerExpediente(empleadoId));
                     EstablecerModoFormulario(ModoFormulario.Visualizacion);
                     return;
@@ -272,59 +272,60 @@ namespace NomiMex.Presentacion.Formularios
 
         private void LimpiarFormulario()
         {
-            ErrValidacion.Clear();
+            errValidacion.Clear();
             _empleadoIdSeleccionado = 0;
             _cuentaActiva = false;
             MostrarTurnos(null);
-            DgvIncidenciasFijas.DataSource = new List<RelEmpleadoIncidencia>();
-            DgvDeduccionesFijas.DataSource = new List<RelEmpleadoIncidencia>();
+            dgvIncidenciasFijas.DataSource = new List<RelEmpleadoIncidencia>();
+            dgvDeduccionesFijas.DataSource = new List<RelEmpleadoIncidencia>();
             _gridFijasActivo = null;
             LimpiarIncidenciaFija();
             CargarExclusionesBase();
+            MostrarSituacion();
 
-            TxtNumeroEmpleado.Clear();
-            AyudaCombos.SeleccionarTexto(CmbEstatus, EstatusEmpleado.Activo);
-            TxtNombres.Clear();
-            TxtApellidoPaterno.Clear();
-            TxtApellidoMaterno.Clear();
-            DtpFechaIngreso.Value = DateTime.Today;
-            DtpFechaNacimiento.Value = DateTime.Today.AddYears(-30);
-            DtpFechaNacimiento.Checked = false;
-            AyudaCombos.SeleccionarTexto(CmbSexo, null);
-            AyudaCombos.SeleccionarTexto(CmbEstadoCivil, null);
-            TxtNacionalidad.Text = "MEXICANA";
+            txtNumeroEmpleado.Clear();
+            AyudaCombos.SeleccionarTexto(cmbEstatus, EstatusEmpleado.Activo);
+            txtNombres.Clear();
+            txtApellidoPaterno.Clear();
+            txtApellidoMaterno.Clear();
+            dtpFechaIngreso.Value = DateTime.Today;
+            dtpFechaNacimiento.Value = DateTime.Today.AddYears(-30);
+            dtpFechaNacimiento.Checked = false;
+            AyudaCombos.SeleccionarTexto(cmbSexo, null);
+            AyudaCombos.SeleccionarTexto(cmbEstadoCivil, null);
+            txtNacionalidad.Text = "MEXICANA";
 
-            TxtRFC.Clear();
-            TxtCURP.Clear();
-            AyudaCombos.SeleccionarId(CmbRegimenFiscal, null);
-            TxtCodigoPostal.Clear();
-            AyudaCombos.SeleccionarClave(CmbEstadoFiscal, null);
-            TxtEmail.Clear();
-            TxtTelefono.Clear();
+            txtRFC.Clear();
+            txtCURP.Clear();
+            AyudaCombos.SeleccionarId(cmbRegimenFiscal, null);
+            txtCodigoPostal.Clear();
+            AyudaCombos.SeleccionarClave(cmbEstadoFiscal, null);
+            txtEmail.Clear();
+            txtTelefono.Clear();
 
-            TxtNSS.Clear();
-            TxtSalarioDiario.Clear();
-            TxtSDI.Clear();
-            TxtSBC.Clear();
-            LblFactor.Text = "Factor de integración: -";
-            AyudaCombos.SeleccionarId(CmbRiesgo, null);
+            txtNSS.Clear();
+            txtSalarioDiario.Clear();
+            txtSDI.Clear();
+            txtSBC.Clear();
+            lblFactor.Text = "Factor de integración: -";
+            AyudaCombos.SeleccionarId(cmbRiesgo, null);
             MostrarBanco(null);
             MostrarFormasPago(null);
-            TxtCLABE.Clear();
+            txtCLABE.Clear();
 
-            AyudaCombos.SeleccionarId(CmbTipoContrato, null);
-            AyudaCombos.SeleccionarId(CmbTipoRegimen, null);
-            AyudaCombos.SeleccionarId(CmbTipoJornada, null);
+            AyudaCombos.SeleccionarId(cmbTipoContrato, null);
+            AyudaCombos.SeleccionarId(cmbTipoRegimen, null);
+            AyudaCombos.SeleccionarId(cmbTipoJornada, null);
             MostrarPeriodicidades(null);
-            AyudaCombos.SeleccionarId(CmbDiasSemana, null);
-            AyudaCombos.SeleccionarTexto(CmbZonaSMG, "GENERAL");
-            DtpFechaInicioContrato.Value = DateTime.Today;
-            AyudaCombos.SeleccionarId(CmbDepartamento, null);
-            AyudaCombos.SeleccionarId(CmbCentroCosto, null);
-            AyudaCombos.SeleccionarId(CmbPuesto, null);
+            AyudaCombos.SeleccionarId(cmbDiasSemana, null);
+            AyudaCombos.SeleccionarTexto(cmbZonaSMG, "GENERAL");
+            dtpFechaInicioContrato.Value = DateTime.Today;
+            AyudaCombos.SeleccionarId(cmbDepartamento, null);
+            AyudaCombos.SeleccionarId(cmbCentroCosto, null);
+            AyudaCombos.SeleccionarId(cmbPuesto, null);
 
-            DgvEmpleados.ClearSelection();
-            TabEmpleado.SelectedIndex = 0;
+            dgvEmpleados.ClearSelection();
+            tabEmpleado.SelectedIndex = 0;
             ActualizarBotones();
         }
 
@@ -338,17 +339,17 @@ namespace NomiMex.Presentacion.Formularios
 
             EnableControles(habilitarCampos);
 
-            BtnNuevo.Enabled = !habilitarCampos && puedeEscribir;
-            BtnGuardar.Enabled = habilitarCampos && puedeEscribir;
-            BtnEditar.Enabled = !habilitarCampos && haySeleccion && puedeEscribir;
-            BtnBajaFiniquito.Enabled = !habilitarCampos && haySeleccion && puedeEscribir;
-            BtnCancelar.Enabled = habilitarCampos;
+            btnNuevo.Enabled = !habilitarCampos && puedeEscribir;
+            btnGuardar.Enabled = habilitarCampos && puedeEscribir;
+            btnEditar.Enabled = !habilitarCampos && haySeleccion && puedeEscribir;
+            btnBajaFiniquito.Enabled = !habilitarCampos && haySeleccion && puedeEscribir;
+            btnCancelar.Enabled = habilitarCampos;
 
-            BtnVacaciones.Enabled = habilitarProcesos;
-            BtnAguinaldo.Enabled = habilitarProcesos;
-            BtnCreditos.Enabled = habilitarProcesos;
+            btnVacaciones.Enabled = habilitarProcesos;
+            btnAguinaldo.Enabled = habilitarProcesos;
+            btnCreditos.Enabled = habilitarProcesos;
 
-            LblModo.Text = modo switch
+            lblModo.Text = modo switch
             {
                 ModoFormulario.Nuevo => "Nuevo empleado",
                 ModoFormulario.Edicion => "Editando empleado",
@@ -361,63 +362,63 @@ namespace NomiMex.Presentacion.Formularios
         private void EnableControles(bool habilitar)
         {
             // Datos generales
-            TxtNumeroEmpleado.Enabled = habilitar;
-            CmbEstatus.Enabled = habilitar;
-            TxtNombres.Enabled = habilitar;
-            TxtApellidoPaterno.Enabled = habilitar;
-            TxtApellidoMaterno.Enabled = habilitar;
-            DtpFechaIngreso.Enabled = habilitar;
-            DtpFechaNacimiento.Enabled = habilitar;
-            CmbSexo.Enabled = habilitar;
-            CmbEstadoCivil.Enabled = habilitar;
-            TxtNacionalidad.Enabled = habilitar;
+            txtNumeroEmpleado.Enabled = habilitar;
+            cmbEstatus.Enabled = habilitar;
+            txtNombres.Enabled = habilitar;
+            txtApellidoPaterno.Enabled = habilitar;
+            txtApellidoMaterno.Enabled = habilitar;
+            dtpFechaIngreso.Enabled = habilitar;
+            dtpFechaNacimiento.Enabled = habilitar;
+            cmbSexo.Enabled = habilitar;
+            cmbEstadoCivil.Enabled = habilitar;
+            txtNacionalidad.Enabled = habilitar;
 
             // Datos fiscales
-            TxtRFC.Enabled = habilitar;
-            TxtCURP.Enabled = habilitar;
-            CmbRegimenFiscal.Enabled = habilitar;
-            TxtCodigoPostal.Enabled = habilitar;
-            CmbEstadoFiscal.Enabled = habilitar;
-            TxtEmail.Enabled = habilitar;
-            TxtTelefono.Enabled = habilitar;
+            txtRFC.Enabled = habilitar;
+            txtCURP.Enabled = habilitar;
+            cmbRegimenFiscal.Enabled = habilitar;
+            txtCodigoPostal.Enabled = habilitar;
+            cmbEstadoFiscal.Enabled = habilitar;
+            txtEmail.Enabled = habilitar;
+            txtTelefono.Enabled = habilitar;
 
             // IMSS y salario
-            TxtNSS.Enabled = habilitar;
-            TxtSalarioDiario.Enabled = habilitar;
-            CmbRiesgo.Enabled = habilitar;
-            BtnCalcularSDI.Enabled = habilitar;
-            CmbBanco.Enabled = habilitar;
-            CmbFormaPago.Enabled = habilitar;
-            TxtCLABE.Enabled = habilitar;
+            txtNSS.Enabled = habilitar;
+            txtSalarioDiario.Enabled = habilitar;
+            cmbRiesgo.Enabled = habilitar;
+            btnCalcularSDI.Enabled = habilitar;
+            cmbBanco.Enabled = habilitar;
+            cmbFormaPago.Enabled = habilitar;
+            txtCLABE.Enabled = habilitar;
 
             // Contrato y puesto
-            CmbTipoContrato.Enabled = habilitar;
-            CmbTipoRegimen.Enabled = habilitar;
-            CmbTipoJornada.Enabled = habilitar;
-            CmbTurno.Enabled = habilitar;
-            BtnCatalogoTurnos.Enabled = ControlAcceso.Puede(ModuloSistema.Configuracion, AccionSistema.Escribir);
-            CmbTipoPeriodo.Enabled = habilitar;
-            CmbZonaSMG.Enabled = habilitar;
-            DtpFechaInicioContrato.Enabled = habilitar;
-            CmbDepartamento.Enabled = habilitar;
-            CmbCentroCosto.Enabled = habilitar;
-            CmbPuesto.Enabled = habilitar;
-            CmbDiasSemana.Enabled = habilitar;
-            BtnDiasJornada.Enabled = habilitar;
+            cmbTipoContrato.Enabled = habilitar;
+            cmbTipoRegimen.Enabled = habilitar;
+            cmbTipoJornada.Enabled = habilitar;
+            cmbTurno.Enabled = habilitar;
+            btnCatalogoTurnos.Enabled = ControlAcceso.Puede(ModuloSistema.Configuracion, AccionSistema.Escribir);
+            cmbTipoPeriodo.Enabled = habilitar;
+            cmbZonaSMG.Enabled = habilitar;
+            dtpFechaInicioContrato.Enabled = habilitar;
+            cmbDepartamento.Enabled = habilitar;
+            cmbCentroCosto.Enabled = habilitar;
+            cmbPuesto.Enabled = habilitar;
+            cmbDiasSemana.Enabled = habilitar;
+            btnDiasJornada.Enabled = habilitar;
 
             // Conceptos base que calcula el trabajador (IMSS, ISR, subsidio): editable al dar de alta o editar.
-            ChkCalculaIMSS.Enabled = habilitar;
-            ChkRetieneISR.Enabled = habilitar;
-            ChkAplicaSubsidio.Enabled = habilitar;
+            chkCalculaIMSS.Enabled = habilitar;
+            chkRetieneISR.Enabled = habilitar;
+            chkAplicaSubsidio.Enabled = habilitar;
 
             // Conceptos / Incidencias fijas (solo aplican si el empleado ya existe guardado)
             bool habilitarFijas = habilitar && _empleadoIdSeleccionado > 0;
-            CmbConceptoFijo.Enabled = habilitarFijas;
-            NudCantidadFija.Enabled = habilitarFijas;
-            TxtObservacionesFija.Enabled = habilitarFijas;
-            ChkActivaFija.Enabled = habilitarFijas;
-            DgvIncidenciasFijas.Enabled = _empleadoIdSeleccionado > 0;
-            DgvDeduccionesFijas.Enabled = _empleadoIdSeleccionado > 0;
+            cmbConceptoFijo.Enabled = habilitarFijas;
+            nudCantidadFija.Enabled = habilitarFijas;
+            txtObservacionesFija.Enabled = habilitarFijas;
+            chkActivaFija.Enabled = habilitarFijas;
+            dgvIncidenciasFijas.Enabled = _empleadoIdSeleccionado > 0;
+            dgvDeduccionesFijas.Enabled = _empleadoIdSeleccionado > 0;
         }
 
         private void ActualizarBotones()
@@ -430,10 +431,10 @@ namespace NomiMex.Presentacion.Formularios
             bool puedeEscribir = ControlAcceso.Puede(ModuloSistema.Empleados, AccionSistema.Escribir);
             bool puedeEditarFijas = EnEdicion && puedeEscribir && _empleadoIdSeleccionado > 0;
 
-            BtnCatalogoSAT.Enabled = puedeEditarFijas;
-            BtnNuevaFija.Enabled = puedeEditarFijas;
-            BtnGuardarFija.Enabled = puedeEditarFijas && !_baseSeleccionada;
-            BtnDesactivarFija.Enabled = puedeEditarFijas && _incidenciaFijaId > 0 && !_baseSeleccionada;
+            btnCatalogoSAT.Enabled = puedeEditarFijas;
+            btnNuevaFija.Enabled = puedeEditarFijas;
+            btnGuardarFija.Enabled = puedeEditarFijas && !_baseSeleccionada;
+            btnDesactivarFija.Enabled = puedeEditarFijas && _incidenciaFijaId > 0 && !_baseSeleccionada;
         }
 
         private EmpleadoExpediente LeerFormulario()
@@ -443,44 +444,44 @@ namespace NomiMex.Presentacion.Formularios
 
             x.Empleado.EmpleadoId = _empleadoIdSeleccionado;
             x.Empleado.EmpresaId = _empresaId;
-            x.Empleado.TurnoId = AyudaCombos.Id(CmbTurno);
-            x.Empleado.NumeroEmpleado = TxtNumeroEmpleado.Text;
-            x.Empleado.Estatus = AyudaCombos.Texto(CmbEstatus);
-            x.Empleado.Nombres = TxtNombres.Text;
-            x.Empleado.ApellidoPaterno = TxtApellidoPaterno.Text;
-            x.Empleado.ApellidoMaterno = TxtApellidoMaterno.Text;
-            x.Empleado.FechaIngreso = DtpFechaIngreso.Value.Date;
-            x.Empleado.FechaNacimiento = DtpFechaNacimiento.Checked ? DtpFechaNacimiento.Value.Date : (DateTime?)null;
-            x.Empleado.Sexo = AyudaCombos.Texto(CmbSexo);
-            x.Empleado.EstadoCivil = AyudaCombos.Texto(CmbEstadoCivil);
-            x.Empleado.Nacionalidad = TxtNacionalidad.Text;
+            x.Empleado.TurnoId = AyudaCombos.Id(cmbTurno);
+            x.Empleado.NumeroEmpleado = txtNumeroEmpleado.Text;
+            x.Empleado.Estatus = AyudaCombos.Texto(cmbEstatus);
+            x.Empleado.Nombres = txtNombres.Text;
+            x.Empleado.ApellidoPaterno = txtApellidoPaterno.Text;
+            x.Empleado.ApellidoMaterno = txtApellidoMaterno.Text;
+            x.Empleado.FechaIngreso = dtpFechaIngreso.Value.Date;
+            x.Empleado.FechaNacimiento = dtpFechaNacimiento.Checked ? dtpFechaNacimiento.Value.Date : (DateTime?)null;
+            x.Empleado.Sexo = AyudaCombos.Texto(cmbSexo);
+            x.Empleado.EstadoCivil = AyudaCombos.Texto(cmbEstadoCivil);
+            x.Empleado.Nacionalidad = txtNacionalidad.Text;
 
-            x.Fiscales.RFC = TxtRFC.Text;
-            x.Fiscales.CURP = TxtCURP.Text;
-            x.Fiscales.RegimenFiscalSAT = AyudaCombos.Id(CmbRegimenFiscal) ?? 0;
-            x.Fiscales.CodigoPostal = TxtCodigoPostal.Text;
-            x.Fiscales.ClaveEntidadFederativa = AyudaCombos.Clave(CmbEstadoFiscal);
-            x.Fiscales.Email = TxtEmail.Text;
-            x.Fiscales.Telefono = TxtTelefono.Text;
+            x.Fiscales.RFC = txtRFC.Text;
+            x.Fiscales.CURP = txtCURP.Text;
+            x.Fiscales.RegimenFiscalSAT = AyudaCombos.Id(cmbRegimenFiscal) ?? 0;
+            x.Fiscales.CodigoPostal = txtCodigoPostal.Text;
+            x.Fiscales.ClaveEntidadFederativa = AyudaCombos.Clave(cmbEstadoFiscal);
+            x.Fiscales.Email = txtEmail.Text;
+            x.Fiscales.Telefono = txtTelefono.Text;
 
-            x.IMSS.NSS = TxtNSS.Text;
-            x.IMSS.SalarioDiario = Validador.DecimalRequerido(TxtSalarioDiario.Text, "Salario diario");
-            x.IMSS.TipoRiesgo = AyudaCombos.Id(CmbRiesgo) ?? 0;
+            x.IMSS.NSS = txtNSS.Text;
+            x.IMSS.SalarioDiario = Validador.DecimalRequerido(txtSalarioDiario.Text, "Salario diario");
+            x.IMSS.TipoRiesgo = AyudaCombos.Id(cmbRiesgo) ?? 0;
 
-            x.Cuenta.BancoId = AyudaCombos.Id(CmbBanco);
-            x.Cuenta.ClaveFormaPago = AyudaCombos.Clave(CmbFormaPago);
-            x.Cuenta.CLABE = TxtCLABE.Text;
+            x.Cuenta.BancoId = AyudaCombos.Id(cmbBanco);
+            x.Cuenta.ClaveFormaPago = AyudaCombos.Clave(cmbFormaPago);
+            x.Cuenta.CLABE = txtCLABE.Text;
 
-            x.Contrato.TipoContratoId = AyudaCombos.Id(CmbTipoContrato) ?? 0;
-            x.Contrato.TipoRegimenId = AyudaCombos.Id(CmbTipoRegimen) ?? 0;
-            x.Contrato.TipoJornadaId = AyudaCombos.Id(CmbTipoJornada) ?? 0;
-            x.Contrato.PeriodicidadPagoId = AyudaCombos.Id(CmbTipoPeriodo) ?? 0;
-            x.Contrato.ZonaSMG = AyudaCombos.Texto(CmbZonaSMG);
-            x.Contrato.DiasLaboradosSemana = AyudaCombos.Id(CmbDiasSemana);
-            x.Contrato.FechaInicio = DtpFechaInicioContrato.Value.Date;
-            x.Contrato.DepartamentoId = AyudaCombos.Id(CmbDepartamento);
-            x.Contrato.CentroCostoId = AyudaCombos.Id(CmbCentroCosto);
-            x.Contrato.PuestoId = AyudaCombos.Id(CmbPuesto);
+            x.Contrato.TipoContratoId = AyudaCombos.Id(cmbTipoContrato) ?? 0;
+            x.Contrato.TipoRegimenId = AyudaCombos.Id(cmbTipoRegimen) ?? 0;
+            x.Contrato.TipoJornadaId = AyudaCombos.Id(cmbTipoJornada) ?? 0;
+            x.Contrato.PeriodicidadPagoId = AyudaCombos.Id(cmbTipoPeriodo) ?? 0;
+            x.Contrato.ZonaSMG = AyudaCombos.Texto(cmbZonaSMG);
+            x.Contrato.DiasLaboradosSemana = AyudaCombos.Id(cmbDiasSemana);
+            x.Contrato.FechaInicio = dtpFechaInicioContrato.Value.Date;
+            x.Contrato.DepartamentoId = AyudaCombos.Id(cmbDepartamento);
+            x.Contrato.CentroCostoId = AyudaCombos.Id(cmbCentroCosto);
+            x.Contrato.PuestoId = AyudaCombos.Id(cmbPuesto);
             return x;
         }
 
@@ -491,64 +492,95 @@ namespace NomiMex.Presentacion.Formularios
             _empleadoIdSeleccionado = e.EmpleadoId;
             MostrarTurnos(e.TurnoId);
 
-            TxtNumeroEmpleado.Text = e.NumeroEmpleado;
-            AyudaCombos.SeleccionarTexto(CmbEstatus, e.Estatus);
-            TxtNombres.Text = e.Nombres;
-            TxtApellidoPaterno.Text = e.ApellidoPaterno;
-            TxtApellidoMaterno.Text = e.ApellidoMaterno;
-            DtpFechaIngreso.Value = AjustarFecha(DtpFechaIngreso, e.FechaIngreso);
+            txtNumeroEmpleado.Text = e.NumeroEmpleado;
+            AyudaCombos.SeleccionarTexto(cmbEstatus, e.Estatus);
+            txtNombres.Text = e.Nombres;
+            txtApellidoPaterno.Text = e.ApellidoPaterno;
+            txtApellidoMaterno.Text = e.ApellidoMaterno;
+            dtpFechaIngreso.Value = AjustarFecha(dtpFechaIngreso, e.FechaIngreso);
             if (e.FechaNacimiento.HasValue)
             {
-                DtpFechaNacimiento.Value = AjustarFecha(DtpFechaNacimiento, e.FechaNacimiento.Value);
-                DtpFechaNacimiento.Checked = true;
+                dtpFechaNacimiento.Value = AjustarFecha(dtpFechaNacimiento, e.FechaNacimiento.Value);
+                dtpFechaNacimiento.Checked = true;
             }
             else
             {
-                DtpFechaNacimiento.Checked = false;
+                dtpFechaNacimiento.Checked = false;
             }
-            AyudaCombos.SeleccionarTexto(CmbSexo, e.Sexo);
-            AyudaCombos.SeleccionarTexto(CmbEstadoCivil, e.EstadoCivil);
-            TxtNacionalidad.Text = e.Nacionalidad;
+            AyudaCombos.SeleccionarTexto(cmbSexo, e.Sexo);
+            AyudaCombos.SeleccionarTexto(cmbEstadoCivil, e.EstadoCivil);
+            txtNacionalidad.Text = e.Nacionalidad;
 
-            TxtRFC.Text = x.Fiscales.RFC;
-            TxtCURP.Text = x.Fiscales.CURP;
-            AyudaCombos.SeleccionarId(CmbRegimenFiscal, x.Fiscales.RegimenFiscalSAT);
-            TxtCodigoPostal.Text = x.Fiscales.CodigoPostal;
-            AyudaCombos.SeleccionarClave(CmbEstadoFiscal, x.Fiscales.ClaveEntidadFederativa);
-            TxtEmail.Text = x.Fiscales.Email;
-            TxtTelefono.Text = x.Fiscales.Telefono;
+            txtRFC.Text = x.Fiscales.RFC;
+            txtCURP.Text = x.Fiscales.CURP;
+            AyudaCombos.SeleccionarId(cmbRegimenFiscal, x.Fiscales.RegimenFiscalSAT);
+            txtCodigoPostal.Text = x.Fiscales.CodigoPostal;
+            AyudaCombos.SeleccionarClave(cmbEstadoFiscal, x.Fiscales.ClaveEntidadFederativa);
+            txtEmail.Text = x.Fiscales.Email;
+            txtTelefono.Text = x.Fiscales.Telefono;
 
-            TxtNSS.Text = x.IMSS.NSS;
-            TxtSalarioDiario.Text = x.IMSS.SalarioDiario > 0m ? x.IMSS.SalarioDiario.ToString("0.00##") : string.Empty;
-            TxtSDI.Text = x.IMSS.SalarioDiarioIntegrado > 0m ? x.IMSS.SalarioDiarioIntegrado.ToString("N4") : string.Empty;
-            TxtSBC.Text = x.IMSS.SBC > 0m ? x.IMSS.SBC.ToString("N4") : string.Empty;
+            txtNSS.Text = x.IMSS.NSS;
+            txtSalarioDiario.Text = x.IMSS.SalarioDiario > 0m ? x.IMSS.SalarioDiario.ToString("0.00##") : string.Empty;
+            txtSDI.Text = x.IMSS.SalarioDiarioIntegrado > 0m ? x.IMSS.SalarioDiarioIntegrado.ToString("N4") : string.Empty;
+            txtSBC.Text = x.IMSS.SBC > 0m ? x.IMSS.SBC.ToString("N4") : string.Empty;
             decimal factor = CalculadoraNomina.ObtenerFactorIntegracion(x.IMSS.SalarioDiario, x.IMSS.SalarioDiarioIntegrado);
-            LblFactor.Text = "Factor de integración: " + (factor > 0m ? factor.ToString("0.000000") : "-");
-            AyudaCombos.SeleccionarId(CmbRiesgo, x.IMSS.TipoRiesgo);
+            lblFactor.Text = "Factor de integración: " + (factor > 0m ? factor.ToString("0.000000") : "-");
+            AyudaCombos.SeleccionarId(cmbRiesgo, x.IMSS.TipoRiesgo);
             _cuentaActiva = x.Cuenta.Activa;
             MostrarBanco(x.Cuenta.BancoId);
             MostrarFormasPago(x.Cuenta.ClaveFormaPago);
-            TxtCLABE.Text = x.Cuenta.CLABE;
+            txtCLABE.Text = x.Cuenta.CLABE;
 
-            AyudaCombos.SeleccionarId(CmbTipoContrato, x.Contrato.TipoContratoId);
-            AyudaCombos.SeleccionarId(CmbTipoRegimen, x.Contrato.TipoRegimenId);
-            AyudaCombos.SeleccionarId(CmbTipoJornada, x.Contrato.TipoJornadaId);
+            AyudaCombos.SeleccionarId(cmbTipoContrato, x.Contrato.TipoContratoId);
+            AyudaCombos.SeleccionarId(cmbTipoRegimen, x.Contrato.TipoRegimenId);
+            AyudaCombos.SeleccionarId(cmbTipoJornada, x.Contrato.TipoJornadaId);
             MostrarPeriodicidades(x.Contrato.PeriodicidadPagoId > 0 ? x.Contrato.PeriodicidadPagoId : (int?)null);
-            AyudaCombos.SeleccionarTexto(CmbZonaSMG, x.Contrato.ZonaSMG);
-            AyudaCombos.SeleccionarId(CmbDiasSemana, x.Contrato.DiasLaboradosSemana);
-            DtpFechaInicioContrato.Value = x.Contrato.FechaInicio == default(DateTime)
-                ? DateTime.Today : AjustarFecha(DtpFechaInicioContrato, x.Contrato.FechaInicio);
+            AyudaCombos.SeleccionarTexto(cmbZonaSMG, x.Contrato.ZonaSMG);
+            AyudaCombos.SeleccionarId(cmbDiasSemana, x.Contrato.DiasLaboradosSemana);
+            dtpFechaInicioContrato.Value = x.Contrato.FechaInicio == default(DateTime)
+                ? DateTime.Today : AjustarFecha(dtpFechaInicioContrato, x.Contrato.FechaInicio);
 
-            AsegurarElemento(CmbPuesto, _puestosTodos, x.Contrato.PuestoId);
-            AsegurarElemento(CmbDepartamento, _departamentosTodos, x.Contrato.DepartamentoId);
-            AyudaCombos.SeleccionarId(CmbDepartamento, x.Contrato.DepartamentoId);
-            AsegurarElemento(CmbCentroCosto, _centrosCostoTodos, x.Contrato.CentroCostoId);
-            AyudaCombos.SeleccionarId(CmbCentroCosto, x.Contrato.CentroCostoId);
-            AyudaCombos.SeleccionarId(CmbPuesto, x.Contrato.PuestoId);
+            AsegurarElemento(cmbPuesto, _puestosTodos, x.Contrato.PuestoId);
+            AsegurarElemento(cmbDepartamento, _departamentosTodos, x.Contrato.DepartamentoId);
+            AyudaCombos.SeleccionarId(cmbDepartamento, x.Contrato.DepartamentoId);
+            AsegurarElemento(cmbCentroCosto, _centrosCostoTodos, x.Contrato.CentroCostoId);
+            AyudaCombos.SeleccionarId(cmbCentroCosto, x.Contrato.CentroCostoId);
+            AyudaCombos.SeleccionarId(cmbPuesto, x.Contrato.PuestoId);
 
             CargarIncidenciasFijas();
             CargarExclusionesBase();
             MostrarObservaciones();
+            MostrarSituacion();
+        }
+
+        // Resumen de vacaciones, créditos, incapacidades y descanso heredado; un error aquí no impide editar el expediente.
+        private void MostrarSituacion()
+        {
+            const string TextoTab = "Procesos y prestaciones";
+            if (_empleadoIdSeleccionado <= 0)
+            {
+                lblSituacion.Text = "Seleccione un empleado guardado para ver vacaciones, créditos, incapacidades y día de descanso.";
+                lblSituacion.ForeColor = Color.FromArgb(100, 116, 139);
+                tabProcesos.Text = TextoTab;
+                return;
+            }
+
+            try
+            {
+                List<RenglonSituacion> renglones = EmpleadoBLL.DescribirSituacion(
+                    _empleadoBll.ObtenerSituacion(_empleadoIdSeleccionado), DateTime.Today);
+                bool alerta = renglones.Any(r => r.Alerta);
+                lblSituacion.Text = string.Join(Environment.NewLine,
+                    renglones.Select(r => (r.Alerta ? "⚠ " : "• ") + r.Tema + ": " + r.Detalle));
+                lblSituacion.ForeColor = alerta ? Color.FromArgb(185, 28, 28) : Color.FromArgb(30, 41, 59);
+                tabProcesos.Text = alerta ? TextoTab + " ⚠" : TextoTab;
+            }
+            catch (Exception ex)
+            {
+                lblSituacion.Text = "No se pudo obtener la situación del trabajador: " + ex.Message;
+                lblSituacion.ForeColor = Color.FromArgb(185, 28, 28);
+                tabProcesos.Text = TextoTab;
+            }
         }
 
         // Validación en tiempo real: marca con el ícono de error cada identificador con observaciones y autocompleta
@@ -558,8 +590,8 @@ namespace NomiMex.Presentacion.Formularios
             if (!EnEdicion) return;
             try
             {
-                if (sender == TxtCodigoPostal) AutocompletarEntidad();
-                if (sender == TxtCURP) AutocompletarDesdeCurp();
+                if (sender == txtCodigoPostal) AutocompletarEntidad();
+                if (sender == txtCURP) AutocompletarDesdeCurp();
                 MostrarObservaciones();
             }
             catch (Exception ex)
@@ -570,44 +602,44 @@ namespace NomiMex.Presentacion.Formularios
 
         private void AutocompletarEntidad()
         {
-            string cp = TxtCodigoPostal.Text.Trim();
+            string cp = txtCodigoPostal.Text.Trim();
             if (!Validador.EsCodigoPostalValido(cp)) return;
             string entidad = _empresaBll.BuscarEstadoPorCodigoPostal(cp);
-            if (entidad != null) AyudaCombos.SeleccionarClave(CmbEstadoFiscal, entidad);
+            if (entidad != null) AyudaCombos.SeleccionarClave(cmbEstadoFiscal, entidad);
         }
 
         private void AutocompletarDesdeCurp()
         {
-            DatosCurp datos = ValidadorIdentidad.ExtraerDatosCurp(TxtCURP.Text);
+            DatosCurp datos = ValidadorIdentidad.ExtraerDatosCurp(txtCURP.Text);
             if (datos == null) return;
-            if (!DtpFechaNacimiento.Checked)
+            if (!dtpFechaNacimiento.Checked)
             {
-                DtpFechaNacimiento.Value = AjustarFecha(DtpFechaNacimiento, datos.FechaNacimiento);
-                DtpFechaNacimiento.Checked = true;
+                dtpFechaNacimiento.Value = AjustarFecha(dtpFechaNacimiento, datos.FechaNacimiento);
+                dtpFechaNacimiento.Checked = true;
             }
-            if (string.IsNullOrEmpty(AyudaCombos.Texto(CmbSexo))) AyudaCombos.SeleccionarTexto(CmbSexo, datos.Sexo);
-            if (string.IsNullOrWhiteSpace(TxtRFC.Text)) TxtRFC.Text = TxtCURP.Text.Trim().ToUpperInvariant().Substring(0, 10);
+            if (string.IsNullOrEmpty(AyudaCombos.Texto(cmbSexo))) AyudaCombos.SeleccionarTexto(cmbSexo, datos.Sexo);
+            if (string.IsNullOrWhiteSpace(txtRFC.Text)) txtRFC.Text = txtCURP.Text.Trim().ToUpperInvariant().Substring(0, 10);
         }
 
         private void MostrarObservaciones()
         {
-            ErrValidacion.SetError(TxtRFC, ValidadorIdentidad.RevisarRfc(TxtRFC.Text, true) ?? string.Empty);
-            ErrValidacion.SetError(TxtNSS, ValidadorIdentidad.RevisarNss(TxtNSS.Text) ?? string.Empty);
-            ErrValidacion.SetError(TxtCLABE, ValidadorIdentidad.RevisarClabe(TxtCLABE.Text) ?? string.Empty);
+            errValidacion.SetError(txtRFC, ValidadorIdentidad.RevisarRfc(txtRFC.Text, true) ?? string.Empty);
+            errValidacion.SetError(txtNSS, ValidadorIdentidad.RevisarNss(txtNSS.Text) ?? string.Empty);
+            errValidacion.SetError(txtCLABE, ValidadorIdentidad.RevisarClabe(txtCLABE.Text) ?? string.Empty);
 
             var curp = new List<string>();
-            string revisionCurp = ValidadorIdentidad.RevisarCurp(TxtCURP.Text);
+            string revisionCurp = ValidadorIdentidad.RevisarCurp(txtCURP.Text);
             if (revisionCurp != null) curp.Add(revisionCurp);
-            curp.AddRange(ValidadorIdentidad.RevisarCoherencia(TxtRFC.Text, TxtCURP.Text,
-                DtpFechaNacimiento.Checked ? DtpFechaNacimiento.Value.Date : (DateTime?)null, AyudaCombos.Texto(CmbSexo)));
-            ErrValidacion.SetError(TxtCURP, string.Join(Environment.NewLine, curp));
+            curp.AddRange(ValidadorIdentidad.RevisarCoherencia(txtRFC.Text, txtCURP.Text,
+                dtpFechaNacimiento.Checked ? dtpFechaNacimiento.Value.Date : (DateTime?)null, AyudaCombos.Texto(cmbSexo)));
+            errValidacion.SetError(txtCURP, string.Join(Environment.NewLine, curp));
 
-            string cp = TxtCodigoPostal.Text.Trim();
+            string cp = txtCodigoPostal.Text.Trim();
             string errorCp = string.Empty;
             if (cp.Length > 0 && !Validador.EsCodigoPostalValido(cp)) errorCp = "El código postal debe tener 5 dígitos.";
             else if (cp.Length > 0 && EnEdicion && _empresaBll.BuscarEstadoPorCodigoPostal(cp) == null)
                 errorCp = "El código postal no existe en el catálogo del SAT (c_CodigoPostal).";
-            ErrValidacion.SetError(TxtCodigoPostal, errorCp);
+            errValidacion.SetError(txtCodigoPostal, errorCp);
         }
 
         private void CargarExclusionesBase()
@@ -615,18 +647,18 @@ namespace NomiMex.Presentacion.Formularios
             ExclusionesBaseEmpleado ex = _empleadoIdSeleccionado > 0
                 ? _incidenciaFijaBll.ObtenerExclusionesBase(_empleadoIdSeleccionado)
                 : new ExclusionesBaseEmpleado();
-            ChkCalculaIMSS.Checked = ex.CalculaIMSS;
-            ChkRetieneISR.Checked = ex.RetieneISR;
-            ChkAplicaSubsidio.Checked = ex.AplicaSubsidio;
+            chkCalculaIMSS.Checked = ex.CalculaIMSS;
+            chkRetieneISR.Checked = ex.RetieneISR;
+            chkAplicaSubsidio.Checked = ex.AplicaSubsidio;
         }
 
         private void CargarIncidenciasFijas()
         {
             List<RelEmpleadoIncidencia> asignadas = _incidenciaFijaBll.ListarAsignadas(_empleadoIdSeleccionado);
-            DgvIncidenciasFijas.DataSource = asignadas.Where(r => r.TipoConcepto != "D").ToList();
-            DgvDeduccionesFijas.DataSource = asignadas.Where(r => r.TipoConcepto == "D").ToList();
-            DgvIncidenciasFijas.ClearSelection();
-            DgvDeduccionesFijas.ClearSelection();
+            dgvIncidenciasFijas.DataSource = asignadas.Where(r => r.TipoConcepto != "D").ToList();
+            dgvDeduccionesFijas.DataSource = asignadas.Where(r => r.TipoConcepto == "D").ToList();
+            dgvIncidenciasFijas.ClearSelection();
+            dgvDeduccionesFijas.ClearSelection();
             _gridFijasActivo = null;
             LimpiarIncidenciaFija();
         }
@@ -635,19 +667,19 @@ namespace NomiMex.Presentacion.Formularios
         {
             _incidenciaFijaId = 0;
             _baseSeleccionada = false;
-            NudCantidadFija.Value = 1m;
-            TxtObservacionesFija.Clear();
-            ChkActivaFija.Checked = true;
+            nudCantidadFija.Value = 1m;
+            txtObservacionesFija.Clear();
+            chkActivaFija.Checked = true;
             ActualizarBotonesIncidencias();
         }
 
-        private void BtnNuevaFija_Click(object sender, EventArgs e)
+        private void btnNuevaFija_Click(object sender, EventArgs e)
         {
             _sincronizandoSeleccionFija = true;
             try
             {
-                DgvIncidenciasFijas.ClearSelection();
-                DgvDeduccionesFijas.ClearSelection();
+                dgvIncidenciasFijas.ClearSelection();
+                dgvDeduccionesFijas.ClearSelection();
             }
             finally { _sincronizandoSeleccionFija = false; }
             _gridFijasActivo = null;
@@ -664,7 +696,7 @@ namespace NomiMex.Presentacion.Formularios
             return grid.SelectedRows[0].DataBoundItem as RelEmpleadoIncidencia;
         }
 
-        private void DgvIncidenciasFijas_SelectionChanged(object sender, EventArgs e)
+        private void dgvIncidenciasFijas_SelectionChanged(object sender, EventArgs e)
         {
             if (_sincronizandoSeleccionFija)
             {
@@ -679,7 +711,7 @@ namespace NomiMex.Presentacion.Formularios
             try
             {
                 _gridFijasActivo = grid;
-                DataGridView otro = grid == DgvIncidenciasFijas ? DgvDeduccionesFijas : DgvIncidenciasFijas;
+                DataGridView otro = grid == dgvIncidenciasFijas ? dgvDeduccionesFijas : dgvIncidenciasFijas;
                 otro.ClearSelection();
             }
             finally { _sincronizandoSeleccionFija = false; }
@@ -694,19 +726,19 @@ namespace NomiMex.Presentacion.Formularios
             _incidenciaFijaId = r.EsBase ? 0 : r.IdEmpleadoIncidencia;
             if (!r.EsBase)
             {
-                CmbConceptoFijo.SelectedValue = r.IdConceptoSAT;
-                NudCantidadFija.Value = Math.Min(Math.Max(r.CantidadOValor, NudCantidadFija.Minimum), NudCantidadFija.Maximum);
-                TxtObservacionesFija.Text = r.Observaciones;
-                ChkActivaFija.Checked = r.Activo;
+                cmbConceptoFijo.SelectedValue = r.IdConceptoSAT;
+                nudCantidadFija.Value = Math.Min(Math.Max(r.CantidadOValor, nudCantidadFija.Minimum), nudCantidadFija.Maximum);
+                txtObservacionesFija.Text = r.Observaciones;
+                chkActivaFija.Checked = r.Activo;
             }
             ActualizarBotonesIncidencias();
         }
 
-        private void BtnCatalogoSAT_Click(object sender, EventArgs e)
+        private void btnCatalogoSAT_Click(object sender, EventArgs e)
         {
             try
             {
-                string tipo = TabConceptos.SelectedTab == TabDeduccionesFijas ? "D" : "P";
+                string tipo = tabConceptos.SelectedTab == tabDeduccionesFijas ? "D" : "P";
                 using (FrmSeleccionarConceptoSAT selector = new FrmSeleccionarConceptoSAT(tipo))
                 {
                     if (selector.ShowDialog(this) != DialogResult.OK)
@@ -714,7 +746,7 @@ namespace NomiMex.Presentacion.Formularios
                         return;
                     }
                     ActualizarComboConceptosFijos();
-                    CmbConceptoFijo.SelectedValue = selector.ConceptoSeleccionado.ConceptoId;
+                    cmbConceptoFijo.SelectedValue = selector.ConceptoSeleccionado.ConceptoId;
                 }
             }
             catch (Exception ex)
@@ -723,26 +755,26 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void CmbConceptoFijo_SelectedIndexChanged(object sender, EventArgs e)
+        private void cmbConceptoFijo_SelectedIndexChanged(object sender, EventArgs e)
         {
-            CatConcepto concepto = CmbConceptoFijo.SelectedItem as CatConcepto;
-            LblCantidadFija.Text = ConceptoIncidenciaBLL.EtiquetaCantidad(concepto);
+            CatConcepto concepto = cmbConceptoFijo.SelectedItem as CatConcepto;
+            lblCantidadFija.Text = ConceptoIncidenciaBLL.EtiquetaCantidad(concepto);
         }
 
-        private void BtnGuardarFija_Click(object sender, EventArgs e)
+        private void btnGuardarFija_Click(object sender, EventArgs e)
         {
             try
             {
-                CatConcepto c = CmbConceptoFijo.SelectedItem as CatConcepto;
+                CatConcepto c = cmbConceptoFijo.SelectedItem as CatConcepto;
                 _incidenciaFijaBll.GuardarAsignada(new RelEmpleadoIncidencia
                 {
                     IdEmpleadoIncidencia = _incidenciaFijaId,
                     IdEmpleado = _empleadoIdSeleccionado,
                     IdConceptoSAT = c == null ? 0 : c.ConceptoId,
-                    CantidadOValor = NudCantidadFija.Value,
+                    CantidadOValor = nudCantidadFija.Value,
                     EsPermanente = true,
-                    Observaciones = TxtObservacionesFija.Text,
-                    Activo = ChkActivaFija.Checked
+                    Observaciones = txtObservacionesFija.Text,
+                    Activo = chkActivaFija.Checked
                 });
                 CargarIncidenciasFijas();
                 Mensajes.Informacion("El concepto asignado se guardó. No modifica periodos ya inicializados.", "Conceptos del empleado");
@@ -753,7 +785,7 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void BtnDesactivarFija_Click(object sender, EventArgs e)
+        private void btnDesactivarFija_Click(object sender, EventArgs e)
         {
             try
             {
@@ -801,14 +833,14 @@ namespace NomiMex.Presentacion.Formularios
             return fecha > picker.MaxDate ? picker.MaxDate : fecha;
         }
 
-        private void BtnNuevo_Click(object sender, EventArgs e)
+        private void btnNuevo_Click(object sender, EventArgs e)
         {
             try
             {
                 LimpiarFormulario();
                 EstablecerModoFormulario(ModoFormulario.Nuevo);
-                TabEmpleado.SelectedIndex = 0;
-                TxtNumeroEmpleado.Focus();
+                tabEmpleado.SelectedIndex = 0;
+                txtNumeroEmpleado.Focus();
             }
             catch (Exception ex)
             {
@@ -816,7 +848,7 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void BtnGuardar_Click(object sender, EventArgs e)
+        private void btnGuardar_Click(object sender, EventArgs e)
         {
             try
             {
@@ -829,7 +861,7 @@ namespace NomiMex.Presentacion.Formularios
                     return;
                 if (_cuentaActiva && string.IsNullOrWhiteSpace(expediente.Cuenta.CLABE))
                 {
-                    if (!Mensajes.Confirmar("Al quitar la CLABE se desactivará la cuenta bancaria actual. ¿Desea continuar?",
+                    if (!Mensajes.ConfirmarAccionCritica("Al quitar la CLABE se desactivará la cuenta bancaria actual. ¿Desea continuar?",
                             "Catálogo de empleados"))
                         return;
                     expediente.Cuenta.BancoId = null;
@@ -838,9 +870,9 @@ namespace NomiMex.Presentacion.Formularios
                 int idGuardado = _empleadoBll.Guardar(expediente);
                 _incidenciaFijaBll.GuardarExclusionesBase(idGuardado, new ExclusionesBaseEmpleado
                 {
-                    CalculaIMSS = ChkCalculaIMSS.Checked,
-                    RetieneISR = ChkRetieneISR.Checked,
-                    AplicaSubsidio = ChkAplicaSubsidio.Checked
+                    CalculaIMSS = chkCalculaIMSS.Checked,
+                    RetieneISR = chkRetieneISR.Checked,
+                    AplicaSubsidio = chkAplicaSubsidio.Checked
                 });
 
                 CargarEmpleados();
@@ -855,7 +887,7 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void BtnEditar_Click(object sender, EventArgs e)
+        private void btnEditar_Click(object sender, EventArgs e)
         {
             if (_empleadoIdSeleccionado <= 0)
             {
@@ -864,11 +896,11 @@ namespace NomiMex.Presentacion.Formularios
             }
 
             EstablecerModoFormulario(ModoFormulario.Edicion);
-            TabEmpleado.SelectedIndex = 0;
-            TxtNumeroEmpleado.Focus();
+            tabEmpleado.SelectedIndex = 0;
+            txtNumeroEmpleado.Focus();
         }
 
-        private void BtnBajaFiniquito_Click(object sender, EventArgs e)
+        private void btnBajaFiniquito_Click(object sender, EventArgs e)
         {
             try
             {
@@ -879,11 +911,11 @@ namespace NomiMex.Presentacion.Formularios
                 }
 
                 int idActual = _empleadoIdSeleccionado;
-                EmpleadoListado fila = DgvEmpleados.CurrentRow == null ? null : DgvEmpleados.CurrentRow.DataBoundItem as EmpleadoListado;
+                EmpleadoListado fila = dgvEmpleados.CurrentRow == null ? null : dgvEmpleados.CurrentRow.DataBoundItem as EmpleadoListado;
                 string nombre = fila != null && fila.EmpleadoId == idActual
                     ? fila.NumeroEmpleado + " - " + fila.NombreCompleto
                     : "Empleado " + idActual;
-                bool activo = AyudaCombos.Texto(CmbEstatus) == EstatusEmpleado.Activo;
+                bool activo = AyudaCombos.Texto(cmbEstatus) == EstatusEmpleado.Activo;
 
                 using (var frm = new FrmFiniquito(idActual, nombre, activo))
                 {
@@ -899,7 +931,7 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void BtnDiasJornada_Click(object sender, EventArgs e)
+        private void btnDiasJornada_Click(object sender, EventArgs e)
         {
             try
             {
@@ -914,14 +946,14 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void BtnCancelar_Click(object sender, EventArgs e)
+        private void btnCancelar_Click(object sender, EventArgs e)
         {
             try
             {
                 int idPrevio = _empleadoIdSeleccionado;
-                if (!string.IsNullOrEmpty(TxtBuscar.Text))
+                if (!string.IsNullOrEmpty(txtBuscar.Text))
                 {
-                    TxtBuscar.Clear();
+                    txtBuscar.Clear();
                 }
                 else
                 {
@@ -943,17 +975,17 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void BtnCalcularSDI_Click(object sender, EventArgs e)
+        private void btnCalcularSDI_Click(object sender, EventArgs e)
         {
             try
             {
                 int empresaId = _empresaId;
-                decimal salarioDiario = Validador.DecimalRequerido(TxtSalarioDiario.Text, "Salario diario");
-                IntegracionSalarial integracion = _empleadoBll.CalcularIntegracion(empresaId, DtpFechaIngreso.Value, salarioDiario);
+                decimal salarioDiario = Validador.DecimalRequerido(txtSalarioDiario.Text, "Salario diario");
+                IntegracionSalarial integracion = _empleadoBll.CalcularIntegracion(empresaId, dtpFechaIngreso.Value, salarioDiario);
 
-                TxtSDI.Text = integracion.SDI.ToString("N4");
-                TxtSBC.Text = integracion.SBC.ToString("N4");
-                LblFactor.Text = "Factor de integración: " + integracion.FactorIntegracion.ToString("0.000000") +
+                txtSDI.Text = integracion.SDI.ToString("N4");
+                txtSBC.Text = integracion.SBC.ToString("N4");
+                lblFactor.Text = "Factor de integración: " + integracion.FactorIntegracion.ToString("0.000000") +
                                  "   UMA: " + integracion.UMADiaria.ToString("N2");
             }
             catch (Exception ex)
@@ -962,7 +994,7 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void TxtBuscar_TextChanged(object sender, EventArgs e)
+        private void txtBuscar_TextChanged(object sender, EventArgs e)
         {
             try
             {
@@ -974,7 +1006,7 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void ChkSoloActivos_CheckedChanged(object sender, EventArgs e)
+        private void chkSoloActivos_CheckedChanged(object sender, EventArgs e)
         {
             try
             {
@@ -986,7 +1018,7 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void DgvEmpleados_CellClick(object sender, DataGridViewCellEventArgs e)
+        private void dgvEmpleados_CellClick(object sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0)
             {
@@ -1003,7 +1035,7 @@ namespace NomiMex.Presentacion.Formularios
                     }
                 }
 
-                if (DgvEmpleados.Rows[e.RowIndex].DataBoundItem is not EmpleadoListado fila)
+                if (dgvEmpleados.Rows[e.RowIndex].DataBoundItem is not EmpleadoListado fila)
                 {
                     return;
                 }
@@ -1017,14 +1049,14 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void DgvEmpleados_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
+        private void dgvEmpleados_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
         {
             if (e.RowIndex < 0)
             {
                 return;
             }
 
-            EmpleadoListado fila = DgvEmpleados.Rows[e.RowIndex].DataBoundItem as EmpleadoListado;
+            EmpleadoListado fila = dgvEmpleados.Rows[e.RowIndex].DataBoundItem as EmpleadoListado;
             if (fila != null && fila.Estatus == EstatusEmpleado.Baja)
             {
                 e.CellStyle.ForeColor = Color.Gray;
@@ -1035,15 +1067,16 @@ namespace NomiMex.Presentacion.Formularios
 
 
         // Manejadores de los procesos administrativos:
-        private void BtnVacaciones_Click(object sender, EventArgs e)
+        private void btnVacaciones_Click(object sender, EventArgs e)
         {
             using (var frm = new FrmCalculoVacaciones(_empleadoIdSeleccionado))
             {
                 frm.ShowDialog(this);
             }
+            MostrarSituacion();
         }
 
-        private void BtnAguinaldo_Click(object sender, EventArgs e)
+        private void btnAguinaldo_Click(object sender, EventArgs e)
         {
             using (var frm = new FrmCalculoAguinaldo())
             {
@@ -1051,13 +1084,14 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void BtnCreditos_Click(object sender, EventArgs e)
+        private void btnCreditos_Click(object sender, EventArgs e)
         {
             using (var frm = new FrmCreditosEmpleado(_empleadoIdSeleccionado,
-                TxtNumeroEmpleado.Text + " - " + TxtNombres.Text + " " + TxtApellidoPaterno.Text + " " + TxtApellidoMaterno.Text))
+                txtNumeroEmpleado.Text + " - " + txtNombres.Text + " " + txtApellidoPaterno.Text + " " + txtApellidoMaterno.Text))
             {
                 frm.ShowDialog(this);
             }
+            MostrarSituacion();
         }
 
         #endregion

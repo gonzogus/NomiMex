@@ -148,11 +148,86 @@ namespace NomiMex.Negocio
             return Ejecutar(() => _dal.Consultar(catalogo));
         }
 
+        /// <summary>Lee, valida y aplica el archivo en un solo paso (sin vista previa).</summary>
         public ResultadoImportacionSat ImportarActualizacion(string claveCatalogo, string rutaArchivo)
+        {
+            return AplicarImportacion(PrevisualizarImportacion(claveCatalogo, rutaArchivo));
+        }
+
+        /// <summary>
+        /// Lee y valida el archivo del SAT y lo compara contra el catálogo actual sin modificar la base de datos:
+        /// clasifica cada renglón como nuevo, modificado o sin cambios y cuenta los registros activos ausentes del archivo.
+        /// </summary>
+        public VistaPreviaImportacionSat PrevisualizarImportacion(string claveCatalogo, string rutaArchivo)
         {
             ControlAcceso.Exigir(ModuloSistema.Configuracion, AccionSistema.Escribir);
             CatalogoSatDescriptor catalogo = Buscar(claveCatalogo);
+            ValidarArchivo(rutaArchivo);
+            ExigirImportacionCompatible(catalogo);
 
+            var vista = new VistaPreviaImportacionSat { ClaveCatalogo = catalogo.Clave, Catalogo = catalogo.Nombre };
+            vista.Lectura = new ResultadoImportacionSat { Catalogo = catalogo.Nombre };
+            DataTable entrantes;
+
+            if (catalogo.Clave == "CODIGO_POSTAL")
+            {
+                const string encabezado = "c_CodigoPostal";
+                DataTable parte1 = LeerHoja(rutaArchivo, "c_CodigoPostal_Parte_1", encabezado);
+                DataTable parte2 = LeerHoja(rutaArchivo, "c_CodigoPostal_Parte_2", encabezado);
+                vista.Tabla = MapearCodigosPostales(parte1, parte2, vista.Lectura);
+                if (vista.Tabla.Rows.Count == 0) throw new ExcepcionNegocio("El archivo no contiene códigos postales válidos.");
+                entrantes = vista.Tabla;
+            }
+            else if (catalogo.Clave == "CLAVE_PROD_SERV")
+            {
+                vista.Tabla = MapearProductos(LeerHoja(rutaArchivo, "c_ClaveProdServ", "c_ClaveProdServ"), vista.Lectura);
+                if (vista.Tabla.Rows.Count == 0) throw new ExcepcionNegocio("El archivo no contiene productos o servicios.");
+                entrantes = vista.Tabla;
+            }
+            else
+            {
+                string nombreHoja = catalogo.Nombre.Split(new[] { " - " }, StringSplitOptions.None)[0];
+                vista.Filas = Mapear(LeerHoja(rutaArchivo, nombreHoja, nombreHoja), catalogo, vista.Lectura);
+                if (vista.Filas.Count == 0)
+                {
+                    throw new ExcepcionNegocio("El archivo no contiene renglones válidos para el catálogo " + catalogo.Nombre +
+                        ". Verifique que corresponde al catálogo seleccionado.");
+                }
+                entrantes = TablaComparable(catalogo, vista.Filas);
+            }
+
+            DataTable actual = Ejecutar(() => _dal.Consultar(catalogo));
+            CompararConActual(vista, actual, entrantes, catalogo.ColumnaDescripcion, catalogo.Clave == "ESTADO");
+            return vista;
+        }
+
+        /// <summary>Aplica en una sola transacción los renglones ya validados en la vista previa.</summary>
+        public ResultadoImportacionSat AplicarImportacion(VistaPreviaImportacionSat vista)
+        {
+            ControlAcceso.Exigir(ModuloSistema.Configuracion, AccionSistema.Escribir);
+            if (vista == null) throw new ExcepcionNegocio("No hay una vista previa de importación que aplicar.");
+            if (vista.Aplicada) throw new ExcepcionNegocio("Esta vista previa ya se aplicó. Vuelva a seleccionar el archivo.");
+            CatalogoSatDescriptor catalogo = Buscar(vista.ClaveCatalogo);
+            ExigirImportacionCompatible(catalogo);
+
+            int[] conteos;
+            if (catalogo.Clave == "CODIGO_POSTAL" && vista.Tabla != null)
+                conteos = Ejecutar(() => _dal.ActualizarCodigosPostales(vista.Tabla));
+            else if (catalogo.Clave == "CLAVE_PROD_SERV" && vista.Tabla != null)
+                conteos = Ejecutar(() => _dal.ActualizarProductos(vista.Tabla));
+            else if (vista.Filas != null && vista.Filas.Count > 0)
+                conteos = Ejecutar(() => _dal.ActualizarMasivo(catalogo, vista.Filas));
+            else
+                throw new ExcepcionNegocio("La vista previa no contiene renglones que aplicar.");
+
+            vista.Aplicada = true;
+            vista.Lectura.Insertados = conteos[0];
+            vista.Lectura.Actualizados = conteos[1];
+            return vista.Lectura;
+        }
+
+        private static void ValidarArchivo(string rutaArchivo)
+        {
             if (string.IsNullOrWhiteSpace(rutaArchivo) || !File.Exists(rutaArchivo))
             {
                 throw new ExcepcionNegocio("No se encontró el archivo seleccionado.");
@@ -162,38 +237,207 @@ namespace NomiMex.Negocio
             {
                 throw new ExcepcionNegocio("El archivo debe tener extensión .xls o .xlsx (Excel publicado por el SAT).");
             }
+        }
 
-            ExigirImportacionCompatible(catalogo);
-            if (catalogo.Clave == "CODIGO_POSTAL")
+        /// <summary>
+        /// Convierte los renglones mapeados a una tabla con los mismos nombres de columna del catálogo en la base
+        /// y con los mismos valores que escribirá <see cref="CatalogoSatDAL.ActualizarMasivo"/>.
+        /// </summary>
+        private static DataTable TablaComparable(CatalogoSatDescriptor catalogo, List<CatalogoSatFila> filas)
+        {
+            var tabla = new DataTable();
+            foreach (CatalogoSatFila fila in filas)
             {
-                return ImportarCodigosPostales(rutaArchivo, catalogo);
+                if (fila == null || string.IsNullOrWhiteSpace(fila.Clave)) continue;
+                var valores = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase)
+                {
+                    { catalogo.ColumnaClave, fila.Clave.Trim() },
+                    { catalogo.ColumnaDescripcion, fila.Descripcion ?? string.Empty }
+                };
+                if (catalogo.Clave == "ESTADO") valores["ClavePais"] = fila.ClavePais;
+                if (catalogo.Clave == "REGIMEN_FISCAL" || catalogo.Clave == "USO_CFDI")
+                {
+                    valores["AplicaPersonaFisica"] = fila.AplicaPersonaFisica;
+                    valores["AplicaPersonaMoral"] = fila.AplicaPersonaMoral;
+                }
+                if (catalogo.Clave == "FORMA_PAGO" && fila.FormaPago != null)
+                {
+                    CatalogoSatFormaPago f = fila.FormaPago;
+                    valores["Bancarizado"] = f.Bancarizado;
+                    valores["NumeroOperacion"] = f.NumeroOperacion;
+                    valores["RFCEmisorCuentaOrdenante"] = f.RFCEmisorCuentaOrdenante;
+                    valores["CuentaOrdenante"] = f.CuentaOrdenante;
+                    valores["PatronCuentaOrdenante"] = f.PatronCuentaOrdenante;
+                    valores["RFCEmisorCuentaBeneficiario"] = f.RFCEmisorCuentaBeneficiario;
+                    valores["CuentaBeneficiario"] = f.CuentaBeneficiario;
+                    valores["PatronCuentaBeneficiario"] = f.PatronCuentaBeneficiario;
+                    valores["TipoCadenaPago"] = f.TipoCadenaPago;
+                    valores["NombreBancoEmisorExtranjero"] = f.NombreBancoEmisorExtranjero;
+                }
+                if (catalogo.Clave == "PAIS" && fila.Pais != null)
+                {
+                    valores["FormatoCodigoPostal"] = fila.Pais.FormatoCodigoPostal;
+                    valores["FormatoRegistroIdentidadTributaria"] = fila.Pais.FormatoRegistroIdentidadTributaria;
+                    valores["ValidacionRegistroIdentidadTributaria"] = fila.Pais.ValidacionRegistroIdentidadTributaria;
+                    valores["Agrupaciones"] = fila.Pais.Agrupaciones;
+                }
+                if (catalogo.Clave == "MONEDA")
+                {
+                    valores["Decimales"] = fila.DecimalesMoneda;
+                    valores["PorcentajeVariacion"] = fila.PorcentajeVariacionMoneda;
+                }
+                if (catalogo.Clave == "CLAVE_UNIDAD")
+                {
+                    valores["Nota"] = string.IsNullOrEmpty(fila.NotaUnidad) ? null : fila.NotaUnidad;
+                    valores["Simbolo"] = string.IsNullOrEmpty(fila.SimboloUnidad) ? null : fila.SimboloUnidad;
+                }
+                if (catalogo.Clave == "TIPO_COMPROBANTE")
+                {
+                    valores["ValorMaximo"] = fila.ValorMaximoComprobante;
+                    valores["ValorMaximoNS"] = fila.ValorMaximoNS;
+                    valores["ValorMaximoNdS"] = fila.ValorMaximoNdS;
+                }
+                if (!string.IsNullOrWhiteSpace(catalogo.ColumnaTextoExtra))
+                {
+                    valores[catalogo.ColumnaTextoExtra] = catalogo.Clave == "CLAVE_UNIDAD"
+                        ? (string.IsNullOrWhiteSpace(fila.TextoExtra) ? null : fila.TextoExtra.Trim())
+                        : (string.IsNullOrWhiteSpace(fila.TextoExtra) ? (fila.Descripcion ?? string.Empty) : fila.TextoExtra.Trim());
+                }
+                if (catalogo.TieneVigencia)
+                {
+                    valores["FechaInicioVigencia"] = fila.InicioVigencia.HasValue ? (object)fila.InicioVigencia.Value.Date : null;
+                    valores["FechaFinVigencia"] = fila.FinVigencia.HasValue ? (object)fila.FinVigencia.Value.Date : null;
+                }
+                if (catalogo.TieneActivo) valores["Activo"] = fila.Activo;
+
+                DataRow renglon = tabla.NewRow();
+                foreach (KeyValuePair<string, object> par in valores)
+                {
+                    if (!tabla.Columns.Contains(par.Key)) tabla.Columns.Add(par.Key, typeof(object));
+                    renglon[par.Key] = par.Value ?? DBNull.Value;
+                }
+                tabla.Rows.Add(renglon);
             }
-            if (catalogo.Clave == "CLAVE_PROD_SERV")
+            return tabla;
+        }
+
+        /// <summary>
+        /// Clasifica cada renglón entrante contra el catálogo actual comparando solo las columnas que existen en ambas tablas.
+        /// La columna "Clave" (más "ClavePais" en estados) identifica el registro. Las claves repetidas en el archivo se
+        /// comparan contra la aparición anterior, igual que las aplicaría la actualización.
+        /// </summary>
+        internal static void CompararConActual(
+            VistaPreviaImportacionSat vista,
+            DataTable actual,
+            DataTable entrantes,
+            string columnaDescripcion,
+            bool clavePorPais)
+        {
+            List<string> columnas = entrantes.Columns.Cast<DataColumn>()
+                .Select(c => c.ColumnName)
+                .Where(c => actual.Columns.Contains(c))
+                .ToList();
+            bool tieneActivo = actual.Columns.Contains("Activo");
+
+            var existentes = new Dictionary<string, Dictionary<string, string>>(StringComparer.Ordinal);
+            var activos = new HashSet<string>(StringComparer.Ordinal);
+            foreach (DataRow renglon in actual.Rows)
             {
-                var resultadoProductos = new ResultadoImportacionSat { Catalogo = catalogo.Nombre };
-                DataTable productos = MapearProductos(LeerHoja(rutaArchivo, "c_ClaveProdServ", "c_ClaveProdServ"), resultadoProductos);
-                if (productos.Rows.Count == 0) throw new ExcepcionNegocio("El archivo no contiene productos o servicios.");
-                int[] conteosProductos = Ejecutar(() => _dal.ActualizarProductos(productos));
-                resultadoProductos.Insertados = conteosProductos[0];
-                resultadoProductos.Actualizados = conteosProductos[1];
-                return resultadoProductos;
+                string llave = Llave(renglon, clavePorPais);
+                var valores = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                foreach (string columna in columnas) valores[columna] = Normalizar(renglon[columna]);
+                existentes[llave] = valores;
+                if (!tieneActivo || Normalizar(renglon["Activo"]) == "1") activos.Add(llave);
             }
 
-            string nombreHoja = catalogo.Nombre.Split(new[] { " - " }, StringSplitOptions.None)[0];
-            DataTable hoja = LeerHoja(rutaArchivo, nombreHoja, nombreHoja);
-            ResultadoImportacionSat resultado = new ResultadoImportacionSat { Catalogo = catalogo.Nombre };
-            List<CatalogoSatFila> filas = Mapear(hoja, catalogo, resultado);
-
-            if (filas.Count == 0)
+            var vistos = new HashSet<string>(StringComparer.Ordinal);
+            foreach (DataRow renglon in entrantes.Rows)
             {
-                throw new ExcepcionNegocio("El archivo no contiene renglones válidos para el catálogo " + catalogo.Nombre +
-                    ". Verifique que corresponde al catálogo seleccionado.");
+                string llave = Llave(renglon, clavePorPais);
+                var nuevos = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                foreach (string columna in columnas) nuevos[columna] = Normalizar(renglon[columna]);
+
+                Dictionary<string, string> anteriores;
+                CambioCatalogoSat cambio = null;
+                string descripcionNueva = DescripcionDe(nuevos, renglon, columnaDescripcion);
+                if (!existentes.TryGetValue(llave, out anteriores))
+                {
+                    vista.Nuevos++;
+                    cambio = new CambioCatalogoSat
+                    {
+                        Tipo = CambioCatalogoSat.Nuevo,
+                        Clave = Convert.ToString(renglon["Clave"], CultureInfo.InvariantCulture),
+                        DescripcionNueva = descripcionNueva,
+                        Detalle = string.Empty
+                    };
+                }
+                else
+                {
+                    var diferencias = new List<string>();
+                    foreach (string columna in columnas)
+                    {
+                        if (!string.Equals(anteriores[columna], nuevos[columna], StringComparison.Ordinal))
+                            diferencias.Add(columna + ": «" + Recortar(anteriores[columna]) + "» → «" + Recortar(nuevos[columna]) + "»");
+                    }
+                    if (diferencias.Count == 0)
+                    {
+                        vista.SinCambios++;
+                    }
+                    else
+                    {
+                        vista.Modificados++;
+                        cambio = new CambioCatalogoSat
+                        {
+                            Tipo = CambioCatalogoSat.Modificado,
+                            Clave = Convert.ToString(renglon["Clave"], CultureInfo.InvariantCulture),
+                            DescripcionActual = DescripcionDe(anteriores, null, columnaDescripcion),
+                            DescripcionNueva = descripcionNueva,
+                            Detalle = string.Join("; ", diferencias)
+                        };
+                    }
+                }
+
+                if (cambio != null && vista.Cambios.Count < VistaPreviaImportacionSat.MaximoCambiosListados)
+                    vista.Cambios.Add(cambio);
+                existentes[llave] = nuevos;
+                vistos.Add(llave);
             }
 
-            int[] conteos = Ejecutar(() => _dal.ActualizarMasivo(catalogo, filas));
-            resultado.Insertados = conteos[0];
-            resultado.Actualizados = conteos[1];
-            return resultado;
+            vista.AusentesEnArchivo = activos.Count(l => !vistos.Contains(l));
+        }
+
+        private static string Llave(DataRow renglon, bool clavePorPais)
+        {
+            string clave = Normalizar(renglon["Clave"]);
+            return clavePorPais ? clave + "|" + Normalizar(renglon["ClavePais"]) : clave;
+        }
+
+        private static string DescripcionDe(Dictionary<string, string> valores, DataRow renglon, string columnaDescripcion)
+        {
+            string descripcion;
+            if (valores.TryGetValue(columnaDescripcion ?? string.Empty, out descripcion)) return descripcion;
+            if (renglon != null && renglon.Table.Columns.Contains(columnaDescripcion ?? string.Empty))
+                return Normalizar(renglon[columnaDescripcion]);
+            return string.Empty;
+        }
+
+        private static string Recortar(string valor)
+        {
+            return valor.Length <= 80 ? valor : valor.Substring(0, 77) + "...";
+        }
+
+        /// <summary>Representación textual estable para comparar valores de Excel y de SQL Server sin falsos cambios.</summary>
+        internal static string Normalizar(object valor)
+        {
+            if (valor == null || valor == DBNull.Value) return string.Empty;
+            if (valor is bool) return (bool)valor ? "1" : "0";
+            if (valor is DateTime) return ((DateTime)valor).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+            if (valor is decimal) return ((decimal)valor).ToString("0.############################", CultureInfo.InvariantCulture);
+            if (valor is double || valor is float)
+                return Convert.ToDecimal(valor, CultureInfo.InvariantCulture).ToString("0.############################", CultureInfo.InvariantCulture);
+            if (valor is byte || valor is short || valor is int || valor is long)
+                return Convert.ToInt64(valor, CultureInfo.InvariantCulture).ToString(CultureInfo.InvariantCulture);
+            return Convert.ToString(valor, CultureInfo.InvariantCulture).Trim();
         }
 
         private static void ExigirImportacionCompatible(CatalogoSatDescriptor catalogo)
@@ -232,24 +476,6 @@ namespace NomiMex.Negocio
                     throw new ExcepcionNegocio("La importación de " + catalogo.Nombre +
                         " aún no está habilitada: requiere validar sus columnas específicas antes de modificar el catálogo.");
             }
-        }
-
-        private ResultadoImportacionSat ImportarCodigosPostales(string rutaArchivo, CatalogoSatDescriptor catalogo)
-        {
-            const string encabezado = "c_CodigoPostal";
-            DataTable parte1 = LeerHoja(rutaArchivo, "c_CodigoPostal_Parte_1", encabezado);
-            DataTable parte2 = LeerHoja(rutaArchivo, "c_CodigoPostal_Parte_2", encabezado);
-            ResultadoImportacionSat resultado = new ResultadoImportacionSat { Catalogo = catalogo.Nombre };
-            DataTable filas = MapearCodigosPostales(parte1, parte2, resultado);
-            if (filas.Rows.Count == 0)
-            {
-                throw new ExcepcionNegocio("El archivo no contiene códigos postales válidos.");
-            }
-
-            int[] conteos = Ejecutar(() => _dal.ActualizarCodigosPostales(filas));
-            resultado.Insertados = conteos[0];
-            resultado.Actualizados = conteos[1];
-            return resultado;
         }
 
         private static DataTable LeerHoja(string rutaArchivo, string nombreHoja, string encabezado)
