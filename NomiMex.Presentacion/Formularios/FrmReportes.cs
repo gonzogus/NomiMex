@@ -87,8 +87,8 @@ namespace NomiMex.Presentacion.Formularios
             dgvContable.DataSource = null;
             btnGuardar.Enabled = false;
             btnEnviar.Enabled = false;
-            btnCsvRaya.Enabled = false;
-            btnCsvContable.Enabled = false;
+            btnExportarRaya.Enabled = false;
+            btnExportarContable.Enabled = false;
             lblEstado.Text = "Seleccione un periodo con recibos.";
             lblTotales.Text = "";
             lblTotalesContable.Text = "";
@@ -105,7 +105,7 @@ namespace NomiMex.Presentacion.Formularios
             lblTotalesContable.Text = string.Format("Cargos (percepciones y otros pagos): {0:C2}   Abonos (deducciones): {1:C2}   " +
                 "Neto por pagar (abono a bancos): {2:C2}{3}", cargo, abono, cargo - abono,
                 _lista.EsProvisional ? "   — PROVISIONAL" : "");
-            btnCsvContable.Enabled = _contable.Count > 0;
+            btnExportarContable.Enabled = _contable.Count > 0;
         }
 
         private void MostrarLista()
@@ -125,7 +125,7 @@ namespace NomiMex.Presentacion.Formularios
             lblTotales.Text = string.Format("{0} trabajador(es)   Percepciones: {1:C2}   Deducciones: {2:C2}   Neto: {3:C2}",
                 _lista.Recibos.Count, _lista.TotalPercepciones, _lista.TotalDeducciones, _lista.TotalNeto);
             btnGuardar.Enabled = true;
-            btnCsvRaya.Enabled = true;
+            btnExportarRaya.Enabled = true;
             btnEnviar.Enabled = !_enviando;
         }
 
@@ -138,7 +138,7 @@ namespace NomiMex.Presentacion.Formularios
             {
                 dgvAcumulados.DataSource = null;
                 lblTotalesAcumulados.Text = "No hay acumulados mensuales registrados para la empresa (se generan al cerrar periodos).";
-                btnCsvAcumulados.Enabled = false;
+                btnExportarAcumulados.Enabled = false;
             }
         }
 
@@ -155,7 +155,7 @@ namespace NomiMex.Presentacion.Formularios
                     "ISR retenido: {3:C2}   Subsidio: {4:C2}   IMSS obrero: {5:C2}", datos.Count,
                     datos.Sum(d => d.TotalPercepciones), datos.Sum(d => d.BaseGravadaISR), datos.Sum(d => d.ISRRetenido),
                     datos.Sum(d => d.SubsidioEntregado), datos.Sum(d => d.CuotaObrera));
-                btnCsvAcumulados.Enabled = datos.Count > 0;
+                btnExportarAcumulados.Enabled = datos.Count > 0;
             }
             catch (Exception ex) { Mensajes.Mostrar(ex, Titulo); }
         }
@@ -189,32 +189,32 @@ namespace NomiMex.Presentacion.Formularios
             catch (Exception ex) { Mensajes.Mostrar(ex, Titulo); }
         }
 
-        private void BtnCsvRaya_Click(object sender, EventArgs e)
+        private void BtnExportarRaya_Click(object sender, EventArgs e)
         {
             try
             {
                 if (_lista == null) return;
-                ExportadorCsv.Exportar(this, dgvListaRaya, NombreArchivo(_lista, "Lista_raya", ".csv"), Titulo);
+                ExportadorTabla.Exportar(this, dgvListaRaya, NombreArchivo(_lista, "Lista_raya", ""), Titulo);
             }
             catch (Exception ex) { Mensajes.Mostrar(ex, Titulo); }
         }
 
-        private void BtnCsvContable_Click(object sender, EventArgs e)
+        private void BtnExportarContable_Click(object sender, EventArgs e)
         {
             try
             {
                 if (_lista == null) return;
-                ExportadorCsv.Exportar(this, dgvContable, NombreArchivo(_lista, "Poliza_nomina", ".csv"), Titulo);
+                ExportadorTabla.Exportar(this, dgvContable, NombreArchivo(_lista, "Poliza_nomina", ""), Titulo);
             }
             catch (Exception ex) { Mensajes.Mostrar(ex, Titulo); }
         }
 
-        private void BtnCsvAcumulados_Click(object sender, EventArgs e)
+        private void BtnExportarAcumulados_Click(object sender, EventArgs e)
         {
             try
             {
                 if (!(cmbEjercicio.SelectedItem is int anio)) return;
-                ExportadorCsv.Exportar(this, dgvAcumulados, "Acumulados_" + anio + "_" + _empresaId + ".csv", Titulo);
+                ExportadorTabla.Exportar(this, dgvAcumulados, "Acumulados_" + anio + "_" + _empresaId, Titulo);
             }
             catch (Exception ex) { Mensajes.Mostrar(ex, Titulo); }
         }

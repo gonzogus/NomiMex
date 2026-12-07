@@ -31,7 +31,7 @@ namespace NomiMex.Presentacion.Formularios
         private Button btnNuevoPeriodo;
         private Button btnEnviarNomina;
         private Label lblAyudaDestino;
-        private Button btnExportarCsv;
+        private Button btnExportarExcel;
         private Button btnCerrar;
 
         private DataGridView dgvResultados;
@@ -92,7 +92,7 @@ namespace NomiMex.Presentacion.Formularios
             this.btnNuevoPeriodo = new System.Windows.Forms.Button();
             this.btnEnviarNomina = new System.Windows.Forms.Button();
             this.lblAyudaDestino = new System.Windows.Forms.Label();
-            this.btnExportarCsv = new System.Windows.Forms.Button();
+            this.btnExportarExcel = new System.Windows.Forms.Button();
             this.btnCerrar = new System.Windows.Forms.Button();
             this.dgvResultados = new System.Windows.Forms.DataGridView();
             this.colSeleccionado = new System.Windows.Forms.DataGridViewCheckBoxColumn();
@@ -329,7 +329,7 @@ namespace NomiMex.Presentacion.Formularios
             this.grpDestino.Controls.Add(this.btnNuevoPeriodo);
             this.grpDestino.Controls.Add(this.btnEnviarNomina);
             this.grpDestino.Controls.Add(this.lblAyudaDestino);
-            this.grpDestino.Controls.Add(this.btnExportarCsv);
+            this.grpDestino.Controls.Add(this.btnExportarExcel);
             this.grpDestino.Controls.Add(this.btnCerrar);
             this.grpDestino.Dock = System.Windows.Forms.DockStyle.Top;
             this.grpDestino.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
@@ -407,21 +407,21 @@ namespace NomiMex.Presentacion.Formularios
             this.lblAyudaDestino.TabIndex = 4;
             this.lblAyudaDestino.Text = "Elija el periodo donde se pagará el aguinaldo o cree un periodo extraordinario.";
             //
-            // btnExportarCsv
+            // btnExportarExcel
             //
-            this.btnExportarCsv.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnExportarCsv.BackColor = System.Drawing.Color.White;
-            this.btnExportarCsv.Enabled = false;
-            this.btnExportarCsv.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnExportarCsv.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.btnExportarCsv.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(44)))), ((int)(((byte)(89)))));
-            this.btnExportarCsv.Location = new System.Drawing.Point(1038, 58);
-            this.btnExportarCsv.Name = "btnExportarCsv";
-            this.btnExportarCsv.Size = new System.Drawing.Size(124, 30);
-            this.btnExportarCsv.TabIndex = 5;
-            this.btnExportarCsv.Text = "Exportar a CSV";
-            this.btnExportarCsv.UseVisualStyleBackColor = false;
-            this.btnExportarCsv.Click += new System.EventHandler(this.btnExportarCsv_Click);
+            this.btnExportarExcel.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnExportarExcel.BackColor = System.Drawing.Color.White;
+            this.btnExportarExcel.Enabled = false;
+            this.btnExportarExcel.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnExportarExcel.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.btnExportarExcel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(44)))), ((int)(((byte)(89)))));
+            this.btnExportarExcel.Location = new System.Drawing.Point(1038, 58);
+            this.btnExportarExcel.Name = "btnExportarExcel";
+            this.btnExportarExcel.Size = new System.Drawing.Size(124, 30);
+            this.btnExportarExcel.TabIndex = 5;
+            this.btnExportarExcel.Text = "Exportar a Excel";
+            this.btnExportarExcel.UseVisualStyleBackColor = false;
+            this.btnExportarExcel.Click += new System.EventHandler(this.btnExportarExcel_Click);
             //
             // btnCerrar
             //

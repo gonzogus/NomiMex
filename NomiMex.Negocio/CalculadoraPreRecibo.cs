@@ -46,7 +46,7 @@ namespace NomiMex.Negocio
             "FACTOR_DIA_FESTIVO_LABORADO", "TOPE_UMA_AGUINALDO", "PORCENTAJE_PRIMA_VACACIONAL", "TOPE_UMA_PRIMA_VACACIONAL",
             // Cantidades capturadas en el periodo
             "DIAS_DESCONTADOS", "HORAS_EXTRA_CAPTURADAS", "HORAS_EXTRA_TRIPLES_CAPTURADAS", "DIAS_FESTIVOS_LABORADOS", "DIAS_PRIMA_DOMINICAL",
-            "BONOS", "DESCUENTOS", "DIAS_AGUINALDO", "DIAS_PRIMA_VACACIONAL", "DIAS_VACACIONES_PERIODO", "DIAS_ANTIGUEDAD", "DIAS_INDEMNIZACION",
+            "BONOS", "DESCUENTOS", "DIAS_AGUINALDO", "DIAS_PRIMA_VACACIONAL", "DIAS_VACACIONES_PERIODO", "DIAS_ANTIGUEDAD", "DIAS_INDEMNIZACION", "PTU_CAPTURADA",
             // Conceptos capturados con importe (percepciones gravadas y exentas, y deducciones)
             "CONCEPTOS_GRAVADOS", "CONCEPTOS_EXENTOS", "CONCEPTOS_DEDUCCIONES",
             // Suma de los renglones de percepción del recibo más los conceptos capturados: base del ISR
@@ -54,7 +54,7 @@ namespace NomiMex.Negocio
         };
 
         /// <summary>Funciones que consultan las tablas fiscales del ejercicio y que las fórmulas pueden llamar.</summary>
-        public static readonly string[] FuncionesDeTabla = { "TARIFA_ISR", "SUBSIDIO_EMPLEO", "SUBSIDIO_ENTREGABLE", "CUOTA_IMSS_OBRERA" };
+        public static readonly string[] FuncionesDeTabla = { "TARIFA_ISR", "SUBSIDIO_EMPLEO", "SUBSIDIO_ENTREGABLE", "CUOTA_IMSS_OBRERA", "TARIFA_ISR_ANUAL" };
 
         private static readonly ConditionalWeakTable<ParametrosCalculoNomina, Catalogo> Catalogos =
             new ConditionalWeakTable<ParametrosCalculoNomina, Catalogo>();
@@ -158,6 +158,8 @@ namespace NomiMex.Negocio
             {
                 ConceptoIncidenciaBLL.ExigirConcepto(i.Concepto);
                 bool percepcion = i.Concepto.TipoConcepto == "P";
+                // Los otros pagos (p. ej. saldo a favor del ajuste anual, 004) no son ingreso gravable: van completos como exentos
+                bool otroPago = i.Concepto.TipoConcepto == "O";
                 var linea = new PreReciboConceptoDTO
                 {
                     IdIncidenciaConcepto = i.IdIncidencia,
@@ -168,14 +170,14 @@ namespace NomiMex.Negocio
                     Cantidad = i.CantidadOValor,
                     UnidadCaptura = i.Concepto.FormaCalculo == "HORAS" ? " h" :
                         i.Concepto.FormaCalculo == "DIAS" ? " d" : i.Concepto.FormaCalculo == "PORCENTAJE_SD" ? " %" : " $",
-                    ImporteGravado = !percepcion || i.Concepto.EsGravado ? i.ImporteCalculado : 0m,
-                    ImporteExento = percepcion && !i.Concepto.EsGravado ? i.ImporteCalculado : 0m,
+                    ImporteGravado = otroPago || (percepcion && !i.Concepto.EsGravado) ? 0m : i.ImporteCalculado,
+                    ImporteExento = otroPago || (percepcion && !i.Concepto.EsGravado) ? i.ImporteCalculado : 0m,
                     Desglose = "Concepto capturado: " + i.Concepto.Descripcion + " (" + i.CantidadOValor.ToString("0.####") + ")" +
                         Environment.NewLine + "Importe registrado: " + i.ImporteCalculado.ToString("C2") + Environment.NewLine +
                         "Fórmula del concepto con los datos vigentes del trabajador:" + Environment.NewLine +
                         ConceptoIncidenciaBLL.DescribirCalculo(i.Concepto, i.CantidadOValor, empleado.SalarioDiario, empleado.HorasJornada)
                 };
-                (percepcion ? pre.Percepciones : pre.Deducciones).Add(linea);
+                (percepcion || otroPago ? pre.Percepciones : pre.Deducciones).Add(linea);
             }
 
             pre.TotalPercepciones = pre.Percepciones.Sum(c => c.Total);
@@ -187,16 +189,18 @@ namespace NomiMex.Negocio
         /// <summary>
         /// Prepara la evaluación de fórmulas del catálogo fuera de un recibo, para los módulos que anticipan un importe (como
         /// Aguinaldo). Usa las mismas fórmulas, parámetros y tablas fiscales que el recibo; <paramref name="datos"/> aporta
-        /// los valores propios del módulo y devuelve null para lo que no conoce.
+        /// los valores propios del módulo y devuelve null para lo que no conoce. <paramref name="funciones"/> agrega tablas
+        /// propias del módulo (como TARIFA_ISR_ANUAL en el ajuste anual) y devuelve null para las que no atiende.
         /// </summary>
         public static MotorFormulas.Sesion CrearSesion(ParametrosCalculoNomina par, Func<string, decimal?> datos,
-                                                       int empresaId, int? periodoId, int empleadoId)
+                                                       int empresaId, int? periodoId, int empleadoId,
+                                                       Func<string, decimal[], decimal?> funciones = null)
         {
             Catalogo catalogo = Catalogos.GetValue(par, p => new Catalogo(p));
             return catalogo.Motor.CrearSesion(
                 datos,
                 nombre => catalogo.Parametro(nombre, empresaId, periodoId, empleadoId),
-                (funcion, argumentos) => ConsultarTabla(funcion, argumentos, par));
+                (funcion, argumentos) => (funciones == null ? null : funciones(funcion, argumentos)) ?? ConsultarTabla(funcion, argumentos, par));
         }
 
         #region Datos del trabajador y del periodo
@@ -261,6 +265,7 @@ namespace NomiMex.Negocio
                 { "DIAS_VACACIONES_PERIODO", Dec(inc.DiasVacacionesPeriodo, 2) },
                 { "DIAS_ANTIGUEDAD", Dec(inc.DiasAntiguedad, 2) },
                 { "DIAS_INDEMNIZACION", Dec(inc.DiasIndemnizacion, 2) },
+                { "PTU_CAPTURADA", Dec(inc.ImportePTU, 2) },
 
                 { "CONCEPTOS_GRAVADOS", movimientos.Where(i => i.Concepto.TipoConcepto == "P" && i.Concepto.EsGravado).Sum(i => i.ImporteCalculado) },
                 { "CONCEPTOS_EXENTOS", movimientos.Where(i => i.Concepto.TipoConcepto == "P" && !i.Concepto.EsGravado).Sum(i => i.ImporteCalculado) },
@@ -370,16 +375,25 @@ namespace NomiMex.Negocio
         /// <summary>ISR mensual (Art. 96 LISR): cuota fija más la tasa sobre el excedente del límite inferior.</summary>
         public static decimal CalcularISRMensual(decimal baseMensual, IEnumerable<TramoISR> tarifa)
         {
+            return CalcularTarifa(baseMensual, tarifa, "mensual");
+        }
+
+        /// <summary>
+        /// Impuesto de una tarifa de ISR (mensual del Art. 96 o anual del Art. 152): cuota fija más la tasa sobre el
+        /// excedente del límite inferior del renglón que contiene la base.
+        /// </summary>
+        public static decimal CalcularTarifa(decimal baseGravable, IEnumerable<TramoISR> tarifa, string nombreTarifa)
+        {
             if (tarifa == null || !tarifa.Any())
-                throw new ExcepcionNegocio("No hay tarifa mensual de ISR para el ejercicio.");
-            if (baseMensual <= 0m) return 0m;
-            baseMensual = Dec(baseMensual, 2);
-            if (baseMensual == 0m) return 0m;
+                throw new ExcepcionNegocio("No hay tarifa " + nombreTarifa + " de ISR para el ejercicio.");
+            if (baseGravable <= 0m) return 0m;
+            baseGravable = Dec(baseGravable, 2);
+            if (baseGravable == 0m) return 0m;
             TramoISR tramo = tarifa.OrderBy(t => t.Renglon)
-                .FirstOrDefault(t => baseMensual >= t.LimiteInferior && baseMensual <= t.LimiteSuperior);
+                .FirstOrDefault(t => baseGravable >= t.LimiteInferior && baseGravable <= t.LimiteSuperior);
             if (tramo == null)
-                throw new ExcepcionNegocio("La tarifa mensual de ISR no cubre la base " + baseMensual.ToString("N2") + ".");
-            return Dec(tramo.CuotaFija + (baseMensual - tramo.LimiteInferior) * tramo.TasaExcedente, 4);
+                throw new ExcepcionNegocio("La tarifa " + nombreTarifa + " de ISR no cubre la base " + baseGravable.ToString("N2") + ".");
+            return Dec(tramo.CuotaFija + (baseGravable - tramo.LimiteInferior) * tramo.TasaExcedente, 4);
         }
 
         /// <summary>Subsidio al empleo mensual: monto del primer renglón cuyo tope cubre la base.</summary>

@@ -92,6 +92,17 @@ namespace NomiMex.Datos
             "SELECT d.DetalleId, d.ImporteGravado + d.ImporteExento FROM dbo.DocReciboDetalle d " +
             "WHERE d.ReciboId = @R AND d.TipoConcepto = 'O' AND d.ClaveConceptoSAT = '002' " +
             "  AND NOT EXISTS (SELECT 1 FROM dbo.DocReciboOtroPago o WHERE o.DetalleId = d.DetalleId); " +
+            // Saldo a favor del ajuste anual compensado (otro pago 004): saldo determinado, su ejercicio y lo que queda por compensar
+            "INSERT INTO dbo.DocReciboOtroPago (DetalleId, SaldoAFavor, Anio, RemanenteSalFav) " +
+            "SELECT d.DetalleId, aj.DiferenciaFavorTrab, aj.Anio, " +
+            "  CASE WHEN aj.DiferenciaFavorTrab > d.ImporteGravado + d.ImporteExento THEN aj.DiferenciaFavorTrab - (d.ImporteGravado + d.ImporteExento) ELSE 0 END " +
+            "FROM dbo.DocReciboDetalle d " +
+            "CROSS APPLY (SELECT TOP (1) x.DiferenciaFavorTrab, ej.Anio FROM dbo.ProcAjusteAnualISR x " +
+            "             INNER JOIN dbo.CatEjercicioFiscal ej ON ej.EjercicioId = x.EjercicioId " +
+            "             WHERE x.EmpleadoId = @Emp AND x.Aplicado = 1 AND x.DiferenciaFavorTrab > 0 AND ej.Anio < YEAR(@Fin) " +
+            "             ORDER BY ej.Anio DESC) aj " +
+            "WHERE d.ReciboId = @R AND d.TipoConcepto = 'O' AND d.ClaveConceptoSAT = '004' " +
+            "  AND NOT EXISTS (SELECT 1 FROM dbo.DocReciboOtroPago o WHERE o.DetalleId = d.DetalleId); " +
             // Horas extra: horas y días capturados como incidencia; el tipo de horas viene del concepto de percepción
             "INSERT INTO dbo.DocReciboHorasExtra (DetalleId, Dias, TipoHoras, HorasExtra, ImportePagado) " +
             "SELECT d.DetalleId, " +

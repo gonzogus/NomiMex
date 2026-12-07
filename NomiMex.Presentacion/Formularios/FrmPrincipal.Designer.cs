@@ -76,6 +76,10 @@
             this.BtnRecibos = new System.Windows.Forms.Button();
             this.LblSeccionDocumentos = new System.Windows.Forms.Label();
             this.BtnDepartamentos = new System.Windows.Forms.Button();
+            this.BtnCentrosCosto = new System.Windows.Forms.Button();
+            this.BtnPtu = new System.Windows.Forms.Button();
+            this.BtnAjusteAnual = new System.Windows.Forms.Button();
+            this.BtnPermisos = new System.Windows.Forms.Button();
             this.BtnPuestos = new System.Windows.Forms.Button();
             this.BtnEmpleados = new System.Windows.Forms.Button();
             this.BtnEmpresa = new System.Windows.Forms.Button();
@@ -623,6 +627,7 @@
             this.PnlNav.Controls.Add(this.BtnConfiguracion);
             this.PnlNav.Controls.Add(this.BtnCatalogosSat);
             this.PnlNav.Controls.Add(this.LblSeccionConfiguracion);
+            this.PnlNav.Controls.Add(this.BtnPermisos);
             this.PnlNav.Controls.Add(this.BtnUsuarios);
             this.PnlNav.Controls.Add(this.LblSeccionAdministracion);
             this.PnlNav.Controls.Add(this.BtnCfdi);
@@ -631,11 +636,14 @@
             this.PnlNav.Controls.Add(this.BtnReportes);
             this.PnlNav.Controls.Add(this.BtnRecibos);
             this.PnlNav.Controls.Add(this.LblSeccionDocumentos);
+            this.PnlNav.Controls.Add(this.BtnCentrosCosto);
             this.PnlNav.Controls.Add(this.BtnDepartamentos);
             this.PnlNav.Controls.Add(this.BtnPuestos);
             this.PnlNav.Controls.Add(this.BtnEmpleados);
             this.PnlNav.Controls.Add(this.BtnEmpresa);
             this.PnlNav.Controls.Add(this.LblSeccionCatalogos);
+            this.PnlNav.Controls.Add(this.BtnAjusteAnual);
+            this.PnlNav.Controls.Add(this.BtnPtu);
             this.PnlNav.Controls.Add(this.BtnPeriodos);
             this.PnlNav.Controls.Add(this.BtnNomina);
             this.PnlNav.Controls.Add(this.LblSeccionPrincipal);
@@ -1136,6 +1144,10 @@
         private System.Windows.Forms.Button BtnCfdi;
         private System.Windows.Forms.Label LblSeccionDocumentos;
         private System.Windows.Forms.Button BtnDepartamentos;
+        private System.Windows.Forms.Button BtnCentrosCosto;
+        private System.Windows.Forms.Button BtnPtu;
+        private System.Windows.Forms.Button BtnAjusteAnual;
+        private System.Windows.Forms.Button BtnPermisos;
         private System.Windows.Forms.Button BtnPuestos;
         private System.Windows.Forms.Button BtnEmpleados;
         private System.Windows.Forms.Button BtnEmpresa;

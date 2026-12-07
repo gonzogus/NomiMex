@@ -132,7 +132,7 @@ namespace NomiMex.Datos
         /// aguinaldo, prima vacacional, prima de antigüedad e indemnización): no viajan como línea de incidencia del recibo.
         /// </summary>
         internal const string NoCalculadoPorMotor =
-            "NOT (c.TipoConcepto = 'P' AND c.ClaveSAT IN ('019','020','002','021','022','025'))";
+            "NOT (c.TipoConcepto = 'P' AND c.ClaveSAT IN ('019','020','002','003','021','022','025'))";
 
         private const string ConsultaConceptosPeriodo =
             "SELECT i.IdIncidencia, i.IdPeriodo, i.IdEmpleado, i.IdConceptoSAT, i.CantidadOValor, i.ImporteCalculado, i.EsPermanente, i.Observaciones, " +
@@ -294,12 +294,18 @@ namespace NomiMex.Datos
             });
         }
 
+        /// <summary>Inicio de las observaciones de las incidencias que registran los módulos de PTU y de ajuste anual.</summary>
+        public const string PrefijoPtu = "PTU del ejercicio ";
+        public const string PrefijoAjusteAnual = "Ajuste anual de ISR ";
+
         private const string ConsultaPrestacionRelacionada =
             "SELECT CASE WHEN EXISTS (SELECT 1 FROM dbo.ProcVacacionesPeriodo v WHERE v.IncidenciaId=i.IdIncidencia) " +
             "OR (c.TipoConcepto='P' AND c.ClaveSAT='021' AND i.Observaciones LIKE N'Vacaciones del %') THEN 'VACACIONES' " +
             "WHEN c.TipoConcepto='P' AND c.ClaveSAT='002' AND EXISTS " +
             "(SELECT 1 FROM dbo.ProcAguinaldo a JOIN dbo.ProcPeriodoNomina p ON p.EjercicioId=a.EjercicioId " +
-            "WHERE p.PeriodoId=i.IdPeriodo AND a.EmpleadoId=i.IdEmpleado) THEN 'AGUINALDO' END " +
+            "WHERE p.PeriodoId=i.IdPeriodo AND a.EmpleadoId=i.IdEmpleado) THEN 'AGUINALDO' " +
+            "WHEN c.TipoConcepto='P' AND c.ClaveSAT='003' AND i.Observaciones LIKE N'" + PrefijoPtu + "%' THEN 'PTU' " +
+            "WHEN c.TipoConcepto IN ('D','O') AND c.ClaveSAT IN ('101','004') AND i.Observaciones LIKE N'" + PrefijoAjusteAnual + "%' THEN 'AJUSTE' END " +
             "FROM dbo.ProcIncidencias i JOIN dbo.CatConcepto c ON c.ConceptoId=i.IdConceptoSAT " +
             "WHERE i.IdIncidencia=@Id AND i.IdPeriodo=@Periodo AND i.IdEmpleado=@Empleado";
 
@@ -321,6 +327,9 @@ namespace NomiMex.Datos
                     throw new ExcepcionDatos("No se puede quitar esta prima desde conceptos: puede estar vinculada al saldo de vacaciones. Revise el goce registrado.", 50000, true, null);
                 if (Equals(prestacion, "AGUINALDO"))
                     throw new ExcepcionDatos("No se puede quitar este concepto: existe un aguinaldo anual registrado. Puede recalcularlo en el mismo periodo.", 50000, true, null);
+                if (Equals(prestacion, "PTU") || Equals(prestacion, "AJUSTE"))
+                    throw new ExcepcionDatos("Este concepto lo envió el módulo de " + (Equals(prestacion, "PTU") ? "PTU" : "ajuste anual de ISR") +
+                        "; retírelo desde ese módulo para que su registro quede consistente.", 50000, true, null);
                 int filas = AccesoDatos.EjecutarComando(cn, tx,
                     "DELETE dbo.ProcIncidencias WHERE IdIncidencia = @Id AND IdPeriodo = @Periodo AND IdEmpleado = @Empleado AND FechaIncidencia IS NULL AND Estatus = 'ACTIVA'",
                     AccesoDatos.Parametro("@Id", incidenciaId), AccesoDatos.Parametro("@Periodo", periodoId),

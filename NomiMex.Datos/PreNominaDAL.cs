@@ -743,7 +743,7 @@ namespace NomiMex.Datos
                 antes.DiasVacacionesPeriodo != actual.DiasVacacionesPeriodo ||
                 antes.DiasAntiguedad != actual.DiasAntiguedad ||
                 antes.DiasIndemnizacion != actual.DiasIndemnizacion ||
-                antes.Bonos != actual.Bonos || antes.Descuentos != actual.Descuentos ||
+                antes.Bonos != actual.Bonos || antes.Descuentos != actual.Descuentos || antes.ImportePTU != actual.ImportePTU ||
                 !pre.ExclusionesCalculo.SetEquals(excluidos ?? new HashSet<string>()))
                 throw new ExcepcionDatos("Las incidencias o exclusiones cambiaron mientras se calculaba el recibo. Recargue el periodo e intente nuevamente.", 50000, true, null);
         }

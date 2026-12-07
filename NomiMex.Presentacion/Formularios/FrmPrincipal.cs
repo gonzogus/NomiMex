@@ -151,15 +151,18 @@ namespace NomiMex.Presentacion.Formularios
             // Módulo Principal (a la mano)
             BtnNomina.Visible = accesoNomina;
             BtnPeriodos.Visible = accesoPeriodos;
-            LblSeccionPrincipal.Visible = BtnNomina.Visible || BtnPeriodos.Visible;
+            BtnPtu.Visible = accesoNomina;
+            BtnAjusteAnual.Visible = accesoNomina;
+            LblSeccionPrincipal.Visible = BtnNomina.Visible || BtnPeriodos.Visible || BtnPtu.Visible;
 
             // Catálogos (sin Estados)
             BtnEmpresa.Visible = ControlAcceso.PuedeAcceder(ModuloSistema.Empresa);
             BtnEmpleados.Visible = accesoEmpleados;
             BtnPuestos.Visible = ControlAcceso.PuedeAcceder(ModuloSistema.Puestos);
             BtnDepartamentos.Visible = ControlAcceso.PuedeAcceder(ModuloSistema.Departamentos);
+            BtnCentrosCosto.Visible = ControlAcceso.PuedeAcceder(ModuloSistema.CentrosCosto);
             LblSeccionCatalogos.Visible = BtnEmpresa.Visible || BtnEmpleados.Visible || BtnPuestos.Visible ||
-                                          BtnDepartamentos.Visible;
+                                          BtnDepartamentos.Visible || BtnCentrosCosto.Visible;
 
             // Documentos
             BtnRecibos.Visible = accesoRecibos;
@@ -172,6 +175,7 @@ namespace NomiMex.Presentacion.Formularios
 
             // Administración y Configuración
             BtnUsuarios.Visible = ControlAcceso.PuedeAcceder(ModuloSistema.Usuarios);
+            BtnPermisos.Visible = BtnUsuarios.Visible;
             LblSeccionAdministracion.Visible = BtnUsuarios.Visible;
 
             BtnCatalogosSat.Visible = ControlAcceso.PuedeAcceder(ModuloSistema.Configuracion);
@@ -198,6 +202,8 @@ namespace NomiMex.Presentacion.Formularios
             BtnCerrarEmpresa.Enabled = hayEmpresa;
             BtnNomina.Enabled = hayEmpresa;
             BtnPeriodos.Enabled = hayEmpresa;
+            BtnPtu.Enabled = hayEmpresa;
+            BtnAjusteAnual.Enabled = hayEmpresa;
             BtnEmpleados.Enabled = hayEmpresa;
             BtnPuestos.Enabled = hayEmpresa;
             BtnDepartamentos.Enabled = hayEmpresa;
@@ -448,6 +454,30 @@ namespace NomiMex.Presentacion.Formularios
         {
             try { AbrirFormulario(new FrmCatDepartamentos(), "Catálogo de departamentos", BtnDepartamentos); }
             catch (Exception ex) { Mensajes.Mostrar(ex, "Departamentos"); }
+        }
+
+        private void BtnCentrosCosto_Click(object sender, EventArgs e)
+        {
+            try { AbrirFormulario(new FrmCatCentrosCosto(), "Catálogo de centros de costo", BtnCentrosCosto, false); }
+            catch (Exception ex) { Mensajes.Mostrar(ex, "Centros de costo"); }
+        }
+
+        private void BtnPtu_Click(object sender, EventArgs e)
+        {
+            try { AbrirFormulario(new FrmPtu(), "Reparto de PTU", BtnPtu); }
+            catch (Exception ex) { Mensajes.Mostrar(ex, "Reparto de PTU"); }
+        }
+
+        private void BtnAjusteAnual_Click(object sender, EventArgs e)
+        {
+            try { AbrirFormulario(new FrmAjusteAnual(), "Ajuste anual de ISR", BtnAjusteAnual); }
+            catch (Exception ex) { Mensajes.Mostrar(ex, "Ajuste anual de ISR"); }
+        }
+
+        private void BtnPermisos_Click(object sender, EventArgs e)
+        {
+            try { AbrirFormulario(new FrmRolesPermisos(), "Permisos por rol", BtnPermisos, false); }
+            catch (Exception ex) { Mensajes.Mostrar(ex, "Permisos por rol"); }
         }
 
 

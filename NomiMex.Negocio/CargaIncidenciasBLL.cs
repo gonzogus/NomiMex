@@ -36,15 +36,34 @@ namespace NomiMex.Negocio
         /// <summary>Plantilla CSV (UTF-8) con encabezados y renglones de ejemplo.</summary>
         public static string GenerarPlantilla(PeriodoResumen periodo)
         {
-            string fecha = (periodo != null ? periodo.FechaInicio : DateTime.Today).ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
             var sb = new StringBuilder();
             sb.AppendLine(string.Join(",", Encabezados));
-            sb.AppendLine("E001,I,020," + fecha + ",1,Falta injustificada");
-            sb.AppendLine("E001,I,019," + fecha + ",2,Horas extra");
-            sb.AppendLine("E002,I,INC02," + fecha + ",3,Incapacidad por enfermedad general");
-            sb.AppendLine("E002,P,038,,500,Bono de productividad");
-            sb.AppendLine("E003,D,004,,250,Descuento por faltante de caja");
+            foreach (object[] r in RenglonesEjemplo(periodo))
+                sb.AppendLine(string.Join(",", r.Select(v => Convert.ToString(v, CultureInfo.InvariantCulture))));
             return sb.ToString();
+        }
+
+        /// <summary>Guarda la plantilla en Excel (.xlsx) o, si la extensión es .csv, en CSV.</summary>
+        public static void GuardarPlantilla(string ruta, PeriodoResumen periodo)
+        {
+            if (string.Equals(Path.GetExtension(ruta), ".csv", StringComparison.OrdinalIgnoreCase))
+                File.WriteAllText(ruta, GenerarPlantilla(periodo), new UTF8Encoding(true));
+            else
+                GeneradorXlsx.Guardar(ruta, "Incidencias", null, Encabezados, RenglonesEjemplo(periodo));
+        }
+
+        // La fecha va como texto dd/MM/yyyy para que Excel no la convierta según la configuración regional.
+        private static List<object[]> RenglonesEjemplo(PeriodoResumen periodo)
+        {
+            string fecha = (periodo != null ? periodo.FechaInicio : DateTime.Today).ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
+            return new List<object[]>
+            {
+                new object[] { "E001", "I", "020", fecha, 1m, "Falta injustificada" },
+                new object[] { "E001", "I", "019", fecha, 2m, "Horas extra" },
+                new object[] { "E002", "I", "INC02", fecha, 3m, "Incapacidad por enfermedad general" },
+                new object[] { "E002", "P", "038", "", 500m, "Bono de productividad" },
+                new object[] { "E003", "D", "004", "", 250m, "Descuento por faltante de caja" }
+            };
         }
 
         /// <summary>Claves que se pueden usar en el archivo, para mostrarlas como referencia.</summary>

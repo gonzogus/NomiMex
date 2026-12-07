@@ -122,6 +122,8 @@
             this.CmbPuesto = new System.Windows.Forms.ComboBox();
             this.LblPuesto = new System.Windows.Forms.Label();
             this.CmbDepartamento = new System.Windows.Forms.ComboBox();
+            this.CmbCentroCosto = new System.Windows.Forms.ComboBox();
+            this.LblCentroCosto = new System.Windows.Forms.Label();
             this.LblDepartamento = new System.Windows.Forms.Label();
             this.DtpFechaInicioContrato = new System.Windows.Forms.DateTimePicker();
             this.LblFechaInicioContrato = new System.Windows.Forms.Label();
@@ -870,6 +872,8 @@
             // 
             this.TabContrato.AutoScroll = true;
             this.TabContrato.BackColor = System.Drawing.Color.White;
+            this.TabContrato.Controls.Add(this.CmbCentroCosto);
+            this.TabContrato.Controls.Add(this.LblCentroCosto);
             this.TabContrato.Controls.Add(this.CmbTurno);
             this.TabContrato.Controls.Add(this.LblTurno);
             this.TabContrato.Controls.Add(this.BtnCatalogoTurnos);
@@ -915,6 +919,24 @@
             this.LblTurno.Name = "LblTurno";
             this.LblTurno.Text = "Turno (opcional)";
             this.LblTurno.TabIndex = 19;
+            //
+            // CmbCentroCosto
+            //
+            this.CmbCentroCosto.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.CmbCentroCosto.FormattingEnabled = true;
+            this.CmbCentroCosto.Location = new System.Drawing.Point(15, 254);
+            this.CmbCentroCosto.Name = "CmbCentroCosto";
+            this.CmbCentroCosto.Size = new System.Drawing.Size(265, 23);
+            this.CmbCentroCosto.TabIndex = 23;
+            //
+            // LblCentroCosto
+            //
+            this.LblCentroCosto.AutoSize = true;
+            this.LblCentroCosto.Location = new System.Drawing.Point(15, 234);
+            this.LblCentroCosto.Name = "LblCentroCosto";
+            this.LblCentroCosto.Size = new System.Drawing.Size(150, 15);
+            this.LblCentroCosto.TabIndex = 22;
+            this.LblCentroCosto.Text = "Centro de costo (opcional)";
             //
             // BtnCatalogoTurnos
             //
@@ -1921,6 +1943,8 @@
         private System.Windows.Forms.ComboBox CmbPuesto;
         private System.Windows.Forms.Label LblPuesto;
         private System.Windows.Forms.ComboBox CmbDepartamento;
+        private System.Windows.Forms.ComboBox CmbCentroCosto;
+        private System.Windows.Forms.Label LblCentroCosto;
         private System.Windows.Forms.Label LblDepartamento;
         private System.Windows.Forms.DateTimePicker DtpFechaInicioContrato;
         private System.Windows.Forms.Label LblFechaInicioContrato;

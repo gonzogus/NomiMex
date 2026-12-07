@@ -400,19 +400,20 @@ namespace NomiMex.Datos
 
             AccesoDatos.EjecutarComando(cn, tx,
                 "IF EXISTS (SELECT 1 FROM dbo.DocContratoEmpleado WHERE EmpleadoId = @Id AND Activo = 1) " +
-                "UPDATE dbo.DocContratoEmpleado SET TipoContratoId = @TipoContrato, DepartamentoId = @Depto, PuestoId = @Puesto, " +
+                "UPDATE dbo.DocContratoEmpleado SET TipoContratoId = @TipoContrato, DepartamentoId = @Depto, PuestoId = @Puesto, CentroCostoId = @CentroCosto, " +
                 "TipoJornadaId = @Jornada, PeriodicidadPagoId = @Periodicidad, " +
                 "TipoRegimenId = @Regimen, SalarioBaseCotizacion = @SBC, SalarioDiarioIntegrado = @SDI, ZonaSMG = @Zona, " +
                 "DiasLaboradosSemana = @DiasSemana, " +
                 "FechaInicio = @Inicio, FechaFin = NULL WHERE EmpleadoId = @Id AND Activo = 1 " +
-                "ELSE INSERT INTO dbo.DocContratoEmpleado (EmpleadoId, TipoContratoId, DepartamentoId, PuestoId, TipoJornadaId, " +
+                "ELSE INSERT INTO dbo.DocContratoEmpleado (EmpleadoId, TipoContratoId, DepartamentoId, PuestoId, CentroCostoId, TipoJornadaId, " +
                 "PeriodicidadPagoId, TipoRegimenId, SalarioBaseCotizacion, SalarioDiarioIntegrado, ZonaSMG, DiasLaboradosSemana, FechaInicio, Activo) " +
-                "VALUES (@Id, @TipoContrato, @Depto, @Puesto, @Jornada, @Periodicidad, " +
+                "VALUES (@Id, @TipoContrato, @Depto, @Puesto, @CentroCosto, @Jornada, @Periodicidad, " +
                 "@Regimen, @SBC, @SDI, @Zona, @DiasSemana, @Inicio, 1)",
                 AccesoDatos.Parametro("@Id", empleadoId),
                 AccesoDatos.Parametro("@TipoContrato", c.TipoContratoId),
                 AccesoDatos.ParametroEntero("@Depto", c.DepartamentoId),
                 AccesoDatos.ParametroEntero("@Puesto", c.PuestoId),
+                AccesoDatos.ParametroEntero("@CentroCosto", c.CentroCostoId),
                 AccesoDatos.Parametro("@Periodicidad", c.PeriodicidadPagoId),
                 AccesoDatos.Parametro("@Jornada", c.TipoJornadaId),
                 AccesoDatos.Parametro("@Regimen", c.TipoRegimenId),

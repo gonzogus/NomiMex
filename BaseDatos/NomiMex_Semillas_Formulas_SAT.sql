@@ -17,7 +17,7 @@
 --   - Operadores: + - * / y paréntesis; comparaciones < <= > >= = <> (valen 1 si se cumplen, 0 si no).
 --   - Funciones: SI(condición, valor_si, valor_no), MIN, MAX, REDONDEAR(valor, decimales), ABS, Y, O, NO.
 --   - Tablas fiscales del ejercicio: TARIFA_ISR(base_mensual), SUBSIDIO_EMPLEO(base_mensual),
---     SUBSIDIO_ENTREGABLE(base_mensual), CUOTA_IMSS_OBRERA(sbc, días).
+--     SUBSIDIO_ENTREGABLE(base_mensual), CUOTA_IMSS_OBRERA(sbc, días) y, en el ajuste anual, TARIFA_ISR_ANUAL(base_anual).
 --   - Cualquier parámetro activo de RelParametroCalculo se usa por su nombre: @TOPE_UMA_EXENCION_SEPARACION.
 --   - Datos que el sistema pone por trabajador y periodo (no pueden usarse como nombre de fórmula):
 --       Periodo:     DIAS_PERIODO, DIAS_CALENDARIO_PERIODO, DESCANSOS, FESTIVOS_PERIODO, ES_ESPECIAL, ES_MENSUAL, ANIO_CALCULO, MES_CALCULO
@@ -30,7 +30,7 @@
 --                    TOPE_UMA_PRIMA_VACACIONAL
 --       Capturado:   DIAS_DESCONTADOS, HORAS_EXTRA_CAPTURADAS, HORAS_EXTRA_TRIPLES_CAPTURADAS, DIAS_FESTIVOS_LABORADOS,
 --                    DIAS_PRIMA_DOMINICAL, BONOS, DESCUENTOS, DIAS_AGUINALDO, DIAS_PRIMA_VACACIONAL, DIAS_VACACIONES_PERIODO,
---                    DIAS_ANTIGUEDAD, DIAS_INDEMNIZACION, CONCEPTOS_GRAVADOS, CONCEPTOS_EXENTOS,
+--                    DIAS_ANTIGUEDAD, DIAS_INDEMNIZACION, PTU_CAPTURADA, CONCEPTOS_GRAVADOS, CONCEPTOS_EXENTOS,
 --                    CONCEPTOS_DEDUCCIONES
 --       Totales:     PERCEPCIONES_GRAVADAS, PERCEPCIONES_EXENTAS (suma de los renglones de percepción del recibo
 --                    más los conceptos capturados; es la base del ISR)
@@ -53,6 +53,14 @@
 --     DIAS_INDEMNIZACION vale FINIQUITO_DIAS_INDEMNIZACION, DIAS_AGUINALDO vale FINIQUITO_DIAS_AGUINALDO,
 --     DIAS_PRIMA_VACACIONAL vale FINIQUITO_DIAS_VACACIONES, ANIOS_SERVICIO vale FINIQUITO_ANIOS_EXENCION,
 --     PERCEPCIONES_GRAVADAS vale FINIQUITO_GRAVADO_ORDINARIO y ES_ESPECIAL vale 1.
+--   - Módulo de PTU: al preparar la base calcula PTU_DIAS_COMPUTABLES, PTU_SALARIO_BASE, PTU_TOPE_INDIVIDUAL y
+--     PTU_ELEGIBLE con SD, DIAS_RELACION_EJERCICIO (días con relación laboral en el ejercicio), FALTAS_EJERCICIO y
+--     PTU_PROMEDIO_3_ANIOS. Al repartir recibe la base validada (PTU_DIAS, PTU_SALARIO, PTU_TOPE, PTU_ELEGIBLE_BASE),
+--     PTU_MONTO_REPARTIR, PTU_SUMA_DIAS y PTU_SUMA_SALARIOS y calcula PTU_MONTO, PTU_EXENTO, PTU_GRAVADO, ISR y PTU_NETO;
+--     ahí PTU_CAPTURADA vale PTU_MONTO, PERCEPCIONES_GRAVADAS vale PTU_GRAVADO y ES_ESPECIAL vale 1.
+--   - Módulo de Ajuste anual de ISR: recibe BASE_GRAVADA_ANUAL, ISR_RETENIDO_ANUAL y SUBSIDIO_ENTREGADO_ANUAL
+--     (acumulados mensuales de los periodos cerrados), INGRESOS_ANUALES, INICIO_ANTES_EJERCICIO y ACTIVO_DICIEMBRE, y
+--     calcula AJUSTE_ANUAL_APLICA, ISR_ANUAL, AJUSTE_ANUAL_A_CARGO y AJUSTE_ANUAL_A_FAVOR con la tarifa anual.
 --   - Integración salarial (alta y modificación de salario): las fórmulas INTEGRACION_* calculan el factor de
 --     integración y el SDI con SD, UMA, DIAS_AGUINALDO_POLITICA, PORCENTAJE_PRIMA_VACACIONAL_POLITICA y
 --     DIAS_VACACIONES_ANIO; el SBC se topa con TOPE_UMA_SBC.
@@ -398,10 +406,6 @@ VALUES
     (@TipoArit, N'Exención separación e indemnización',
      N'Exención fiscal por separación (LISR Art. 93-XIII): 90 UMA por año de servicio',
      N'@DIAS * @UMA * @TOPE_UMA', N'DIAS,UMA,TOPE_UMA', 1),
-
-    (@TipoArit, N'Exención PTU',
-     N'Exención fiscal de PTU (LISR Art. 93-XIV): hasta 15 UMA diarias',
-     N'@UMA * @TOPE_UMA', N'UMA,TOPE_UMA', 1),
 
     (@TipoArit, N'Días de descanso laborados',
      N'Descanso semanal laborado (LFT Art. 73 / SAT 054): días x salario diario x factor adicional (2x)',
@@ -788,7 +792,65 @@ FROM (VALUES
      N'SI(@ES_ESPECIAL = 1, 0, REDONDEAR(@PRESTAMOS_ABONO, 4))'),
     (N'OTROS_DESCUENTOS',
      N'Descuentos capturados como incidencia',
-     N'@DESCUENTOS')
+     N'@DESCUENTOS'),
+
+    -- === PARTICIPACIÓN DE LOS TRABAJADORES EN LAS UTILIDADES (PTU) ===
+    -- Recibo: el importe llega como incidencia del concepto 003 (módulo de PTU o captura directa)
+    (N'PTU',
+     N'PTU pagada en el periodo (incidencia del concepto 003)',
+     N'@PTU_CAPTURADA'),
+    (N'PTU_TOPE_EXENTO',
+     N'Exención de la PTU (LISR Art. 93-XIV): 15 UMA',
+     N'REDONDEAR(@TOPE_UMA_PTU * @UMA, 4)'),
+    (N'PTU_EXENTO',
+     N'Parte exenta de la PTU',
+     N'MIN(@PTU, @PTU_TOPE_EXENTO)'),
+    (N'PTU_GRAVADO',
+     N'Parte gravada de la PTU',
+     N'@PTU - @PTU_EXENTO'),
+    -- Módulo de PTU, base de cada trabajador (LFT Arts. 123, 124 y 127)
+    (N'PTU_DIAS_COMPUTABLES',
+     N'Días trabajados en el ejercicio: días con relación laboral menos faltas (LFT Art. 123)',
+     N'MAX(@DIAS_RELACION_EJERCICIO - @FALTAS_EJERCICIO, 0)'),
+    (N'PTU_SALARIO_BASE',
+     N'Salario base del reparto: cuota diaria por días trabajados, sin prestaciones (LFT Art. 124)',
+     N'REDONDEAR(@SD * @PTU_DIAS_COMPUTABLES, 2)'),
+    (N'PTU_TOPE_INDIVIDUAL',
+     N'Tope: tres meses de salario o el promedio de PTU de los últimos tres años, lo que más favorezca (LFT Art. 127-VIII)',
+     N'MAX(REDONDEAR(@SD * @PTU_DIAS_TOPE_SALARIO, 2), @PTU_PROMEDIO_3_ANIOS)'),
+    (N'PTU_ELEGIBLE',
+     N'Participa si trabajó al menos los días mínimos del ejercicio (LFT Art. 127-VII, eventuales: 60 días)',
+     N'SI(@PTU_DIAS_COMPUTABLES >= @PTU_DIAS_MINIMOS, 1, 0)'),
+    -- Módulo de PTU, reparto: la mitad por días y la mitad por salarios (LFT Art. 123)
+    (N'PTU_REPARTO_DIAS',
+     N'Parte de la PTU que se reparte por días trabajados',
+     N'SI(Y(@PTU_ELEGIBLE_BASE = 1, @PTU_SUMA_DIAS > 0), REDONDEAR(@PTU_MONTO_REPARTIR * @PORCENTAJE_PTU_DIAS / 100 / @PTU_SUMA_DIAS * @PTU_DIAS, 2), 0)'),
+    (N'PTU_REPARTO_SALARIO',
+     N'Parte de la PTU que se reparte en proporción a los salarios',
+     N'SI(Y(@PTU_ELEGIBLE_BASE = 1, @PTU_SUMA_SALARIOS > 0), REDONDEAR(@PTU_MONTO_REPARTIR * (100 - @PORCENTAJE_PTU_DIAS) / 100 / @PTU_SUMA_SALARIOS * @PTU_SALARIO, 2), 0)'),
+    (N'PTU_MONTO',
+     N'PTU del trabajador con el tope individual; el excedente se suma al reparto del año siguiente (LFT Art. 127-VIII)',
+     N'MIN(@PTU_REPARTO_DIAS + @PTU_REPARTO_SALARIO, @PTU_TOPE)'),
+    (N'PTU_NETO',
+     N'PTU neta estimada si se paga sola en un periodo extraordinario',
+     N'REDONDEAR(@PTU_EXENTO, 2) + REDONDEAR(@PTU_GRAVADO, 2) - @ISR'),
+
+    -- === AJUSTE ANUAL DE ISR (LISR Art. 97) ===
+    (N'AJUSTE_ANUAL_APLICA',
+     N'El patrón calcula el ajuste si el trabajador laboró desde el 1 de enero y hasta diciembre, no rebasó el tope de ingresos y no se le excluyó',
+     N'SI(Y(@INICIO_ANTES_EJERCICIO = 1, @ACTIVO_DICIEMBRE = 1, @INGRESOS_ANUALES <= @TOPE_INGRESOS_AJUSTE_ANUAL, @AJUSTE_ANUAL_EXCLUIR = 0, @BASE_GRAVADA_ANUAL > 0), 1, 0)'),
+    (N'ISR_ANUAL',
+     N'ISR del ejercicio con la tarifa anual (LISR Art. 152) sobre los ingresos gravados del año',
+     N'REDONDEAR(TARIFA_ISR_ANUAL(@BASE_GRAVADA_ANUAL), 2)'),
+    (N'AJUSTE_ANUAL_DIFERENCIA',
+     N'ISR del ejercicio menos el ISR retenido en el año',
+     N'REDONDEAR(@ISR_ANUAL - @ISR_RETENIDO_ANUAL, 2)'),
+    (N'AJUSTE_ANUAL_A_CARGO',
+     N'Diferencia a cargo del trabajador: se retiene como ISR del ejercicio anterior (deducción 101)',
+     N'SI(@AJUSTE_ANUAL_APLICA = 1, MAX(@AJUSTE_ANUAL_DIFERENCIA, 0), 0)'),
+    (N'AJUSTE_ANUAL_A_FAVOR',
+     N'Saldo a favor del trabajador: se compensa como otro pago 004',
+     N'SI(@AJUSTE_ANUAL_APLICA = 1, MAX(-@AJUSTE_ANUAL_DIFERENCIA, 0), 0)')
 ) v (Nombre, Descripcion, Expresion);
 GO
 
@@ -820,7 +882,8 @@ FROM (VALUES
     -- Percepciones ('P'). Las fórmulas en MAYÚSCULAS son las del motor del recibo.
     ('002', 'P', N'AGUINALDO',                               1),
     ('002', 'P', N'AGUINALDO_EXENTO',                        2),
-    ('003', 'P', N'Exención PTU',                            2),
+    ('003', 'P', N'PTU',                                     1),
+    ('003', 'P', N'PTU_EXENTO',                              2),
     ('005', 'P', N'Fondo de ahorro aportación patronal',     1),
     ('005', 'P', N'Tope exento fondo de ahorro SMG',         2),
     ('006', 'P', N'Caja de ahorro aportación patronal',      1),
@@ -885,6 +948,7 @@ FROM (VALUES
     ( 40, 'P', '019', N'Horas Extra Triples',                                   N'HORAS_EXTRA_TRIPLES_IMPORTE', NULL,                         N'HORAS_EXTRA_TRIPLES',     N'HE_TRIPLE'),
     ( 50, 'P', '020', N'Prima Dominical',                                       N'PRIMA_DOMINICAL',             N'PRIMA_DOMINICAL_EXENTO',    N'DIAS_PRIMA_DOMINICAL',    N'PRIMA_DOM'),
     ( 60, 'P', '002', N'Gratificación Anual (Aguinaldo)',                       N'AGUINALDO',                   N'AGUINALDO_EXENTO',          N'DIAS_AGUINALDO',          NULL),
+    ( 65, 'P', '003', N'Participación de los Trabajadores en las Utilidades',   N'PTU',                         N'PTU_EXENTO',                NULL,                       NULL),
     ( 70, 'P', '021', N'Prima Vacacional',                                      N'PRIMA_VACACIONAL',            N'PRIMA_VACACIONAL_EXENTO',   N'DIAS_PRIMA_VACACIONAL',   NULL),
     ( 80, 'P', '022', N'Prima de Antigüedad',                                   N'PRIMA_ANTIGUEDAD',            N'PRIMA_ANTIGUEDAD_EXENTO',   N'DIAS_ANTIGUEDAD',         NULL),
     ( 90, 'P', '025', N'Indemnizaciones',                                       N'INDEMNIZACION',               N'INDEMNIZACION_EXENTO',      N'DIAS_INDEMNIZACION',      NULL),
@@ -902,7 +966,7 @@ FROM (VALUES
 JOIN dbo.CatConcepto c
   ON c.ClaveSAT = r.ClaveSAT AND c.TipoConcepto = r.TipoConcepto;
 
-IF (SELECT COUNT(*) FROM dbo.CatReciboRenglon) <> 19
+IF (SELECT COUNT(*) FROM dbo.CatReciboRenglon) <> 20
     THROW 51060, 'No se pudieron sembrar todos los renglones del recibo: falta algún concepto SAT en CatConcepto.', 1;
 GO
 
@@ -941,6 +1005,16 @@ SET EsIncidencia = 1, FormaCalculo = ISNULL(FormaCalculo, 'MONTO_FIJO')
 WHERE TipoConcepto IN ('P','D')
   AND EsBase = 0
   AND EsIncidencia = 0;
+
+-- PTU (003): importe que envía el módulo de PTU; el renglón del recibo separa la parte exenta (15 UMA)
+UPDATE dbo.CatConcepto
+SET EsIncidencia = 1, FormaCalculo = 'MONTO_FIJO', ClaveUnidadSAT = N'ACT'
+WHERE TipoConcepto = 'P' AND ClaveSAT = '003';
+
+-- Saldo a favor del ajuste anual (otro pago 004): lo registra el módulo de ajuste anual como importe fijo
+UPDATE dbo.CatConcepto
+SET EsIncidencia = 1, FormaCalculo = 'MONTO_FIJO', ClaveUnidadSAT = N'ACT'
+WHERE TipoConcepto = 'O' AND ClaveSAT = '004';
 
 -- Días de descanso y festivos laborados (SAT 054 y 055 - vigentes 2026, 100% gravados)
 UPDATE dbo.CatConcepto
@@ -997,7 +1071,12 @@ FROM (VALUES
     ('PORCENTAJE_BONO_PRODUCTIVIDAD',  CAST(10.00 AS DECIMAL(18,6))), -- Configurable por empresa
     ('PORCENTAJE_CUOTA_SINDICAL',      CAST(2.00  AS DECIMAL(18,6))), -- Configurable por empresa
     ('PORCENTAJE_ALIMENTACION_IMSS',   CAST(20.00 AS DECIMAL(18,6))), -- LSS Art. 27-V (20% UMA)
-    ('PORCENTAJE_HABITACION_IMSS',     CAST(20.00 AS DECIMAL(18,6)))  -- LSS Art. 27-V (20% UMA)
+    ('PORCENTAJE_HABITACION_IMSS',     CAST(20.00 AS DECIMAL(18,6))), -- LSS Art. 27-V (20% UMA)
+    ('PTU_DIAS_MINIMOS',               CAST(60.00 AS DECIMAL(18,6))), -- LFT Art. 127-VII (eventuales)
+    ('PTU_DIAS_TOPE_SALARIO',          CAST(90.00 AS DECIMAL(18,6))), -- LFT Art. 127-VIII (tres meses de salario)
+    ('PORCENTAJE_PTU_DIAS',            CAST(50.00 AS DECIMAL(18,6))), -- LFT Art. 123 (mitad por días, mitad por salarios)
+    ('TOPE_INGRESOS_AJUSTE_ANUAL',     CAST(400000.00 AS DECIMAL(18,6))), -- LISR Art. 97 (ingresos que obligan a declarar)
+    ('AJUSTE_ANUAL_EXCLUIR',           CAST(0.00  AS DECIMAL(18,6)))  -- 1 por trabajador que presentará su propia declaración
 ) v (Nombre, Valor)
 WHERE NOT EXISTS (
     SELECT 1 FROM dbo.RelParametroCalculo p

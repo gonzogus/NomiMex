@@ -1063,7 +1063,7 @@ CREATE TABLE dbo.CatConcepto (
      OR (TipoConcepto = 'O' AND TipoOtroPagoId IS NOT NULL AND TipoPercepcionId IS NULL AND TipoDeduccionId IS NULL)
      OR (TipoConcepto = 'I' AND TipoPercepcionId IS NULL AND TipoDeduccionId IS NULL AND TipoOtroPagoId IS NULL)),
     CONSTRAINT CK_CatConcepto_FormaCalculo CHECK (FormaCalculo IS NULL OR FormaCalculo IN ('MONTO_FIJO','DIAS','HORAS','PORCENTAJE_SD')),
-    CONSTRAINT CK_CatConcepto_Incidencia CHECK (EsIncidencia = 0 OR (FormaCalculo IS NOT NULL AND FactorMultiplicador > 0 AND TipoConcepto IN ('P','D'))),
+    CONSTRAINT CK_CatConcepto_Incidencia CHECK (EsIncidencia = 0 OR (FormaCalculo IS NOT NULL AND FactorMultiplicador > 0 AND TipoConcepto IN ('P','D','O'))),
     CONSTRAINT CK_CatConcepto_Base CHECK (EsBase = 0 OR EsIncidencia = 0),
     CONSTRAINT CK_CatConcepto_FactorTope CHECK (FactorMultiplicador > 0 AND (TopeUMAAnual IS NULL OR TopeUMAAnual >= 0))
 );

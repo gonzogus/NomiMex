@@ -12,7 +12,8 @@ namespace NomiMex.Entidades.Constantes
         Nomina,
         Periodos,
         Recibos,
-        Configuracion
+        Configuracion,
+        CentrosCosto
     }
 
     /// <summary>Acciones que un rol puede ejecutar dentro de un módulo.</summary>

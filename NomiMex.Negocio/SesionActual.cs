@@ -1,5 +1,6 @@
 using NomiMex.Entidades.Catalogos;
 using NomiMex.Entidades.Seguridad;
+using System.Collections.Generic;
 
 namespace NomiMex.Negocio
 {
@@ -29,6 +30,11 @@ namespace NomiMex.Negocio
         {
             CerrarEmpresa();
             Usuario = sesion;
+        }
+
+        internal static void ActualizarPermisos(HashSet<string> permisos)
+        {
+            if (HaySesion) Usuario.Permisos = permisos;
         }
 
         internal static void SeleccionarEmpresa(CatEmpresa empresa)

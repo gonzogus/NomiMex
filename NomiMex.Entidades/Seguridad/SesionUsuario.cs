@@ -9,6 +9,7 @@ namespace NomiMex.Entidades.Seguridad
         public SesionUsuario()
         {
             Roles = new List<string>();
+            Permisos = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
         }
 
         public string Token { get; set; }
@@ -18,6 +19,8 @@ namespace NomiMex.Entidades.Seguridad
         public string Email { get; set; }
         public bool RequiereCambioPwd { get; set; }
         public List<string> Roles { get; set; }
+        /// <summary>Códigos de dbo.CatPermiso (MODULO.ACCION) que otorgan los roles activos del usuario (dbo.RelRolPermiso).</summary>
+        public HashSet<string> Permisos { get; set; }
 
         public string RolesTexto
         {

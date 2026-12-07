@@ -78,7 +78,8 @@ namespace NomiMex.Datos
                 "ISNULL(SUM(CASE WHEN c.ClaveSAT = '022' AND c.TipoConcepto = 'P' THEN i.CantidadOValor ELSE 0 END), 0) AS DiasAntiguedad, " +
                 "ISNULL(SUM(CASE WHEN c.ClaveSAT = '025' AND c.TipoConcepto = 'P' THEN i.CantidadOValor ELSE 0 END), 0) AS DiasIndemniz, " +
                 "ISNULL(SUM(CASE WHEN c.ClaveSAT = 'BONO' AND c.TipoConcepto = 'I' THEN i.CantidadOValor ELSE 0 END), 0) AS Bonos, " +
-                "ISNULL(SUM(CASE WHEN c.ClaveSAT = 'DESCUENTO' AND c.TipoConcepto = 'I' THEN i.CantidadOValor ELSE 0 END), 0) AS Descuentos " +
+                "ISNULL(SUM(CASE WHEN c.ClaveSAT = 'DESCUENTO' AND c.TipoConcepto = 'I' THEN i.CantidadOValor ELSE 0 END), 0) AS Descuentos, " +
+                "ISNULL(SUM(CASE WHEN c.ClaveSAT = '003' AND c.TipoConcepto = 'P' THEN i.ImporteCalculado ELSE 0 END), 0) AS ImportePTU " +
                 "FROM dbo.ProcIncidencias i INNER JOIN dbo.CatConcepto c ON c.ConceptoId = i.IdConceptoSAT " +
                 "WHERE i.IdPeriodo = @Id AND i.Estatus = 'ACTIVA' AND (@Empleado IS NULL OR i.IdEmpleado = @Empleado) " +
                 "AND (c.TipoConcepto = 'I' OR EXISTS (SELECT 1 FROM dbo.RelConceptoFormula rf WHERE rf.ConceptoId = c.ConceptoId AND rf.Activa = 1)) " +
@@ -116,7 +117,8 @@ namespace NomiMex.Datos
                     DiasAntiguedad = Fila.Obtener<decimal>(fila, "DiasAntiguedad"),
                     DiasIndemnizacion = Fila.Obtener<decimal>(fila, "DiasIndemniz"),
                     Bonos = Fila.Obtener<decimal>(fila, "Bonos"),
-                    Descuentos = Fila.Obtener<decimal>(fila, "Descuentos")
+                    Descuentos = Fila.Obtener<decimal>(fila, "Descuentos"),
+                    ImportePTU = Fila.Obtener<decimal>(fila, "ImportePTU")
                 };
             }
 

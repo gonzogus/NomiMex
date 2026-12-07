@@ -26,6 +26,7 @@ namespace NomiMex.Presentacion.Formularios
         private readonly EstadoBLL _estadoBll = new EstadoBLL();
         private readonly PuestoBLL _puestoBll = new PuestoBLL();
         private readonly DepartamentoBLL _departamentoBll = new DepartamentoBLL();
+        private readonly CentroCostoBLL _centroCostoBll = new CentroCostoBLL();
         private readonly TurnoBLL _turnoBll = new TurnoBLL();
         private readonly ConceptoIncidenciaBLL _incidenciaFijaBll = new ConceptoIncidenciaBLL();
 
@@ -37,6 +38,7 @@ namespace NomiMex.Presentacion.Formularios
         private int _empresaId;
         private List<ItemCatalogo> _puestosTodos = new List<ItemCatalogo>();
         private List<ItemCatalogo> _departamentosTodos = new List<ItemCatalogo>();
+        private List<ItemCatalogo> _centrosCostoTodos = new List<ItemCatalogo>();
         private List<ItemCatalogo> _turnosTodos = new List<ItemCatalogo>();
         private List<ItemCatalogo> _periodicidadesTodas = new List<ItemCatalogo>();
         private List<ItemCatalogo> _bancosTodos = new List<ItemCatalogo>();
@@ -109,6 +111,10 @@ namespace NomiMex.Presentacion.Formularios
                 : new List<ItemCatalogo>();
             AyudaCombos.CargarCatalogo(CmbPuesto, _puestosTodos.Where(p => !p.Descripcion.EndsWith("(inactivo)")));
             AyudaCombos.CargarCatalogo(CmbDepartamento, _departamentosTodos.Where(d => !d.Descripcion.EndsWith("(inactivo)")));
+            _centrosCostoTodos = _centroCostoBll.Listar(false)
+                .Select(c => new ItemCatalogo { Id = c.CentroCostoId, Clave = c.Clave, Descripcion = c.Descripcion + (c.Activo ? string.Empty : " (inactivo)") })
+                .ToList();
+            AyudaCombos.CargarCatalogo(CmbCentroCosto, _centrosCostoTodos.Where(c => !c.Descripcion.EndsWith("(inactivo)")));
         }
 
         private void CargarCombos()
@@ -314,6 +320,7 @@ namespace NomiMex.Presentacion.Formularios
             AyudaCombos.SeleccionarTexto(CmbZonaSMG, "GENERAL");
             DtpFechaInicioContrato.Value = DateTime.Today;
             AyudaCombos.SeleccionarId(CmbDepartamento, null);
+            AyudaCombos.SeleccionarId(CmbCentroCosto, null);
             AyudaCombos.SeleccionarId(CmbPuesto, null);
 
             DgvEmpleados.ClearSelection();
@@ -393,6 +400,7 @@ namespace NomiMex.Presentacion.Formularios
             CmbZonaSMG.Enabled = habilitar;
             DtpFechaInicioContrato.Enabled = habilitar;
             CmbDepartamento.Enabled = habilitar;
+            CmbCentroCosto.Enabled = habilitar;
             CmbPuesto.Enabled = habilitar;
             CmbDiasSemana.Enabled = habilitar;
             BtnDiasJornada.Enabled = habilitar;
@@ -471,6 +479,7 @@ namespace NomiMex.Presentacion.Formularios
             x.Contrato.DiasLaboradosSemana = AyudaCombos.Id(CmbDiasSemana);
             x.Contrato.FechaInicio = DtpFechaInicioContrato.Value.Date;
             x.Contrato.DepartamentoId = AyudaCombos.Id(CmbDepartamento);
+            x.Contrato.CentroCostoId = AyudaCombos.Id(CmbCentroCosto);
             x.Contrato.PuestoId = AyudaCombos.Id(CmbPuesto);
             return x;
         }
@@ -533,6 +542,8 @@ namespace NomiMex.Presentacion.Formularios
             AsegurarElemento(CmbPuesto, _puestosTodos, x.Contrato.PuestoId);
             AsegurarElemento(CmbDepartamento, _departamentosTodos, x.Contrato.DepartamentoId);
             AyudaCombos.SeleccionarId(CmbDepartamento, x.Contrato.DepartamentoId);
+            AsegurarElemento(CmbCentroCosto, _centrosCostoTodos, x.Contrato.CentroCostoId);
+            AyudaCombos.SeleccionarId(CmbCentroCosto, x.Contrato.CentroCostoId);
             AyudaCombos.SeleccionarId(CmbPuesto, x.Contrato.PuestoId);
 
             CargarIncidenciasFijas();

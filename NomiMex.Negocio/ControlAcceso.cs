@@ -1,70 +1,40 @@
 using NomiMex.Entidades.Constantes;
 using System;
-using System.Collections.Generic;
 using System.Linq;
 
 namespace NomiMex.Negocio
 {
     /// <summary>
-    /// Control de acceso por rol (CatRol). Define qué acciones puede ejecutar cada rol en cada módulo.
-    /// Los servicios de negocio lo invocan antes de escribir, de modo que la restricción no depende solo de la UI.
+    /// Control de acceso por rol. Los permisos se administran en la base de datos (dbo.CatPermiso y dbo.RelRolPermiso) y se
+    /// cargan en la sesión al iniciarla; cada permiso es un módulo y una acción (<see cref="CodigoPermiso"/>). El rol
+    /// SUPERADMIN siempre tiene acceso total para que la administración no pueda quedar bloqueada. Los servicios de
+    /// negocio lo invocan antes de escribir, de modo que la restricción no depende solo de la UI.
     /// </summary>
     public static class ControlAcceso
     {
-        private static readonly Dictionary<string, Dictionary<ModuloSistema, AccionSistema[]>> Matriz =
-            new Dictionary<string, Dictionary<ModuloSistema, AccionSistema[]>>();
-
-        private static readonly AccionSistema[] Lectura = { AccionSistema.Consultar };
-        private static readonly AccionSistema[] Edicion = { AccionSistema.Consultar, AccionSistema.Escribir };
-        private static readonly AccionSistema[] Todas =
+        /// <summary>Código del permiso en dbo.CatPermiso: MODULO.ACCION (por ejemplo, NOMINA.CALCULAR).</summary>
+        public static string CodigoPermiso(ModuloSistema modulo, AccionSistema accion)
         {
-            AccionSistema.Consultar, AccionSistema.Escribir, AccionSistema.Calcular, AccionSistema.Autorizar
-        };
+            return modulo.ToString().ToUpperInvariant() + "." + accion.ToString().ToUpperInvariant();
+        }
 
-        static ControlAcceso()
+        public static string DescripcionModulo(ModuloSistema modulo)
         {
-            Matriz[RolesSistema.SuperAdmin] = Enum.GetValues(typeof(ModuloSistema)).Cast<ModuloSistema>()
-                .ToDictionary(m => m, m => Todas);
-
-            Matriz[RolesSistema.RHNomina] = new Dictionary<ModuloSistema, AccionSistema[]>
+            switch (modulo)
             {
-                { ModuloSistema.Empresa, Lectura },
-                { ModuloSistema.Empleados, Edicion },
-                { ModuloSistema.Puestos, Edicion },
-                { ModuloSistema.Departamentos, Edicion },
-                { ModuloSistema.Estados, Edicion },
-                { ModuloSistema.Nomina, new[] { AccionSistema.Consultar, AccionSistema.Escribir, AccionSistema.Calcular } },
-                { ModuloSistema.Periodos, Edicion },
-                { ModuloSistema.Recibos, Lectura }
-            };
-
-            Matriz[RolesSistema.DirFinanzas] = new Dictionary<ModuloSistema, AccionSistema[]>
-            {
-                { ModuloSistema.Empresa, Lectura },
-                { ModuloSistema.Empleados, Lectura },
-                { ModuloSistema.Nomina, new[] { AccionSistema.Consultar, AccionSistema.Autorizar } },
-                { ModuloSistema.Periodos, Lectura },
-                { ModuloSistema.Recibos, Lectura }
-            };
-
-            Matriz[RolesSistema.Contabilidad] = new Dictionary<ModuloSistema, AccionSistema[]>
-            {
-                { ModuloSistema.Empresa, Lectura },
-                { ModuloSistema.Nomina, Lectura },
-                { ModuloSistema.Periodos, Lectura },
-                { ModuloSistema.Recibos, Lectura }
-            };
-
-            Matriz[RolesSistema.Consulta] = new Dictionary<ModuloSistema, AccionSistema[]>
-            {
-                { ModuloSistema.Empresa, Lectura },
-                { ModuloSistema.Empleados, Lectura },
-                { ModuloSistema.Puestos, Lectura },
-                { ModuloSistema.Departamentos, Lectura },
-                { ModuloSistema.Estados, Lectura },
-                { ModuloSistema.Periodos, Lectura },
-                { ModuloSistema.Recibos, Lectura }
-            };
+                case ModuloSistema.Empresa: return "Empresas, política empresarial y certificados";
+                case ModuloSistema.Empleados: return "Empleados, contratos, créditos, vacaciones y finiquitos";
+                case ModuloSistema.Puestos: return "Catálogo de puestos";
+                case ModuloSistema.Departamentos: return "Catálogo de departamentos";
+                case ModuloSistema.Estados: return "Entidades federativas";
+                case ModuloSistema.Usuarios: return "Usuarios, roles y permisos";
+                case ModuloSistema.Nomina: return "Prenómina, cálculo, cierre, PTU y ajuste anual";
+                case ModuloSistema.Periodos: return "Periodos y días festivos";
+                case ModuloSistema.Recibos: return "Recibos, reportes y CFDI";
+                case ModuloSistema.Configuracion: return "Configuración técnica, catálogos SAT y fórmulas";
+                case ModuloSistema.CentrosCosto: return "Catálogo de centros de costo";
+                default: return modulo.ToString();
+            }
         }
 
         public static bool Puede(ModuloSistema modulo, AccionSistema accion)
@@ -73,17 +43,11 @@ namespace NomiMex.Negocio
             {
                 return false;
             }
-
-            foreach (string rol in SesionActual.Usuario.Roles)
+            if (SesionActual.Usuario.Roles.Contains(RolesSistema.SuperAdmin, StringComparer.OrdinalIgnoreCase))
             {
-                Dictionary<ModuloSistema, AccionSistema[]> permisos;
-                AccionSistema[] acciones;
-                if (Matriz.TryGetValue(rol, out permisos) && permisos.TryGetValue(modulo, out acciones) && acciones.Contains(accion))
-                {
-                    return true;
-                }
+                return true;
             }
-            return false;
+            return SesionActual.Usuario.Permisos != null && SesionActual.Usuario.Permisos.Contains(CodigoPermiso(modulo, accion));
         }
 
         public static bool PuedeAcceder(ModuloSistema modulo)
@@ -100,4 +64,3 @@ namespace NomiMex.Negocio
         }
     }
 }
-

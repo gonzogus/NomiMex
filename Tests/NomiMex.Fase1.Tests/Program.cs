@@ -78,6 +78,9 @@ namespace NomiMex.Fase1.Tests
             Probar("Dígitos verificadores y coherencia de identificadores", IdentificadoresOficiales);
             Probar("Lectura de la carga masiva de incidencias", LecturaCargaIncidencias);
             Probar("Alertas automáticas de la prenómina", AlertasPrenomina);
+            Probar("Permisos por rol administrados en la base", PermisosPorRol);
+            Probar("Reparto de PTU con fórmulas y en el recibo", PtuConFormulas);
+            Probar("Ajuste anual de ISR con tarifa anual", AjusteAnualConFormulas);
             Probar("Cancelación segura de horas extra agrupadas", HorasExtraAgrupadas);
             Probar("Aviso de pago en otro ejercicio", AvisoPagoOtroEjercicio);
             Probar("Validación y permisos de turnos", ValidacionTurnos);
@@ -1876,20 +1879,21 @@ namespace NomiMex.Fase1.Tests
             {
                 EjecutarSql(cn,
                     "CREATE TABLE #Conceptos (ConceptoId int, ClaveSAT nvarchar(20), TipoConcepto char(1), DisminuyeDias bit, FormaCalculo nvarchar(20)); " +
-                    "CREATE TABLE #Incidencias (IdEmpleado int, IdPeriodo int, IdConceptoSAT int, CantidadOValor decimal(18,4), Estatus nvarchar(20)); " +
+                    "CREATE TABLE #Incidencias (IdEmpleado int, IdPeriodo int, IdConceptoSAT int, CantidadOValor decimal(18,4), Estatus nvarchar(20), ImporteCalculado decimal(18,2) DEFAULT 0); " +
                     "CREATE TABLE #Formulas (ConceptoId int, Activa bit); " +
                     "INSERT #Conceptos VALUES (1,'020','I',1,'DIAS'),(2,'006','I',1,'DIAS'),(3,'019','I',0,'HORAS')," +
                     "(4,'HE_TRIPLE','I',0,'HORAS'),(5,'DIAS_FESTIVOS','I',0,'DIAS'),(6,'PRIMA_DOM','I',0,'DIAS')," +
                     "(7,'BONO','I',0,'MONTO_FIJO'),(8,'DESCUENTO','I',0,'MONTO_FIJO'),(9,'019','P',0,'HORAS')," +
-                    "(10,'020','P',0,'DIAS'),(11,'002','P',0,'DIAS'),(12,'002','P',0,'DIAS'); " +
-                    "INSERT #Formulas VALUES (9,1),(10,1),(11,1); " +
-                    "INSERT #Incidencias VALUES (10,1,1,2,'ACTIVA'),(10,1,2,1,'ACTIVA'),(10,1,3,6,'ACTIVA')," +
+                    "(10,'020','P',0,'DIAS'),(11,'002','P',0,'DIAS'),(12,'002','P',0,'DIAS'),(13,'003','P',0,'MONTO_FIJO'); " +
+                    "INSERT #Formulas VALUES (9,1),(10,1),(11,1),(13,1); " +
+                    "INSERT #Incidencias VALUES (10,1,13,4800,'ACTIVA',4800); " +
+                    "INSERT #Incidencias (IdEmpleado, IdPeriodo, IdConceptoSAT, CantidadOValor, Estatus) VALUES (10,1,1,2,'ACTIVA'),(10,1,2,1,'ACTIVA'),(10,1,3,6,'ACTIVA')," +
                     "(10,1,4,2,'ACTIVA'),(10,1,5,1,'ACTIVA'),(10,1,6,2,'ACTIVA'),(10,1,7,300,'ACTIVA')," +
                     "(10,1,8,50,'ACTIVA'),(10,1,9,1,'ACTIVA'),(10,1,10,1,'ACTIVA'),(10,1,11,3,'ACTIVA')," +
                     "(10,1,12,8,'ACTIVA'),(10,1,1,99,'CANCELADA'),(20,1,1,20,'ACTIVA')");
                 DataTable t = AccesoDatos.Consultar(cn, null, SqlTemporal(typeof(NominaDAL), "ConsultaIncidenciasPeriodo"),
                     AccesoDatos.Parametro("@Id", 1), AccesoDatos.ParametroEntero("@Empleado", 10));
-                if (t.Rows.Count != 1 || Convert.ToInt32(t.Rows[0]["TotalActivas"]) != 11)
+                if (t.Rows.Count != 1 || Convert.ToInt32(t.Rows[0]["TotalActivas"]) != 12)
                     throw new Exception("El filtro incluyó incidencias canceladas, ajenas o percepciones sin fórmula.");
                 DataRow fila = t.Rows[0];
                 Igual(3m, Convert.ToDecimal(fila["DiasDescontados"]), "faltas e incapacidad");
@@ -1900,6 +1904,7 @@ namespace NomiMex.Fase1.Tests
                 Igual(3m, Convert.ToDecimal(fila["DiasAguinaldo"]), "aguinaldo vinculado");
                 Igual(300m, Convert.ToDecimal(fila["Bonos"]), "bonos");
                 Igual(50m, Convert.ToDecimal(fila["Descuentos"]), "descuentos");
+                Igual(4800m, Convert.ToDecimal(fila["ImportePTU"]), "importe de PTU enviado");
             }
         }
 
@@ -3180,12 +3185,25 @@ namespace NomiMex.Fase1.Tests
             finally { ConexionBD.CadenaConexion = null; }
         }
 
+        // Permisos iniciales de cada rol, como los siembra NomiMex_DatosIniciales.sql (SUPERADMIN tiene acceso total por regla).
+        private static readonly Dictionary<string, string[]> PermisosIniciales = new Dictionary<string, string[]>
+        {
+            { RolesSistema.Consulta, new[] { "EMPRESA.CONSULTAR", "EMPLEADOS.CONSULTAR", "PUESTOS.CONSULTAR", "DEPARTAMENTOS.CONSULTAR",
+                "ESTADOS.CONSULTAR", "PERIODOS.CONSULTAR", "RECIBOS.CONSULTAR", "CENTROSCOSTO.CONSULTAR" } },
+            { RolesSistema.RHNomina, new[] { "EMPRESA.CONSULTAR", "EMPLEADOS.CONSULTAR", "EMPLEADOS.ESCRIBIR", "PUESTOS.CONSULTAR",
+                "PUESTOS.ESCRIBIR", "DEPARTAMENTOS.CONSULTAR", "DEPARTAMENTOS.ESCRIBIR", "ESTADOS.CONSULTAR", "ESTADOS.ESCRIBIR",
+                "NOMINA.CONSULTAR", "NOMINA.ESCRIBIR", "NOMINA.CALCULAR", "PERIODOS.CONSULTAR", "PERIODOS.ESCRIBIR",
+                "RECIBOS.CONSULTAR", "CENTROSCOSTO.CONSULTAR" } }
+        };
+
         private static void ConSesion(string rol, Action prueba)
         {
             MethodInfo iniciar = typeof(SesionActual).GetMethod("Iniciar", BindingFlags.Static | BindingFlags.NonPublic);
             MethodInfo terminar = typeof(SesionActual).GetMethod("Terminar", BindingFlags.Static | BindingFlags.NonPublic);
             var sesion = new SesionUsuario { UsuarioId = 1 };
             sesion.Roles.Add(rol);
+            string[] permisos;
+            if (PermisosIniciales.TryGetValue(rol, out permisos)) sesion.Permisos.UnionWith(permisos);
             iniciar.Invoke(null, new object[] { sesion });
             try { prueba(); }
             finally { terminar.Invoke(null, null); }
@@ -3261,7 +3279,7 @@ namespace NomiMex.Fase1.Tests
                     VariableCantidad = TextoSql(m.Groups["cantidad"].Value),
                     CodigosOrigen = TextoSql(m.Groups["origen"].Value)
                 });
-            if (par.Renglones.Count != 19) throw new Exception("No se pudieron leer los 19 renglones del recibo.");
+            if (par.Renglones.Count != 20) throw new Exception("No se pudieron leer los 20 renglones del recibo.");
 
             string parametros = Entre(formulasSql, "INSERT INTO dbo.RelParametroCalculo", ") v (Nombre, Valor)");
             foreach (Match m in Regex.Matches(parametros, @"\('(?<nombre>[^']+)',\s*CAST\((?<valor>[\d.]+)\s+AS"))
@@ -3510,6 +3528,173 @@ namespace NomiMex.Fase1.Tests
                     throw new Exception("El renglón 3 debe reportar sus tres errores: " + r[2].ErrorLectura);
             }
             finally { File.Delete(ruta); }
+
+            // La plantilla en Excel (.xlsx) debe poder leerse de vuelta con los mismos valores
+            string libro = Path.Combine(Path.GetTempPath(), "plantilla_" + Guid.NewGuid().ToString("N") + ".xlsx");
+            try
+            {
+                CargaIncidenciasBLL.GuardarPlantilla(libro, new PeriodoResumen { FechaInicio = new DateTime(2026, 11, 2) });
+                List<RenglonCargaIncidencia> r = CargaIncidenciasBLL.LeerArchivo(libro);
+                if (r.Count != 5 || r.Any(x => x.ErrorLectura != null))
+                    throw new Exception("La plantilla .xlsx no se leyó completa: " + r.Count + " renglones.");
+                if (r[0].NumeroEmpleado != "E001" || r[0].Clave != "020" || r[0].Fecha != new DateTime(2026, 11, 2) || r[0].Cantidad != 1m ||
+                    r[3].Tipo != "P" || r[3].Cantidad != 500m || r[3].Fecha.HasValue)
+                    throw new Exception("La plantilla .xlsx cambió sus valores al leerse.");
+            }
+            finally { File.Delete(libro); }
+        }
+
+        private static void PermisosPorRol()
+        {
+            ConSesion(RolesSistema.Consulta, () =>
+            {
+                if (!ControlAcceso.Puede(ModuloSistema.Empleados, AccionSistema.Consultar) ||
+                    ControlAcceso.Puede(ModuloSistema.Empleados, AccionSistema.Escribir) ||
+                    ControlAcceso.PuedeAcceder(ModuloSistema.Nomina))
+                    throw new Exception("El rol de consulta debe ver empleados sin modificarlos y sin acceso a la nómina.");
+                ExigeError(() => ControlAcceso.Exigir(ModuloSistema.CentrosCosto, AccionSistema.Escribir), "permiso");
+            });
+            ConSesion(RolesSistema.SuperAdmin, () =>
+            {
+                if (!ControlAcceso.Puede(ModuloSistema.CentrosCosto, AccionSistema.Autorizar))
+                    throw new Exception("SUPERADMIN debe tener acceso total aunque no tenga permisos cargados.");
+                ExigeError(() => new RolPermisoBLL().Guardar(new CatRol { RolId = 1, Codigo = RolesSistema.SuperAdmin },
+                    new List<PermisoModuloFila>()), "acceso total");
+            });
+
+            List<string> codigos = RolPermisoBLL.Normalizar(new[]
+            {
+                new PermisoModuloFila { Modulo = "Nomina", Escribir = true, Autorizar = true },
+                new PermisoModuloFila { Modulo = "Recibos" },
+                new PermisoModuloFila { Modulo = "CentrosCosto", Consultar = true }
+            });
+            if (!codigos.SequenceEqual(new[] { "NOMINA.CONSULTAR", "NOMINA.ESCRIBIR", "NOMINA.AUTORIZAR", "CENTROSCOSTO.CONSULTAR" }))
+                throw new Exception("Cualquier acción debe incluir la consulta del módulo: " + string.Join(", ", codigos));
+            ExigeError(() => RolPermisoBLL.Normalizar(new[] { new PermisoModuloFila { Modulo = "Inexistente", Consultar = true } }), "módulo desconocido");
+        }
+
+        // Base de cálculo de PrestacionesBLL (tipo anidado privado) con los parámetros indicados y sin consultar la base
+        private static object BasePrestaciones(ParametrosCalculoNomina par)
+        {
+            Type tipo = typeof(PrestacionesBLL).GetNestedType("BaseCalculo", BindingFlags.NonPublic);
+            object datosBase = Activator.CreateInstance(tipo, true);
+            tipo.GetField("EmpresaId").SetValue(datosBase, 1);
+            tipo.GetField("Parametros").SetValue(datosBase, par);
+            tipo.GetField("ExclusionesPeriodo").SetValue(datosBase, new Dictionary<int, HashSet<string>>());
+            return datosBase;
+        }
+
+        private static void PtuConFormulas()
+        {
+            ParametrosCalculoNomina par = Parametros();
+            object datosBase = BasePrestaciones(par);
+            var completo = new FilaPtu { EmpleadoId = 1, NumeroEmpleado = "E1", SalarioDiario = 500m, DiasRelacion = 365, Faltas = 5m };
+            var eventual = new FilaPtu { EmpleadoId = 2, NumeroEmpleado = "E2", SalarioDiario = 300m, DiasRelacion = 100, Faltas = 50m };
+            InvocarEstatico(typeof(PrestacionesBLL), "CalcularBasePtu", datosBase, completo, null, null);
+            InvocarEstatico(typeof(PrestacionesBLL), "CalcularBasePtu", datosBase, eventual, null, null);
+            if (completo.DiasComputables != 360 || !completo.Elegible) throw new Exception("Días computables o elegibilidad incorrectos.");
+            Igual(180000m, completo.SalarioBaseReparto, "salario base del reparto");
+            Igual(45000m, completo.TopeIndividual, "tope de tres meses de salario");
+            if (eventual.DiasComputables != 50 || eventual.Elegible) throw new Exception("Con menos de 60 días no participa.");
+
+            // La base validada por el usuario sustituye a lo calculado (días y participación)
+            InvocarEstatico(typeof(PrestacionesBLL), "CalcularBasePtu", datosBase, eventual, (int?)100, (bool?)true);
+            Igual(30000m, eventual.SalarioBaseReparto, "salario base con días validados");
+            Igual(27000m, eventual.TopeIndividual, "tope con salario del trabajador");
+
+            var bll = new PrestacionesBLL();
+            MethodInfo estimar = typeof(PrestacionesBLL).GetMethod("EstimarPagoPtu", BindingFlags.Instance | BindingFlags.NonPublic);
+            var reparto = new Dictionary<string, decimal>(StringComparer.OrdinalIgnoreCase)
+            {
+                { "PTU_MONTO_REPARTIR", 100000m }, { "PTU_SUMA_DIAS", 460m }, { "PTU_SUMA_SALARIOS", 210000m }
+            };
+            estimar.Invoke(bll, new object[] { datosBase, completo, reparto });
+            estimar.Invoke(bll, new object[] { datosBase, eventual, reparto });
+            Igual(39130.43m, completo.MontoPorDias, "mitad por días");
+            Igual(42857.14m, completo.MontoPorSalario, "mitad por salarios");
+            Igual(45000m, completo.MontoTotal, "PTU limitada al tope");
+            Igual(10869.57m, eventual.MontoPorDias, "días del eventual");
+            Igual(7142.86m, eventual.MontoPorSalario, "salario del eventual");
+            Igual(18012.43m, eventual.MontoTotal, "PTU bajo el tope");
+            Igual(1759.65m, eventual.MontoExento, "exención de 15 UMA");
+            Igual(16252.78m, eventual.MontoGravado, "parte gravada");
+            if (eventual.IsrEstimado <= 0m) throw new Exception("La PTU gravada debe causar ISR.");
+            Igual(eventual.MontoTotal - eventual.IsrEstimado, eventual.NetoEstimado, "neto estimado");
+
+            // En el recibo la PTU llega como incidencia 003 y su renglón separa la parte exenta
+            PeriodoResumen periodo = Periodo(new DateTime(2026, 5, 31));
+            var empleado = new DatosEmpleadoCalculo { EmpleadoId = 2, FechaIngreso = new DateTime(2020, 1, 1), SalarioDiario = 300m, SDI = 320m, SBC = 320m };
+            PreReciboDTO recibo = CalculadoraPreRecibo.Calcular(periodo, par, empleado, new IncidenciasEmpleado { ImportePTU = eventual.MontoTotal });
+            PreReciboConceptoDTO ptu = recibo.Percepciones.Single(c => c.TipoConcepto == "P" && c.Clave == "003");
+            Igual(eventual.MontoExento, ptu.ImporteExento, "exento de PTU en el recibo");
+            Igual(eventual.MontoGravado, ptu.ImporteGravado, "gravado de PTU en el recibo");
+
+            // El saldo a favor del ajuste anual (otro pago 004) se paga completo, exento y fuera de la base del ISR
+            var saldo = new NomiMex.Entidades.Procesos.ProcIncidenciaConcepto
+            {
+                IdIncidencia = 9, IdEmpleado = 2, CantidadOValor = 850m, ImporteCalculado = 850m,
+                Concepto = new CatConcepto { ConceptoId = 163, ClaveSAT = "004", TipoConcepto = "O", Descripcion = "Saldo a favor", EsIncidencia = true, FormaCalculo = "MONTO_FIJO", FactorMultiplicador = 1m }
+            };
+            PreReciboDTO sinSaldo = CalculadoraPreRecibo.Calcular(periodo, par, empleado, new IncidenciasEmpleado());
+            PreReciboDTO conSaldo = CalculadoraPreRecibo.Calcular(periodo, par, empleado, new IncidenciasEmpleado(), new[] { saldo });
+            PreReciboConceptoDTO otro = conSaldo.Percepciones.Single(c => c.TipoConcepto == "O" && c.Clave == "004");
+            Igual(850m, otro.ImporteExento, "saldo a favor exento");
+            Igual(sinSaldo.TotalGravado, conSaldo.TotalGravado, "el saldo a favor no es ingreso gravable");
+            Igual(sinSaldo.NetoPagar + 850m, conSaldo.NetoPagar, "el saldo a favor aumenta el neto");
+            if (conSaldo.Deducciones.Any(c => c.Clave == "004")) throw new Exception("El otro pago no debe quedar en deducciones.");
+        }
+
+        private static void AjusteAnualConFormulas()
+        {
+            ParametrosCalculoNomina par = Parametros();
+            string fiscalSql = File.ReadAllText(RutaScript("NomiMex_Complemento_Procedimientos.sql"));
+            string anual = Entre(fiscalSql, "-- Tarifa ISR anual", "-- Subsidio para el Empleo");
+            var tarifa = new List<TramoISR>();
+            foreach (Match m in Regex.Matches(anual,
+                @"\(@EjercicioId,\s*(?<renglon>\d+),\s*(?<inferior>[\d.]+),\s*(?<superior>[\d.]+),\s*(?<cuota>[\d.]+),\s*(?<tasa>[\d.]+)\s*\)"))
+                tarifa.Add(new TramoISR
+                {
+                    Renglon = int.Parse(m.Groups["renglon"].Value, CultureInfo.InvariantCulture),
+                    LimiteInferior = Numero(m, "inferior"), LimiteSuperior = Numero(m, "superior"),
+                    CuotaFija = Numero(m, "cuota"), TasaExcedente = Numero(m, "tasa")
+                });
+            if (tarifa.Count != 11) throw new Exception("No se pudo leer la tarifa anual 2026.");
+            par.Parametros.Add(new ParametroCalculo { Nombre = "AJUSTE_ANUAL_EXCLUIR", Valor = 1m, EmpleadoId = 4 });
+            object datosBase = BasePrestaciones(par);
+            Func<int, DateTime, DateTime?, decimal, decimal, FilaAjusteAnual> calcular = (id, ingreso, baja, gravado, retenido) =>
+            {
+                var f = new FilaAjusteAnual
+                {
+                    EmpleadoId = id, FechaIngreso = ingreso, FechaBaja = baja, BaseGravadaAnual = gravado,
+                    IngresosAnuales = gravado + 10000m, IsrRetenido = retenido
+                };
+                InvocarEstatico(typeof(PrestacionesBLL), "CalcularAjuste", datosBase, tarifa, 2026, f);
+                return f;
+            };
+
+            decimal isrAnual = Math.Round(CalculadoraPreRecibo.CalcularTarifa(300000m, tarifa, "anual"), 2, MidpointRounding.AwayFromZero);
+            FilaAjusteAnual aCargo = calcular(1, new DateTime(2020, 1, 1), null, 300000m, isrAnual - 1500m);
+            if (!aCargo.Aplica) throw new Exception("Un trabajador de todo el año con ingresos menores al tope debe tener ajuste.");
+            Igual(isrAnual, aCargo.IsrAnual, "ISR con la tarifa anual");
+            Igual(1500m, aCargo.ACargo, "diferencia a cargo");
+            Igual(0m, aCargo.AFavor, "sin saldo a favor");
+
+            FilaAjusteAnual aFavor = calcular(2, new DateTime(2020, 1, 1), new DateTime(2026, 12, 15), 300000m, isrAnual + 800m);
+            Igual(800m, aFavor.AFavor, "saldo a favor");
+            Igual(0m, aFavor.ACargo, "sin diferencia a cargo");
+
+            FilaAjusteAnual nuevo = calcular(3, new DateTime(2026, 3, 1), null, 200000m, 0m);
+            if (nuevo.Aplica || nuevo.ACargo != 0m || !nuevo.Motivo.Contains("ingresó después"))
+                throw new Exception("Quien ingresó después del 1 de enero no tiene ajuste: " + nuevo.Motivo);
+            FilaAjusteAnual excluido = calcular(4, new DateTime(2020, 1, 1), null, 200000m, 0m);
+            if (excluido.Aplica || !excluido.Motivo.Contains("propia declaración"))
+                throw new Exception("El parámetro AJUSTE_ANUAL_EXCLUIR del trabajador debe excluirlo: " + excluido.Motivo);
+            FilaAjusteAnual alto = calcular(5, new DateTime(2020, 1, 1), null, 450000m, 0m);
+            if (alto.Aplica || !alto.Motivo.Contains("rebasan"))
+                throw new Exception("Con ingresos mayores al tope debe declarar por su cuenta: " + alto.Motivo);
+            FilaAjusteAnual separado = calcular(6, new DateTime(2020, 1, 1), new DateTime(2026, 11, 30), 200000m, 0m);
+            if (separado.Aplica || !separado.Motivo.Contains("diciembre"))
+                throw new Exception("Quien dejó de laborar antes de diciembre no tiene ajuste: " + separado.Motivo);
         }
 
         private static void AlertasPrenomina()

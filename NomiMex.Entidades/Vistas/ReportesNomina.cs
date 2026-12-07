@@ -1,8 +1,10 @@
 namespace NomiMex.Entidades.Vistas
 {
-    /// <summary>Renglón de la póliza contable del periodo, agrupado por concepto SAT.</summary>
+    /// <summary>Renglón de la póliza contable del periodo, agrupado por centro de costo y concepto SAT.</summary>
     public class ResumenContableRenglon
     {
+        /// <summary>Clave y descripción del centro de costo del contrato del trabajador en el periodo.</summary>
+        public string CentroCosto { get; set; }
         public string TipoConcepto { get; set; }
         public string ClaveSAT { get; set; }
         public string Descripcion { get; set; }

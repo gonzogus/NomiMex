@@ -17,6 +17,8 @@ namespace NomiMex.Entidades.Vistas
         public decimal DiasIndemnizacion { get; set; }
         public decimal Bonos { get; set; }
         public decimal Descuentos { get; set; }
+        /// <summary>Importe de PTU (concepto 003) enviado al periodo; el recibo separa su parte exenta.</summary>
+        public decimal ImportePTU { get; set; }
 
         /// <summary>Horas extra capturadas (sin repartir); las fórmulas HORAS_EXTRA_DOBLES/_TRIPLES aplican el límite al doble.</summary>
         public decimal HorasExtraDobles { get; set; }

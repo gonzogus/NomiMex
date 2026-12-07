@@ -47,7 +47,26 @@ namespace NomiMex.Datos
                 sesion.Email = usuario.Email;
             }
             sesion.Roles = ObtenerCodigosRol(sesion.UsuarioId);
+            sesion.Permisos = ObtenerCodigosPermiso(sesion.UsuarioId);
             return sesion;
+        }
+
+        /// <summary>Permisos (dbo.CatPermiso.Codigo) que otorgan los roles activos del usuario.</summary>
+        public HashSet<string> ObtenerCodigosPermiso(int usuarioId)
+        {
+            DataTable tabla = AccesoDatos.Consultar(
+                "SELECT DISTINCT p.Codigo FROM dbo.RelUsuarioRol ur " +
+                "INNER JOIN dbo.CatRol r ON r.RolId = ur.RolId AND r.Activo = 1 " +
+                "INNER JOIN dbo.RelRolPermiso rp ON rp.RolId = r.RolId " +
+                "INNER JOIN dbo.CatPermiso p ON p.PermisoId = rp.PermisoId AND p.Activo = 1 " +
+                "WHERE ur.UsuarioId = @Id",
+                AccesoDatos.Parametro("@Id", usuarioId));
+            var permisos = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
+            foreach (DataRow fila in tabla.Rows)
+            {
+                permisos.Add(Fila.Obtener<string>(fila, "Codigo"));
+            }
+            return permisos;
         }
 
         public void CerrarSesion(string token)

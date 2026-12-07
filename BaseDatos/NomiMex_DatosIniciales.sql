@@ -241,22 +241,74 @@ INSERT INTO dbo.CatRol (Codigo, Descripcion, Activo) VALUES
 ('CONSULTA',      'Solo consulta (dashboard/reportes)', 1);
 GO
 
-IF NOT EXISTS (SELECT 1 FROM dbo.CatPermiso)
-INSERT INTO dbo.CatPermiso (Codigo, Descripcion, Modulo, Activo) VALUES
-('NOMINA.CALCULAR',    'Calcular la nómina (motor de fórmulas)',      'NOMINA', 1),
-('NOMINA.AUTORIZAR',   'Ejecutar sp_AutorizarPeriodo',               'NOMINA', 1),
-('NOMINA.CERRAR',      'Ejecutar sp_CerrarPeriodo',                  'NOMINA', 1),
-('NOMINA.RECALCULAR',  'Reversar y recalcular un periodo abierto',   'NOMINA', 1),
-('EMPLEADO.ALTA',      'Alta de empleados y datos fiscales',         'EMPLEADO', 1),
-('EMPLEADO.EDITAR',    'Edición de datos de empleado',               'EMPLEADO', 1),
-('EMPLEADO.BAJA',      'Baja y finiquito de empleado',               'EMPLEADO', 1),
-('SALARIO.ACTUALIZAR', 'Ejecutar sp_ActualizarSBC',                  'EMPLEADO', 1),
-('CFDI.TIMBRAR',       'Timbrar recibos ante PAC',                   'CFDI', 1),
-('CFDI.CANCELAR',      'Cancelar CFDI vigente',                      'CFDI', 1),
-('POLITICA.EDITAR',    'Editar políticas empresariales y fórmulas',  'CONFIGURACION', 1),
-('CATALOGO.EDITAR',    'Editar catálogos maestros',                  'CONFIGURACION', 1),
-('REPORTE.CONSULTAR',  'Consultar reportes y vistas',                'REPORTES', 1),
-('PERIODO.GENERAR',    'Generar periodos del ejercicio y administrar días festivos', 'NOMINA', 1);
+-- Permisos: uno por módulo y acción. El código MODULO.ACCION es el que usa ControlAcceso (NomiMex.Negocio) y el rol
+-- SUPERADMIN siempre tiene acceso total. La asignación por rol (RelRolPermiso) se administra en "Permisos por rol".
+DECLARE @Modulos TABLE (Modulo NVARCHAR(40) PRIMARY KEY, Nombre NVARCHAR(120) NOT NULL);
+INSERT INTO @Modulos (Modulo, Nombre) VALUES
+('EMPRESA',       N'empresas, política empresarial y certificados'),
+('EMPLEADOS',     N'empleados, contratos, créditos, vacaciones y finiquitos'),
+('PUESTOS',       N'catálogo de puestos'),
+('DEPARTAMENTOS', N'catálogo de departamentos'),
+('ESTADOS',       N'entidades federativas'),
+('USUARIOS',      N'usuarios, roles y permisos'),
+('NOMINA',        N'prenómina, cálculo, cierre, PTU y ajuste anual'),
+('PERIODOS',      N'periodos y días festivos'),
+('RECIBOS',       N'recibos, reportes y CFDI'),
+('CONFIGURACION', N'configuración técnica, catálogos SAT y fórmulas'),
+('CENTROSCOSTO',  N'catálogo de centros de costo');
+
+DECLARE @Acciones TABLE (Accion NVARCHAR(20) PRIMARY KEY, Verbo NVARCHAR(40) NOT NULL);
+INSERT INTO @Acciones (Accion, Verbo) VALUES
+('CONSULTAR', N'Consultar'), ('ESCRIBIR', N'Capturar y modificar'), ('CALCULAR', N'Calcular'), ('AUTORIZAR', N'Autorizar y cerrar');
+
+MERGE dbo.CatPermiso AS destino
+USING (SELECT m.Modulo + '.' + a.Accion AS Codigo, a.Verbo + N' ' + m.Nombre AS Descripcion, m.Modulo
+       FROM @Modulos m CROSS JOIN @Acciones a) AS origen
+ON destino.Codigo = origen.Codigo
+WHEN MATCHED THEN UPDATE SET Descripcion = origen.Descripcion, Modulo = origen.Modulo, Activo = 1
+WHEN NOT MATCHED THEN INSERT (Codigo, Descripcion, Modulo, Activo) VALUES (origen.Codigo, origen.Descripcion, origen.Modulo, 1);
+
+-- Permisos de versiones anteriores que ya no corresponden a un módulo y acción
+DELETE rp FROM dbo.RelRolPermiso rp
+JOIN dbo.CatPermiso p ON p.PermisoId = rp.PermisoId
+WHERE NOT EXISTS (SELECT 1 FROM @Modulos m CROSS JOIN @Acciones a WHERE p.Codigo = m.Modulo + '.' + a.Accion);
+DELETE p FROM dbo.CatPermiso p
+WHERE NOT EXISTS (SELECT 1 FROM @Modulos m CROSS JOIN @Acciones a WHERE p.Codigo = m.Modulo + '.' + a.Accion);
+
+-- Asignación inicial por rol; se siembra solo si aún no hay ninguna, para respetar lo que el administrador configure.
+IF NOT EXISTS (SELECT 1 FROM dbo.RelRolPermiso)
+BEGIN
+    INSERT INTO dbo.RelRolPermiso (RolId, PermisoId)
+    SELECT r.RolId, p.PermisoId
+    FROM (VALUES
+        ('RH_NOMINA', 'EMPRESA.CONSULTAR'), ('RH_NOMINA', 'EMPLEADOS.CONSULTAR'), ('RH_NOMINA', 'EMPLEADOS.ESCRIBIR'),
+        ('RH_NOMINA', 'PUESTOS.CONSULTAR'), ('RH_NOMINA', 'PUESTOS.ESCRIBIR'),
+        ('RH_NOMINA', 'DEPARTAMENTOS.CONSULTAR'), ('RH_NOMINA', 'DEPARTAMENTOS.ESCRIBIR'),
+        ('RH_NOMINA', 'ESTADOS.CONSULTAR'), ('RH_NOMINA', 'ESTADOS.ESCRIBIR'),
+        ('RH_NOMINA', 'NOMINA.CONSULTAR'), ('RH_NOMINA', 'NOMINA.ESCRIBIR'), ('RH_NOMINA', 'NOMINA.CALCULAR'),
+        ('RH_NOMINA', 'PERIODOS.CONSULTAR'), ('RH_NOMINA', 'PERIODOS.ESCRIBIR'),
+        ('RH_NOMINA', 'RECIBOS.CONSULTAR'), ('RH_NOMINA', 'CENTROSCOSTO.CONSULTAR'),
+
+        ('DIR_FINANZAS', 'EMPRESA.CONSULTAR'), ('DIR_FINANZAS', 'EMPLEADOS.CONSULTAR'),
+        ('DIR_FINANZAS', 'NOMINA.CONSULTAR'), ('DIR_FINANZAS', 'NOMINA.AUTORIZAR'),
+        ('DIR_FINANZAS', 'PERIODOS.CONSULTAR'), ('DIR_FINANZAS', 'RECIBOS.CONSULTAR'),
+        ('DIR_FINANZAS', 'CENTROSCOSTO.CONSULTAR'), ('DIR_FINANZAS', 'CENTROSCOSTO.ESCRIBIR'),
+
+        ('CONTABILIDAD', 'EMPRESA.CONSULTAR'), ('CONTABILIDAD', 'NOMINA.CONSULTAR'),
+        ('CONTABILIDAD', 'PERIODOS.CONSULTAR'), ('CONTABILIDAD', 'RECIBOS.CONSULTAR'),
+        ('CONTABILIDAD', 'CENTROSCOSTO.CONSULTAR'), ('CONTABILIDAD', 'CENTROSCOSTO.ESCRIBIR'),
+
+        ('CONSULTA', 'EMPRESA.CONSULTAR'), ('CONSULTA', 'EMPLEADOS.CONSULTAR'), ('CONSULTA', 'PUESTOS.CONSULTAR'),
+        ('CONSULTA', 'DEPARTAMENTOS.CONSULTAR'), ('CONSULTA', 'ESTADOS.CONSULTAR'), ('CONSULTA', 'PERIODOS.CONSULTAR'),
+        ('CONSULTA', 'RECIBOS.CONSULTAR'), ('CONSULTA', 'CENTROSCOSTO.CONSULTAR')
+    ) v (Rol, Permiso)
+    JOIN dbo.CatRol r ON r.Codigo = v.Rol
+    JOIN dbo.CatPermiso p ON p.Codigo = v.Permiso;
+
+    -- SUPERADMIN tiene acceso total por regla; se registra completo para que la matriz lo refleje.
+    INSERT INTO dbo.RelRolPermiso (RolId, PermisoId)
+    SELECT r.RolId, p.PermisoId FROM dbo.CatRol r CROSS JOIN dbo.CatPermiso p WHERE r.Codigo = 'SUPERADMIN';
+END;
 GO
 
 PRINT ' [4/5] Ejercicio fiscal, días festivos de ley y tarifas del año en curso...';

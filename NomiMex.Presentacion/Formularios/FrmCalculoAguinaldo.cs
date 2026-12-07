@@ -2,10 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
-using System.Globalization;
-using System.IO;
 using System.Linq;
-using System.Text;
 using System.Windows.Forms;
 using NomiMex.Entidades.Procesos;
 using NomiMex.Entidades.Vistas;
@@ -302,7 +299,7 @@ namespace NomiMex.Presentacion.Formularios
                 dgvResultados.Columns["Estado"].Visible = false;
 
                 ActualizarTotales();
-                btnExportarCsv.Enabled = _resultados.Count > 0;
+                btnExportarExcel.Enabled = _resultados.Count > 0;
 
                 if (avisar && omitidos.Count > 0)
                 {
@@ -397,56 +394,17 @@ namespace NomiMex.Presentacion.Formularios
 
         #region Exportación y totales
 
-        private void btnExportarCsv_Click(object sender, EventArgs e)
+        private void btnExportarExcel_Click(object sender, EventArgs e)
         {
-            if (_resultados.Count == 0) return;
-
-            using (var sfd = new SaveFileDialog
+            try
             {
-                Filter = "Archivo CSV (*.csv)|*.csv",
-                FileName = "Calculo_Aguinaldo_" + nudEjercicio.Value + ".csv"
-            })
-            {
-                if (sfd.ShowDialog(this) != DialogResult.OK) return;
-
-                try
-                {
-                    CultureInfo inv = CultureInfo.InvariantCulture;
-                    var sb = new StringBuilder();
-                    sb.AppendLine("NumeroEmpleado,Empleado,FechaIngreso,FechaCorte,DiasDelAnio,Faltas,DiasPorAnio,DiasAguinaldo,SalarioDiario," +
-                                  "Aguinaldo,Exento,Gravado,IsrEstimado,NetoEstimado,Envio");
-                    foreach (FilaCalculoAguinaldoVM r in _resultados)
-                    {
-                        sb.AppendLine(string.Join(",",
-                            Csv(r.NumeroEmpleado),
-                            Csv(r.NombreCompleto),
-                            r.FechaIngreso.ToString("yyyy-MM-dd", inv),
-                            r.Calculo.FechaCorte.ToString("yyyy-MM-dd", inv),
-                            r.DiasTrabajadosAnio.ToString(inv),
-                            r.DiasFaltas.ToString(inv),
-                            r.DiasAguinaldoLey.ToString("0.##", inv),
-                            r.DiasProporcionales.ToString("0.00", inv),
-                            r.SalarioDiario.ToString("0.00", inv),
-                            r.AguinaldoBruto.ToString("0.00", inv),
-                            r.AguinaldoExento.ToString("0.00", inv),
-                            r.AguinaldoGravado.ToString("0.00", inv),
-                            r.IsrEstimado.ToString("0.00", inv),
-                            r.NetoEstimado.ToString("0.00", inv),
-                            Csv(r.Estado)));
-                    }
-                    File.WriteAllText(sfd.FileName, sb.ToString(), new UTF8Encoding(true));
-                    Mensajes.Informacion("Archivo CSV exportado correctamente.", Titulo);
-                }
-                catch (Exception ex)
-                {
-                    Mensajes.Mostrar(ex, Titulo);
-                }
+                if (_resultados.Count == 0) return;
+                ExportadorTabla.Exportar(this, dgvResultados, "Calculo_Aguinaldo_" + nudEjercicio.Value, Titulo);
             }
-        }
-
-        private static string Csv(string texto)
-        {
-            return "\"" + (texto ?? string.Empty).Replace("\"", "\"\"") + "\"";
+            catch (Exception ex)
+            {
+                Mensajes.Mostrar(ex, Titulo);
+            }
         }
 
         private void ActualizarTotales()
@@ -466,7 +424,7 @@ namespace NomiMex.Presentacion.Formularios
             _resultados.Clear();
             if (dgvResultados.Columns.Contains("Estado")) dgvResultados.Columns["Estado"].Visible = false;
             ActualizarTotales();
-            btnExportarCsv.Enabled = false;
+            btnExportarExcel.Enabled = false;
         }
 
         private void btnCerrar_Click(object sender, EventArgs e)

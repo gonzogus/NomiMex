@@ -20,6 +20,7 @@ namespace NomiMex.Presentacion.Formularios
             System.Windows.Forms.DataGridViewCellStyle estiloPercepciones = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle estiloDeducciones = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle estiloNeto = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle estiloConCentro = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle estiloConTipo = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle estiloConClave = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle estiloConDescripcion = new System.Windows.Forms.DataGridViewCellStyle();
@@ -57,13 +58,14 @@ namespace NomiMex.Presentacion.Formularios
             this.lblTotales = new System.Windows.Forms.Label();
             this.pnlAccionesRaya = new System.Windows.Forms.FlowLayoutPanel();
             this.btnGuardar = new System.Windows.Forms.Button();
-            this.btnCsvRaya = new System.Windows.Forms.Button();
+            this.btnExportarRaya = new System.Windows.Forms.Button();
             this.lblDestinatario = new System.Windows.Forms.Label();
             this.txtCorreo = new System.Windows.Forms.TextBox();
             this.btnEnviar = new System.Windows.Forms.Button();
             this.lblEstado = new System.Windows.Forms.Label();
             this.tabContable = new System.Windows.Forms.TabPage();
             this.dgvContable = new System.Windows.Forms.DataGridView();
+            this.colConCentro = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colConTipo = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colConClave = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colConDescripcion = new System.Windows.Forms.DataGridViewTextBoxColumn();
@@ -74,7 +76,7 @@ namespace NomiMex.Presentacion.Formularios
             this.colConAbono = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.lblTotalesContable = new System.Windows.Forms.Label();
             this.pnlAccionesContable = new System.Windows.Forms.FlowLayoutPanel();
-            this.btnCsvContable = new System.Windows.Forms.Button();
+            this.btnExportarContable = new System.Windows.Forms.Button();
             this.tabAcumulados = new System.Windows.Forms.TabPage();
             this.dgvAcumulados = new System.Windows.Forms.DataGridView();
             this.colAcuNumero = new System.Windows.Forms.DataGridViewTextBoxColumn();
@@ -91,7 +93,7 @@ namespace NomiMex.Presentacion.Formularios
             this.pnlFiltroAcumulados = new System.Windows.Forms.FlowLayoutPanel();
             this.lblEjercicio = new System.Windows.Forms.Label();
             this.cmbEjercicio = new System.Windows.Forms.ComboBox();
-            this.btnCsvAcumulados = new System.Windows.Forms.Button();
+            this.btnExportarAcumulados = new System.Windows.Forms.Button();
             this.lblTotalesAcumulados = new System.Windows.Forms.Label();
             this.pnlFiltros.SuspendLayout();
             this.tabReportes.SuspendLayout();
@@ -256,7 +258,7 @@ namespace NomiMex.Presentacion.Formularios
             //
             this.pnlAccionesRaya.AutoScroll = true;
             this.pnlAccionesRaya.Controls.Add(this.btnGuardar);
-            this.pnlAccionesRaya.Controls.Add(this.btnCsvRaya);
+            this.pnlAccionesRaya.Controls.Add(this.btnExportarRaya);
             this.pnlAccionesRaya.Controls.Add(this.lblDestinatario);
             this.pnlAccionesRaya.Controls.Add(this.txtCorreo);
             this.pnlAccionesRaya.Controls.Add(this.btnEnviar);
@@ -273,13 +275,13 @@ namespace NomiMex.Presentacion.Formularios
             this.btnGuardar.Text = "Guardar PDF";
             this.btnGuardar.Click += new System.EventHandler(this.Guardar);
             //
-            // btnCsvRaya
+            // btnExportarRaya
             //
-            this.btnCsvRaya.AutoSize = true;
-            this.btnCsvRaya.Enabled = false;
-            this.btnCsvRaya.Name = "btnCsvRaya";
-            this.btnCsvRaya.Text = "Exportar CSV";
-            this.btnCsvRaya.Click += new System.EventHandler(this.BtnCsvRaya_Click);
+            this.btnExportarRaya.AutoSize = true;
+            this.btnExportarRaya.Enabled = false;
+            this.btnExportarRaya.Name = "btnExportarRaya";
+            this.btnExportarRaya.Text = "Exportar a Excel";
+            this.btnExportarRaya.Click += new System.EventHandler(this.BtnExportarRaya_Click);
             //
             // lblDestinatario
             //
@@ -331,9 +333,18 @@ namespace NomiMex.Presentacion.Formularios
             this.dgvContable.RowHeadersVisible = false;
             this.dgvContable.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.dgvContable.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
-                this.colConTipo, this.colConClave, this.colConDescripcion, this.colConTrabajadores,
+                this.colConCentro, this.colConTipo, this.colConClave, this.colConDescripcion, this.colConTrabajadores,
                 this.colConGravado, this.colConExento, this.colConCargo, this.colConAbono });
             this.dgvContable.Name = "dgvContable";
+            estiloConCentro.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            estiloConCentro.Format = "";
+            estiloConCentro.NullValue = "Sin dato";
+            this.colConCentro.DataPropertyName = "CentroCosto";
+            this.colConCentro.DefaultCellStyle = estiloConCentro;
+            this.colConCentro.FillWeight = 20F;
+            this.colConCentro.HeaderText = "Centro de costo";
+            this.colConCentro.MinimumWidth = 80;
+            this.colConCentro.Name = "colConCentro";
             estiloConTipo.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
             estiloConTipo.Format = "";
             estiloConTipo.NullValue = "Sin dato";
@@ -416,18 +427,18 @@ namespace NomiMex.Presentacion.Formularios
             //
             // pnlAccionesContable
             //
-            this.pnlAccionesContable.Controls.Add(this.btnCsvContable);
+            this.pnlAccionesContable.Controls.Add(this.btnExportarContable);
             this.pnlAccionesContable.Dock = System.Windows.Forms.DockStyle.Bottom;
             this.pnlAccionesContable.Name = "pnlAccionesContable";
             this.pnlAccionesContable.Size = new System.Drawing.Size(940, 44);
             //
-            // btnCsvContable
+            // btnExportarContable
             //
-            this.btnCsvContable.AutoSize = true;
-            this.btnCsvContable.Enabled = false;
-            this.btnCsvContable.Name = "btnCsvContable";
-            this.btnCsvContable.Text = "Exportar póliza CSV";
-            this.btnCsvContable.Click += new System.EventHandler(this.BtnCsvContable_Click);
+            this.btnExportarContable.AutoSize = true;
+            this.btnExportarContable.Enabled = false;
+            this.btnExportarContable.Name = "btnExportarContable";
+            this.btnExportarContable.Text = "Exportar póliza a Excel";
+            this.btnExportarContable.Click += new System.EventHandler(this.BtnExportarContable_Click);
             //
             // tabAcumulados
             //
@@ -565,7 +576,7 @@ namespace NomiMex.Presentacion.Formularios
             //
             this.pnlFiltroAcumulados.Controls.Add(this.lblEjercicio);
             this.pnlFiltroAcumulados.Controls.Add(this.cmbEjercicio);
-            this.pnlFiltroAcumulados.Controls.Add(this.btnCsvAcumulados);
+            this.pnlFiltroAcumulados.Controls.Add(this.btnExportarAcumulados);
             this.pnlFiltroAcumulados.Dock = System.Windows.Forms.DockStyle.Top;
             this.pnlFiltroAcumulados.Name = "pnlFiltroAcumulados";
             this.pnlFiltroAcumulados.Size = new System.Drawing.Size(940, 40);
@@ -584,14 +595,14 @@ namespace NomiMex.Presentacion.Formularios
             this.cmbEjercicio.Size = new System.Drawing.Size(100, 23);
             this.cmbEjercicio.SelectedIndexChanged += new System.EventHandler(this.CmbEjercicio_SelectedIndexChanged);
             //
-            // btnCsvAcumulados
+            // btnExportarAcumulados
             //
-            this.btnCsvAcumulados.AutoSize = true;
-            this.btnCsvAcumulados.Enabled = false;
-            this.btnCsvAcumulados.Margin = new System.Windows.Forms.Padding(14, 3, 3, 3);
-            this.btnCsvAcumulados.Name = "btnCsvAcumulados";
-            this.btnCsvAcumulados.Text = "Exportar CSV";
-            this.btnCsvAcumulados.Click += new System.EventHandler(this.BtnCsvAcumulados_Click);
+            this.btnExportarAcumulados.AutoSize = true;
+            this.btnExportarAcumulados.Enabled = false;
+            this.btnExportarAcumulados.Margin = new System.Windows.Forms.Padding(14, 3, 3, 3);
+            this.btnExportarAcumulados.Name = "btnExportarAcumulados";
+            this.btnExportarAcumulados.Text = "Exportar a Excel";
+            this.btnExportarAcumulados.Click += new System.EventHandler(this.BtnExportarAcumulados_Click);
             //
             // FrmReportes
             //
@@ -647,13 +658,14 @@ namespace NomiMex.Presentacion.Formularios
         private System.Windows.Forms.Label lblTotales;
         private System.Windows.Forms.FlowLayoutPanel pnlAccionesRaya;
         private System.Windows.Forms.Button btnGuardar;
-        private System.Windows.Forms.Button btnCsvRaya;
+        private System.Windows.Forms.Button btnExportarRaya;
         private System.Windows.Forms.Label lblDestinatario;
         private System.Windows.Forms.TextBox txtCorreo;
         private System.Windows.Forms.Button btnEnviar;
         private System.Windows.Forms.Label lblEstado;
         private System.Windows.Forms.TabPage tabContable;
         private System.Windows.Forms.DataGridView dgvContable;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colConCentro;
         private System.Windows.Forms.DataGridViewTextBoxColumn colConTipo;
         private System.Windows.Forms.DataGridViewTextBoxColumn colConClave;
         private System.Windows.Forms.DataGridViewTextBoxColumn colConDescripcion;
@@ -664,7 +676,7 @@ namespace NomiMex.Presentacion.Formularios
         private System.Windows.Forms.DataGridViewTextBoxColumn colConAbono;
         private System.Windows.Forms.Label lblTotalesContable;
         private System.Windows.Forms.FlowLayoutPanel pnlAccionesContable;
-        private System.Windows.Forms.Button btnCsvContable;
+        private System.Windows.Forms.Button btnExportarContable;
         private System.Windows.Forms.TabPage tabAcumulados;
         private System.Windows.Forms.DataGridView dgvAcumulados;
         private System.Windows.Forms.DataGridViewTextBoxColumn colAcuNumero;
@@ -681,7 +693,7 @@ namespace NomiMex.Presentacion.Formularios
         private System.Windows.Forms.FlowLayoutPanel pnlFiltroAcumulados;
         private System.Windows.Forms.Label lblEjercicio;
         private System.Windows.Forms.ComboBox cmbEjercicio;
-        private System.Windows.Forms.Button btnCsvAcumulados;
+        private System.Windows.Forms.Button btnExportarAcumulados;
         private System.Windows.Forms.Label lblTotalesAcumulados;
     }
 }

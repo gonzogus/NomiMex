@@ -5,7 +5,6 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 using System.Linq;
-using System.Text;
 using System.Windows.Forms;
 
 namespace NomiMex.Presentacion.Formularios
@@ -43,12 +42,12 @@ namespace NomiMex.Presentacion.Formularios
         {
             try
             {
-                using (var dialogo = new SaveFileDialog { Filter = "Archivo CSV (*.csv)|*.csv", FileName = "Plantilla_incidencias.csv", OverwritePrompt = true })
+                using (var dialogo = new SaveFileDialog { Filter = "Libro de Excel (*.xlsx)|*.xlsx|Archivo CSV (*.csv)|*.csv", FileName = "Plantilla_incidencias", OverwritePrompt = true })
                 {
                     if (dialogo.ShowDialog(this) != DialogResult.OK) return;
-                    File.WriteAllText(dialogo.FileName, CargaIncidenciasBLL.GenerarPlantilla(_periodo), new UTF8Encoding(true));
+                    CargaIncidenciasBLL.GuardarPlantilla(dialogo.FileName, _periodo);
                 }
-                Mensajes.Informacion("Plantilla guardada. Ábrala en Excel, capture un renglón por incidencia y guárdela como CSV o Excel.", Titulo);
+                Mensajes.Informacion("Plantilla guardada. Ábrala en Excel, capture un renglón por incidencia y guárdela.", Titulo);
             }
             catch (Exception ex) { Mensajes.Mostrar(ex, Titulo); }
         }
