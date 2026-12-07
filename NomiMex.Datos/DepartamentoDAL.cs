@@ -1,6 +1,6 @@
+using NomiMex.Entidades.Catalogos;
 using System.Collections.Generic;
 using System.Data;
-using NomiMex.Entidades.Catalogos;
 
 namespace NomiMex.Datos
 {

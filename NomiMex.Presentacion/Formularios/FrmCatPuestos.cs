@@ -1,139 +1,180 @@
+using NomiMex.Entidades.Catalogos;
+using NomiMex.Entidades.Constantes;
+using NomiMex.Negocio;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
-using NomiMex.Entidades.Catalogos;
-using NomiMex.Entidades.Constantes;
-using NomiMex.Entidades.Vistas;
-using NomiMex.Negocio;
 
 namespace NomiMex.Presentacion.Formularios
 {
     public partial class FrmCatPuestos : Form
     {
+        private enum ModoFormulario
+        {
+            Visualizacion,
+            Nuevo,
+            Edicion
+        }
+
         private readonly PuestoBLL _puestoBll = new PuestoBLL();
-        private readonly EmpresaBLL _empresaBll = new EmpresaBLL();
         private List<CatPuesto> _puestos = new List<CatPuesto>();
+        private int _empresaId;
         private int _puestoIdSeleccionado;
-        private bool _cargandoEmpresas;
+        private ModoFormulario _modoActual = ModoFormulario.Visualizacion;
+
+        private bool EnEdicion => _modoActual == ModoFormulario.Nuevo || _modoActual == ModoFormulario.Edicion;
 
         public FrmCatPuestos()
         {
             InitializeComponent();
+            Icon = Marca.Icono;
         }
 
         private void FrmCatPuestos_Load(object sender, EventArgs e)
         {
             try
             {
-                CargarEmpresas();
+                _empresaId = SesionActual.ExigirEmpresaSeleccionada();
+                new PrerrequisitosNomina().ExigirEmpresaActiva(_empresaId);
+                LblEmpresaActual.Text = SesionActual.NombreEmpresa;
                 CargarPuestos();
-                LimpiarFormulario();
-                if(dgvPuestos.Columns.Count > 0)
-                {
-                    //seleccionamos la primera columna para que se vea el encabezado de la tabla
-                    dgvPuestos.Columns[0].Selected = true;
-                }
+                SeleccionarPrimerPuestoOVacio();
             }
             catch (Exception ex)
             {
-                Mensajes.Mostrar(ex, "Catálogo de puestos");
-            }
-        }
-
-        private void CargarEmpresas()
-        {
-            _cargandoEmpresas = true;
-            AyudaCombos.CargarCatalogo(cmbEmpresa, _empresaBll.Listar(true)
-                .Select(x => new ItemCatalogo { Id = x.EmpresaId, Clave = x.RFC, Descripcion = x.RazonSocial }));
-            List<ItemCatalogo> empresas = cmbEmpresa.DataSource as List<ItemCatalogo>;
-            if (empresas != null && empresas.Count == 2)
-            {
-                AyudaCombos.SeleccionarId(cmbEmpresa, empresas[1].Id);
-            }
-            _cargandoEmpresas = false;
-        }
-
-        private void cmbEmpresa_SelectedIndexChanged(object sender, EventArgs e)
-        {
-            if (_cargandoEmpresas)
-            {
-                return;
-            }
-
-            try
-            {
-                CargarPuestos();
-                LimpiarFormulario();
-            }
-            catch (Exception ex)
-            {
+                Enabled = false;
                 Mensajes.Mostrar(ex, "Catálogo de puestos");
             }
         }
 
         private void CargarPuestos()
         {
-            int empresaId = AyudaCombos.Id(cmbEmpresa) ?? 0;
-            _puestos = empresaId > 0 ? _puestoBll.Listar(empresaId, false) : new List<CatPuesto>();
+            SesionActual.ExigirEmpresa(_empresaId);
+            _puestos = _puestoBll.Listar(_empresaId, false);
             AplicarFiltro();
         }
 
         private void AplicarFiltro()
         {
-            List<CatPuesto> filtrados = _puestoBll.Filtrar(_puestos, txtBuscar.Text);
-            dgvPuestos.DataSource = filtrados;
-            lblConteo.Text = filtrados.Count + " de " + _puestos.Count + " registros";
+            List<CatPuesto> filtrados = _puestoBll.Filtrar(_puestos, TxtBuscar.Text);
+            DgvPuestos.DataSource = filtrados;
+            LblConteo.Text = filtrados.Count + " de " + _puestos.Count + " registros";
+        }
+
+        private void SeleccionarPrimerPuestoOVacio()
+        {
+            if (DgvPuestos.Rows.Count > 0)
+            {
+                DgvPuestos.ClearSelection();
+                DgvPuestos.Rows[0].Selected = true;
+                if (DgvPuestos.Rows[0].DataBoundItem is CatPuesto fila)
+                {
+                    CargarFormulario(fila);
+                }
+            }
+            else
+            {
+                LimpiarFormulario();
+            }
+            EstablecerModoFormulario(ModoFormulario.Visualizacion);
+        }
+
+        private void SeleccionarPuestoPorId(int puestoId)
+        {
+            for (int i = 0; i < DgvPuestos.Rows.Count; i++)
+            {
+                if (DgvPuestos.Rows[i].DataBoundItem is CatPuesto fila && fila.PuestoId == puestoId)
+                {
+                    DgvPuestos.ClearSelection();
+                    DgvPuestos.Rows[i].Selected = true;
+                    CargarFormulario(fila);
+                    EstablecerModoFormulario(ModoFormulario.Visualizacion);
+                    return;
+                }
+            }
+            SeleccionarPrimerPuestoOVacio();
+        }
+
+        private void CargarFormulario(CatPuesto puesto)
+        {
+            SesionActual.ExigirEmpresa(puesto.EmpresaId);
+            _puestoIdSeleccionado = puesto.PuestoId;
+            TxtClave.Text = puesto.Clave;
+            TxtDescripcion.Text = puesto.Descripcion;
+            TxtSalarioMin.Text = puesto.SalarioBandaMin.HasValue ? puesto.SalarioBandaMin.Value.ToString("0.00##") : string.Empty;
+            TxtSalarioMax.Text = puesto.SalarioBandaMax.HasValue ? puesto.SalarioBandaMax.Value.ToString("0.00##") : string.Empty;
+            ChkActivo.Checked = puesto.Activo;
         }
 
         private void LimpiarFormulario()
         {
             _puestoIdSeleccionado = 0;
-            txtClave.Clear();
-            txtDescripcion.Clear();
-            txtSalarioMin.Clear();
-            txtSalarioMax.Clear();
-            chkActivo.Checked = true;
-            dgvPuestos.ClearSelection();
-            ActualizarBotones();
-            txtClave.Focus();
+            TxtClave.Clear();
+            TxtDescripcion.Clear();
+            TxtSalarioMin.Clear();
+            TxtSalarioMax.Clear();
+            ChkActivo.Checked = true;
+            DgvPuestos.ClearSelection();
         }
 
-        private void ActualizarBotones()
+        private void EstablecerModoFormulario(ModoFormulario modo)
         {
+            _modoActual = modo;
+            bool habilitarCampos = EnEdicion;
             bool puedeEscribir = ControlAcceso.Puede(ModuloSistema.Puestos, AccionSistema.Escribir);
+            bool hayEmpresa = _empresaId > 0;
             bool haySeleccion = _puestoIdSeleccionado > 0;
-            cmbEmpresa.Enabled = !haySeleccion;
-            btnGuardar.Enabled = puedeEscribir && !haySeleccion;
-            btnEditar.Enabled = puedeEscribir && haySeleccion;
-            btnEliminar.Enabled = puedeEscribir && haySeleccion;
-            grpDatos.Text = haySeleccion ? "Editando puesto" : "Nuevo puesto";
+
+            EnableControles(habilitarCampos);
+
+            BtnNuevo.Enabled = !habilitarCampos && puedeEscribir && hayEmpresa;
+            BtnGuardar.Enabled = habilitarCampos && puedeEscribir;
+            BtnEditar.Enabled = !habilitarCampos && haySeleccion && puedeEscribir;
+            BtnEliminar.Enabled = !habilitarCampos && haySeleccion && puedeEscribir;
+            BtnCancelarEdicion.Enabled = habilitarCampos;
+
+            GrpDatos.Text = modo switch
+            {
+                ModoFormulario.Nuevo => "Nuevo puesto",
+                ModoFormulario.Edicion => "Editando puesto",
+                _ => haySeleccion ? "Detalle del puesto" : "Sin selección"
+            };
+        }
+
+        private void EnableControles(bool habilitar)
+        {
+            TxtClave.Enabled = habilitar;
+            TxtDescripcion.Enabled = habilitar;
+            TxtSalarioMin.Enabled = habilitar;
+            TxtSalarioMax.Enabled = habilitar;
+            ChkActivo.Enabled = habilitar;
         }
 
         private CatPuesto LeerFormulario()
         {
+            SesionActual.ExigirEmpresa(_empresaId);
             return new CatPuesto
             {
                 PuestoId = _puestoIdSeleccionado,
-                EmpresaId = AyudaCombos.Id(cmbEmpresa) ?? 0,
-                Clave = txtClave.Text,
-                Descripcion = txtDescripcion.Text,
-                SalarioBandaMin = Validador.DecimalOpcional(txtSalarioMin.Text, "Salario mínimo"),
-                SalarioBandaMax = Validador.DecimalOpcional(txtSalarioMax.Text, "Salario máximo"),
-                Activo = chkActivo.Checked
+                EmpresaId = _empresaId,
+                Clave = TxtClave.Text,
+                Descripcion = TxtDescripcion.Text,
+                SalarioBandaMin = Validador.DecimalOpcional(TxtSalarioMin.Text, "Salario mínimo"),
+                SalarioBandaMax = Validador.DecimalOpcional(TxtSalarioMax.Text, "Salario máximo"),
+                Activo = ChkActivo.Checked
             };
         }
 
-        private void Guardar(string mensajeExito)
+        private void BtnNuevo_Click(object sender, EventArgs e)
         {
             try
             {
-                CatPuesto puesto = LeerFormulario();
-                _puestoBll.Guardar(puesto);
-                CargarPuestos();
+                SesionActual.ExigirEmpresa(_empresaId);
                 LimpiarFormulario();
-                Mensajes.Informacion(mensajeExito, "Catálogo de puestos");
+                EstablecerModoFormulario(ModoFormulario.Nuevo);
+                TxtClave.Focus();
             }
             catch (Exception ex)
             {
@@ -141,17 +182,53 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void btnGuardar_Click(object sender, EventArgs e)
+        private void BtnGuardar_Click(object sender, EventArgs e)
         {
-            Guardar("El puesto se guardó correctamente.");
+            try
+            {
+                bool esNuevo = _puestoIdSeleccionado <= 0;
+                CatPuesto modelo = LeerFormulario();
+                _puestoBll.Guardar(modelo);
+
+                string claveGuardada = modelo.Clave?.Trim();
+                CargarPuestos();
+
+                CatPuesto guardado = _puestos.FirstOrDefault(p =>
+                    (!esNuevo && p.PuestoId == modelo.PuestoId) ||
+                    (esNuevo && string.Equals(p.Clave, claveGuardada, StringComparison.OrdinalIgnoreCase)));
+
+                if (guardado != null)
+                {
+                    SeleccionarPuestoPorId(guardado.PuestoId);
+                }
+                else
+                {
+                    SeleccionarPrimerPuestoOVacio();
+                }
+
+                Mensajes.Informacion(
+                    esNuevo ? "El puesto se guardó correctamente." : "El puesto se actualizó correctamente.",
+                    "Catálogo de puestos");
+            }
+            catch (Exception ex)
+            {
+                Mensajes.Mostrar(ex, "Catálogo de puestos");
+            }
         }
 
-        private void btnEditar_Click(object sender, EventArgs e)
+        private void BtnEditar_Click(object sender, EventArgs e)
         {
-            Guardar("El puesto se actualizó correctamente.");
+            if (_puestoIdSeleccionado <= 0)
+            {
+                Mensajes.Advertencia("Seleccione un puesto de la lista para editar.", "Catálogo de puestos");
+                return;
+            }
+
+            EstablecerModoFormulario(ModoFormulario.Edicion);
+            TxtClave.Focus();
         }
 
-        private void btnEliminar_Click(object sender, EventArgs e)
+        private void BtnEliminar_Click(object sender, EventArgs e)
         {
             try
             {
@@ -166,9 +243,10 @@ namespace NomiMex.Presentacion.Formularios
                     return;
                 }
 
-                _puestoBll.DesactivarLogico(_puestoIdSeleccionado);
+                int idActual = _puestoIdSeleccionado;
+                _puestoBll.DesactivarLogico(idActual);
                 CargarPuestos();
-                LimpiarFormulario();
+                SeleccionarPuestoPorId(idActual);
                 Mensajes.Informacion("El puesto se desactivó correctamente.", "Catálogo de puestos");
             }
             catch (Exception ex)
@@ -177,14 +255,27 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void btnLimpiar_Click(object sender, EventArgs e)
+        private void BtnCancelarEdicion_Click(object sender, EventArgs e)
         {
-            txtBuscar.Clear();
-            AplicarFiltro();
-            LimpiarFormulario();
+            try
+            {
+                int idPrevio = _puestoIdSeleccionado;
+                if (idPrevio > 0)
+                {
+                    SeleccionarPuestoPorId(idPrevio);
+                }
+                else
+                {
+                    SeleccionarPrimerPuestoOVacio();
+                }
+            }
+            catch (Exception ex)
+            {
+                Mensajes.Mostrar(ex, "Catálogo de puestos");
+            }
         }
 
-        private void txtBuscar_TextChanged(object sender, EventArgs e)
+        private void TxtBuscar_TextChanged(object sender, EventArgs e)
         {
             try
             {
@@ -196,36 +287,45 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void dgvPuestos_CellClick(object sender, DataGridViewCellEventArgs e)
+        private void DgvPuestos_CellClick(object sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0)
             {
                 return;
             }
 
-            CatPuesto puesto = dgvPuestos.Rows[e.RowIndex].DataBoundItem as CatPuesto;
-            if (puesto == null)
+            try
             {
-                return;
-            }
+                if (EnEdicion)
+                {
+                    if (!Mensajes.Confirmar("Hay cambios sin guardar. ¿Desea descartarlos y consultar el puesto seleccionado?", "Catálogo de puestos"))
+                    {
+                        return;
+                    }
+                }
 
-            _puestoIdSeleccionado = puesto.PuestoId;
-            txtClave.Text = puesto.Clave;
-            txtDescripcion.Text = puesto.Descripcion;
-            txtSalarioMin.Text = puesto.SalarioBandaMin.HasValue ? puesto.SalarioBandaMin.Value.ToString("0.00##") : string.Empty;
-            txtSalarioMax.Text = puesto.SalarioBandaMax.HasValue ? puesto.SalarioBandaMax.Value.ToString("0.00##") : string.Empty;
-            chkActivo.Checked = puesto.Activo;
-            ActualizarBotones();
+                if (DgvPuestos.Rows[e.RowIndex].DataBoundItem is not CatPuesto puesto)
+                {
+                    return;
+                }
+
+                CargarFormulario(puesto);
+                EstablecerModoFormulario(ModoFormulario.Visualizacion);
+            }
+            catch (Exception ex)
+            {
+                Mensajes.Mostrar(ex, "Catálogo de puestos");
+            }
         }
 
-        private void dgvPuestos_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
+        private void DgvPuestos_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
         {
             if (e.RowIndex < 0)
             {
                 return;
             }
 
-            CatPuesto puesto = dgvPuestos.Rows[e.RowIndex].DataBoundItem as CatPuesto;
+            CatPuesto puesto = DgvPuestos.Rows[e.RowIndex].DataBoundItem as CatPuesto;
             if (puesto != null && !puesto.Activo)
             {
                 e.CellStyle.ForeColor = Color.Gray;

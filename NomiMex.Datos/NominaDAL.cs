@@ -1,22 +1,17 @@
+using NomiMex.Entidades.Vistas;
 using System;
 using System.Collections.Generic;
 using System.Data;
-using NomiMex.Entidades.Vistas;
+using System.Data.SqlClient;
 
 namespace NomiMex.Datos
 {
     /// <summary>
-    /// Ejecuta los procesos críticos de nómina. Los procedimientos sp_CalcularNomina, sp_AutorizarPeriodo y
-    /// sp_CerrarPeriodo manejan su propia transacción en el servidor, por eso aquí se invocan sin una transacción
-    /// externa (un ROLLBACK interno revertiría también la transacción del cliente).
+    /// Autoriza y cierra periodos y consulta sus recibos. El cierre se comparte con prenómina para validar las amortizaciones
+    /// dentro de la misma transacción. El cálculo del recibo lo hacen las fórmulas.
     /// </summary>
     public class NominaDAL
     {
-        public void CalcularNomina(int periodoId)
-        {
-            AccesoDatos.EjecutarSP("dbo.sp_CalcularNomina", AccesoDatos.Parametro("@PeriodoId", periodoId));
-        }
-
         public void AutorizarPeriodo(int periodoId, int? usuarioId, string comentario)
         {
             AccesoDatos.EjecutarSP("dbo.sp_AutorizarPeriodo",
@@ -27,7 +22,7 @@ namespace NomiMex.Datos
 
         public void CerrarPeriodo(int periodoId)
         {
-            AccesoDatos.EjecutarSP("dbo.sp_CerrarPeriodo", AccesoDatos.Parametro("@PeriodoId", periodoId));
+            new PreNominaDAL().CerrarPeriodoProcesado(periodoId, false, null, null);
         }
 
         public void ReversarCalculo(int periodoId, int? usuarioId, string motivo)
@@ -38,16 +33,28 @@ namespace NomiMex.Datos
                 AccesoDatos.Parametro("@Motivo", motivo));
         }
 
-        /// <summary>Empleados activos con datos IMSS y contrato vigente de la periodicidad (los que calculará la nómina).</summary>
+        /// <summary>
+        /// Empleados que calculará la nómina del periodo: activos, con datos IMSS y que pertenecen al periodo (por contrato
+        /// vigente de la periodicidad o, en un periodo especial, por haber sido asignados a él).
+        /// </summary>
         public int ContarEmpleadosElegibles(int periodoId)
         {
             object r = AccesoDatos.Escalar(
                 "SELECT COUNT(1) FROM dbo.ProcPeriodoNomina pn " +
                 "INNER JOIN dbo.CatEmpleado e ON e.EmpresaId = pn.EmpresaId AND e.Estatus = 'ACTIVO' AND e.FechaIngreso <= pn.FechaFin " +
                 "INNER JOIN dbo.CatEmpleadoDatosIMSS d ON d.EmpleadoId = e.EmpleadoId " +
-                "INNER JOIN dbo.DocContratoEmpleado c ON c.EmpleadoId = e.EmpleadoId AND c.Activo = 1 AND c.PeriodicidadPagoId = pn.PeriodicidadPagoId " +
-                "WHERE pn.PeriodoId = @Id",
+                "WHERE pn.PeriodoId = @Id AND " + ConsultasPeriodo.EmpleadoPertenece("e", "pn"),
                 AccesoDatos.Parametro("@Id", periodoId));
+            return Convert.ToInt32(r);
+        }
+
+        public int ContarFestivosPrecargados(int periodoId)
+        {
+            object r = AccesoDatos.Escalar(
+                "SELECT COUNT(1) FROM dbo.ProcIncidencias i JOIN dbo.CatConcepto c ON c.ConceptoId = i.IdConceptoSAT " +
+                "WHERE i.IdPeriodo = @Periodo AND i.Estatus = 'ACTIVA' AND i.FechaIncidencia IS NULL " +
+                "AND c.TipoConcepto = 'P' AND c.ClaveSAT = '055' AND i.Observaciones = N'Día festivo laborado (precargado)'",
+                AccesoDatos.Parametro("@Periodo", periodoId));
             return Convert.ToInt32(r);
         }
 
@@ -57,25 +64,37 @@ namespace NomiMex.Datos
             return ObtenerIncidenciasPorEmpleado(periodoId, null);
         }
 
-        /// <summary>Totales de incidencias activas del periodo; si se indica el empleado solo se consulta ese trabajador.</summary>
-        public Dictionary<int, IncidenciasEmpleado> ObtenerIncidenciasPorEmpleado(int periodoId, int? empleadoId)
-        {
-            DataTable t = AccesoDatos.Consultar(
+        private const string ConsultaIncidenciasPeriodo =
                 "SELECT i.IdEmpleado AS EmpleadoId, COUNT(1) AS TotalActivas, " +
                 "ISNULL(SUM(CASE WHEN c.DisminuyeDias = 1 AND c.FormaCalculo = 'DIAS' THEN i.CantidadOValor ELSE 0 END), 0) AS DiasDescontados, " +
-                "ISNULL(SUM(CASE WHEN c.ClaveSAT = '019' AND c.TipoConcepto = 'P' THEN i.CantidadOValor ELSE 0 END), 0) AS HorasExtraDobles, " +
-                "CAST(0 AS DECIMAL(18,4)) AS HorasExtraTriples, " +
-                "CAST(0 AS DECIMAL(18,4)) AS DiasFestivos, " +
-                "ISNULL(SUM(CASE WHEN c.ClaveSAT = '020' AND c.TipoConcepto = 'P' THEN i.CantidadOValor ELSE 0 END), 0) AS DiasPrimaDominical, " +
+                "ISNULL(SUM(CASE WHEN (c.ClaveSAT = '019' AND c.TipoConcepto IN ('P','I')) " +
+                "OR (c.ClaveSAT = 'HE_DOBLE' AND c.TipoConcepto = 'I') THEN i.CantidadOValor ELSE 0 END), 0) AS HorasExtraDobles, " +
+                "ISNULL(SUM(CASE WHEN c.ClaveSAT = 'HE_TRIPLE' AND c.TipoConcepto = 'I' THEN i.CantidadOValor ELSE 0 END), 0) AS HorasExtraTriples, " +
+                "ISNULL(SUM(CASE WHEN c.ClaveSAT = 'DIAS_FESTIVOS' AND c.TipoConcepto = 'I' THEN i.CantidadOValor ELSE 0 END), 0) AS DiasFestivos, " +
+                "ISNULL(SUM(CASE WHEN (c.ClaveSAT = '020' AND c.TipoConcepto = 'P') OR " +
+                "(c.ClaveSAT = 'PRIMA_DOM' AND c.TipoConcepto = 'I') THEN i.CantidadOValor ELSE 0 END), 0) AS DiasPrimaDominical, " +
                 "ISNULL(SUM(CASE WHEN c.ClaveSAT = '002' AND c.TipoConcepto = 'P' THEN i.CantidadOValor ELSE 0 END), 0) AS DiasAguinaldo, " +
                 "ISNULL(SUM(CASE WHEN c.ClaveSAT = '021' AND c.TipoConcepto = 'P' THEN i.CantidadOValor ELSE 0 END), 0) AS DiasPrimaVac, " +
                 "ISNULL(SUM(CASE WHEN c.ClaveSAT = '022' AND c.TipoConcepto = 'P' THEN i.CantidadOValor ELSE 0 END), 0) AS DiasAntiguedad, " +
                 "ISNULL(SUM(CASE WHEN c.ClaveSAT = '025' AND c.TipoConcepto = 'P' THEN i.CantidadOValor ELSE 0 END), 0) AS DiasIndemniz, " +
-                "CAST(0 AS DECIMAL(18,4)) AS Bonos, " +
-                "CAST(0 AS DECIMAL(18,4)) AS Descuentos " +
+                "ISNULL(SUM(CASE WHEN c.ClaveSAT = 'BONO' AND c.TipoConcepto = 'I' THEN i.CantidadOValor ELSE 0 END), 0) AS Bonos, " +
+                "ISNULL(SUM(CASE WHEN c.ClaveSAT = 'DESCUENTO' AND c.TipoConcepto = 'I' THEN i.CantidadOValor ELSE 0 END), 0) AS Descuentos " +
                 "FROM dbo.ProcIncidencias i INNER JOIN dbo.CatConcepto c ON c.ConceptoId = i.IdConceptoSAT " +
-                "AND EXISTS (SELECT 1 FROM dbo.RelConceptoFormula rf WHERE rf.ConceptoId = c.ConceptoId AND rf.Activa = 1) " +
-                "WHERE i.IdPeriodo = @Id AND i.Estatus = 'ACTIVA' AND (@Empleado IS NULL OR i.IdEmpleado = @Empleado) GROUP BY i.IdEmpleado",
+                "WHERE i.IdPeriodo = @Id AND i.Estatus = 'ACTIVA' AND (@Empleado IS NULL OR i.IdEmpleado = @Empleado) " +
+                "AND (c.TipoConcepto = 'I' OR EXISTS (SELECT 1 FROM dbo.RelConceptoFormula rf WHERE rf.ConceptoId = c.ConceptoId AND rf.Activa = 1)) " +
+                "GROUP BY i.IdEmpleado";
+
+        /// <summary>Totales de incidencias activas del periodo; si se indica el empleado solo se consulta ese trabajador.</summary>
+        public Dictionary<int, IncidenciasEmpleado> ObtenerIncidenciasPorEmpleado(int periodoId, int? empleadoId)
+        {
+            return ObtenerIncidenciasPorEmpleado(null, null, periodoId, empleadoId);
+        }
+
+        internal static Dictionary<int, IncidenciasEmpleado> ObtenerIncidenciasPorEmpleado(
+            SqlConnection cn, SqlTransaction tx, int periodoId, int? empleadoId)
+        {
+            DataTable t = Consultar(cn, tx,
+                ConsultaIncidenciasPeriodo,
                 AccesoDatos.Parametro("@Id", periodoId),
                 AccesoDatos.ParametroEntero("@Empleado", empleadoId));
 
@@ -101,28 +120,27 @@ namespace NomiMex.Datos
                 };
             }
 
-            // Reparto legal de horas extra (LFT Art. 66-68): las primeras 9 h/semana (prorrateadas al periodo) van al
-            // doble; el excedente al triple. Todos los trabajadores del periodo comparten la empresa y su política.
-            if (resultado.Count > 0)
+            DataTable vacaciones = Consultar(cn, tx,
+                "SELECT i.IdEmpleado, SUM(v.Dias) AS Dias " +
+                "FROM dbo.ProcVacacionesPeriodo v JOIN dbo.ProcIncidencias i ON i.IdIncidencia = v.IncidenciaId " +
+                "WHERE v.PeriodoId = @Periodo AND (@Empleado IS NULL OR i.IdEmpleado = @Empleado) GROUP BY i.IdEmpleado",
+                AccesoDatos.Parametro("@Periodo", periodoId), AccesoDatos.ParametroEntero("@Empleado", empleadoId));
+            foreach (DataRow fila in vacaciones.Rows)
             {
-                DataTable pt = AccesoDatos.Consultar(
-                    "SELECT DATEDIFF(DAY, p.FechaInicio, p.FechaFin) + 1 AS Dias, " +
-                    "ISNULL((SELECT LimiteHorasExtraSinGravar FROM dbo.CatPoliticaEmpresarial WHERE PoliticaId = dbo.fn_ObtenerPoliticaActiva(p.EmpresaId, p.FechaFin)), 9) AS Limite " +
-                    "FROM dbo.ProcPeriodoNomina p WHERE p.PeriodoId = @Id",
-                    AccesoDatos.Parametro("@Id", periodoId));
-                if (pt.Rows.Count == 1)
-                {
-                    decimal limiteHEDoble = Math.Round(Fila.Obtener<decimal>(pt.Rows[0], "Limite") * (Fila.Obtener<int>(pt.Rows[0], "Dias") / 7m), 2, MidpointRounding.AwayFromZero);
-                    foreach (IncidenciasEmpleado inc in resultado.Values)
-                    {
-                        decimal total = inc.HorasExtraDobles;
-                        inc.HorasExtraTriples = total > limiteHEDoble ? total - limiteHEDoble : 0m;
-                        inc.HorasExtraDobles = total > limiteHEDoble ? limiteHEDoble : total;
-                    }
-                }
+                int id = Fila.Obtener<int>(fila, "IdEmpleado");
+                IncidenciasEmpleado inc;
+                if (!resultado.TryGetValue(id, out inc))
+                    resultado[id] = inc = new IncidenciasEmpleado { EmpleadoId = id };
+                inc.DiasVacacionesPeriodo = Fila.Obtener<decimal>(fila, "Dias");
             }
             return resultado;
         }
+
+        private static DataTable Consultar(SqlConnection cn, SqlTransaction tx, string sql, params SqlParameter[] parametros)
+        {
+            return cn == null ? AccesoDatos.Consultar(sql, parametros) : AccesoDatos.Consultar(cn, tx, sql, parametros);
+        }
+
         public Dictionary<int, int> ObtenerDiasSemanaPorEmpleado(int periodoId)
         {
             DataTable t = AccesoDatos.Consultar(
@@ -205,14 +223,25 @@ namespace NomiMex.Datos
 
         public List<ReciboListado> ListarRecibos(int periodoId)
         {
+            return ListarRecibos(periodoId, false);
+        }
+
+        public List<ReciboListado> ListarRecibosParaReporte(int periodoId)
+        {
+            return ListarRecibos(periodoId, true);
+        }
+
+        private List<ReciboListado> ListarRecibos(int periodoId, bool reporte)
+        {
             DataTable tabla = AccesoDatos.Consultar(
                 "SELECT r.ReciboId, r.PeriodoId, r.EmpleadoId, e.NumeroEmpleado, " +
                 "CONCAT(e.ApellidoPaterno, ' ', ISNULL(e.ApellidoMaterno + ' ', ''), e.Nombres) AS NombreEmpleado, " +
                 "r.SnapshotPuesto AS Puesto, r.SnapshotDepartamento AS Departamento, ISNULL(r.SnapshotDiasPagados, 0) AS Dias, " +
-                "r.SnapshotSalarioDiario AS SalarioDiario, " +
+                "r.SnapshotSalarioDiario AS SalarioDiario, r.SnapshotDiasPagados AS DiasReporte, " +
                 "r.TotalPercepciones, r.TotalDeducciones, r.NetoPagar, r.Estatus, r.FechaCalculo " +
                 "FROM dbo.DocReciboNomina r INNER JOIN dbo.CatEmpleado e ON e.EmpleadoId = r.EmpleadoId " +
-                "WHERE r.PeriodoId = @Id AND r.Estatus <> 'PRERECIBO' ORDER BY e.ApellidoPaterno, e.ApellidoMaterno, e.Nombres",
+                "WHERE r.PeriodoId = @Id AND " + (reporte ? "r.Estatus <> 'CANCELADO'" : "r.Estatus <> 'PRERECIBO'") +
+                " ORDER BY e.ApellidoPaterno, e.ApellidoMaterno, e.Nombres" + (reporte ? ", e.EmpleadoId" : ""),
                 AccesoDatos.Parametro("@Id", periodoId));
 
             List<ReciboListado> lista = new List<ReciboListado>();
@@ -228,6 +257,7 @@ namespace NomiMex.Datos
                     Puesto = Fila.Obtener<string>(fila, "Puesto"),
                     Departamento = Fila.Obtener<string>(fila, "Departamento"),
                     SnapshotDiasPagados = Fila.Obtener<decimal>(fila, "Dias"),
+                    DiasPagadosReporte = Fila.Obtener<decimal?>(fila, "DiasReporte"),
                     SnapshotSalarioDiario = Fila.Obtener<decimal?>(fila, "SalarioDiario"),
                     TotalPercepciones = Fila.Obtener<decimal>(fila, "TotalPercepciones"),
                     TotalDeducciones = Fila.Obtener<decimal>(fila, "TotalDeducciones"),

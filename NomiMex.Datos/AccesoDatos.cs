@@ -24,6 +24,8 @@ namespace NomiMex.Datos
             { "UQ_CatEDF_RFC", "El RFC ya está registrado en otro empleado." },
             { "UQ_CatEDF_CURP", "La CURP ya está registrada en otro empleado." },
             { "UQ_CatEDI_NSS", "El NSS ya está registrado en otro empleado." },
+            { "UQ_ProcCreditoInf_Num", "Ese número de crédito INFONAVIT ya está registrado para el empleado." },
+            { "UQ_ProcCreditoFon_Num", "Ese número de crédito FONACOT ya está registrado." },
             { "UQ_ProcPeriodoNomina", "Ya existe un periodo con ese número para la empresa, ejercicio y tipo de periodo." },
             { "UQ_RelEmpPer_EmpresaPeriodicidad", "La periodicidad ya está asignada a la empresa." },
             { "UX_CatDiaFestivo_Ley", "Ya existe un día festivo de ley en esa fecha." },
@@ -66,17 +68,17 @@ namespace NomiMex.Datos
 
         public static DataTable Consultar(string sql, params SqlParameter[] parametros)
         {
-            return Ejecutar(delegate(SqlConnection cn) { return Consultar(cn, null, sql, parametros); });
+            return Ejecutar(delegate (SqlConnection cn) { return Consultar(cn, null, sql, parametros); });
         }
 
         public static int EjecutarComando(string sql, params SqlParameter[] parametros)
         {
-            return Ejecutar(delegate(SqlConnection cn) { return EjecutarComando(cn, null, sql, parametros); });
+            return Ejecutar(delegate (SqlConnection cn) { return EjecutarComando(cn, null, sql, parametros); });
         }
 
         public static int EjecutarSP(string procedimiento, params SqlParameter[] parametros)
         {
-            return Ejecutar(delegate(SqlConnection cn) { return EjecutarNoQuery(cn, null, procedimiento, CommandType.StoredProcedure, parametros); });
+            return Ejecutar(delegate (SqlConnection cn) { return EjecutarNoQuery(cn, null, procedimiento, CommandType.StoredProcedure, parametros); });
         }
 
         /// <summary>
@@ -113,7 +115,7 @@ namespace NomiMex.Datos
 
         public static object Escalar(string sql, params SqlParameter[] parametros)
         {
-            return Ejecutar(delegate(SqlConnection cn) { return Escalar(cn, null, sql, parametros); });
+            return Ejecutar(delegate (SqlConnection cn) { return Escalar(cn, null, sql, parametros); });
         }
 
         #endregion
@@ -182,7 +184,7 @@ namespace NomiMex.Datos
 
         public static void EjecutarEnTransaccion(Action<SqlConnection, SqlTransaction> trabajo)
         {
-            EjecutarEnTransaccion<bool>(delegate(SqlConnection cn, SqlTransaction tx)
+            EjecutarEnTransaccion<bool>(delegate (SqlConnection cn, SqlTransaction tx)
             {
                 trabajo(cn, tx);
                 return true;

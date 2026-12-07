@@ -1,25 +1,26 @@
-using System;
-using System.Drawing;
-using System.Windows.Forms;
 using NomiMex.Entidades.Constantes;
 using NomiMex.Entidades.Seguridad;
 using NomiMex.Negocio;
+using System;
+using System.Drawing;
+using System.Windows.Forms;
 
 namespace NomiMex.Presentacion.Formularios
 {
     public partial class FrmPrincipal : Form
     {
         private static readonly Color ColorMenu = Color.FromArgb(15, 44, 89);
+        private static readonly Color ColorMenuNomina = Color.FromArgb(20, 62, 122);
         private static readonly Color ColorMenuActivo = Color.FromArgb(0, 135, 90);
 
         private readonly AutenticacionBLL _autenticacion = new AutenticacionBLL();
-        private readonly PrerrequisitosNomina _prerrequisitos = new PrerrequisitosNomina();
         private Form _formularioActual;
         private Button _botonActivo;
 
         public FrmPrincipal()
         {
             InitializeComponent();
+            Icon = Marca.Icono;
         }
 
         private void FrmPrincipal_Load(object sender, EventArgs e)
@@ -34,8 +35,93 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
+        private void FrmPrincipal_Shown(object sender, EventArgs e)
+        {
+            if (!SesionActual.HayEmpresa) MostrarSelectorEmpresa();
+        }
+
+        private void MostrarSelectorEmpresa()
+        {
+            try
+            {
+                if (SesionActual.HayEmpresa) return;
+                if (_formularioActual is FrmSeleccionarEmpresa)
+                    return;
+                var selector = new FrmSeleccionarEmpresa();
+                selector.EmpresaSeleccionada += delegate
+                {
+                    CerrarFormularioActual();
+                    ActualizarEmpresaActual();
+                };
+                AbrirFormulario(selector, "Seleccionar empresa", null, false);
+            }
+            catch (Exception ex)
+            {
+                Mensajes.Mostrar(ex, "Seleccionar empresa");
+            }
+        }
+
+        #region Estado de la ventana
+
+        // La ventana principal solo puede estar maximizada (Windows la ajusta al área de trabajo del escritorio en el que se
+        // encuentra) o minimizada: no se restaura a un tamaño intermedio, no se mueve y no se redimensiona.
+        // MaximizeBox se deja habilitado a propósito: sin ese estilo Windows maximiza a pantalla completa y tapa la barra de tareas.
+        private const int WM_WINDOWPOSCHANGED = 0x0047;
+        private const int WM_SYSCOMMAND = 0x0112;
+        private const int SC_SIZE = 0xF000;
+        private const int SC_MOVE = 0xF010;
+        private const int SC_RESTORE = 0xF120;
+        private bool _maximizacionPendiente;
+
+        protected override void WndProc(ref Message m)
+        {
+            if (m.Msg == WM_SYSCOMMAND)
+            {
+                int comando = (int)(m.WParam.ToInt64() & 0xFFF0);
+                bool restaurarMaximizada = comando == SC_RESTORE && WindowState == FormWindowState.Maximized;
+                if (comando == SC_SIZE || comando == SC_MOVE || restaurarMaximizada)
+                {
+                    return;
+                }
+            }
+
+            base.WndProc(ref m);
+
+            // Respaldo para los caminos que no pasan por WM_SYSCOMMAND (por ejemplo el atajo Win + flecha abajo).
+            if (m.Msg == WM_WINDOWPOSCHANGED && WindowState == FormWindowState.Normal && !_maximizacionPendiente)
+            {
+                _maximizacionPendiente = true;
+                BeginInvoke(new Action(VolverAMaximizar));
+            }
+        }
+
+        private void VolverAMaximizar()
+        {
+            _maximizacionPendiente = false;
+            if (!IsDisposed && WindowState == FormWindowState.Normal)
+            {
+                WindowState = FormWindowState.Maximized;
+            }
+        }
+
+        #endregion
+
         private void FrmPrincipal_FormClosing(object sender, FormClosingEventArgs e)
         {
+            if (e.CloseReason == CloseReason.UserClosing)
+            {
+                try
+                {
+                    ExigirSinOperacionPendiente();
+                }
+                catch (ExcepcionNegocio ex)
+                {
+                    e.Cancel = true;
+                    Mensajes.Mostrar(ex, "Menú principal");
+                    return;
+                }
+            }
+
             try
             {
                 if (SesionActual.HaySesion)
@@ -52,70 +138,135 @@ namespace NomiMex.Presentacion.Formularios
         private void ConfigurarSesion()
         {
             SesionUsuario sesion = SesionActual.Usuario;
-            lblUsuarioSesion.Text = sesion.NombreMostrar + "  (" + sesion.NombreUsuario + ")";
-            lblRolSesion.Text = "Rol: " + sesion.RolesTexto;
+            LblUsuarioSesion.Text = sesion.NombreMostrar + "  (" + sesion.NombreUsuario + ")";
+            LblRolSesion.Text = "Rol: " + sesion.RolesTexto;
 
-            btnEmpresa.Visible = ControlAcceso.PuedeAcceder(ModuloSistema.Empresa);
-            btnEmpleados.Visible = ControlAcceso.PuedeAcceder(ModuloSistema.Empleados);
-            btnPuestos.Visible = ControlAcceso.PuedeAcceder(ModuloSistema.Puestos);
-            btnDepartamentos.Visible = ControlAcceso.PuedeAcceder(ModuloSistema.Departamentos);
-            btnEstados.Visible = ControlAcceso.PuedeAcceder(ModuloSistema.Estados);
-            btnPaquetes.Visible = ControlAcceso.PuedeAcceder(ModuloSistema.Empleados);
-            btnAsignacionPaquetes.Visible = ControlAcceso.PuedeAcceder(ModuloSistema.Empleados);
-            btnUsuarios.Visible = ControlAcceso.PuedeAcceder(ModuloSistema.Usuarios);
-            btnCatalogosSat.Visible = ControlAcceso.PuedeAcceder(ModuloSistema.Configuracion);
-            btnConfiguracion.Visible = ControlAcceso.PuedeAcceder(ModuloSistema.Configuracion);
-            btnNomina.Visible = ControlAcceso.PuedeAcceder(ModuloSistema.Nomina);
-            btnPeriodos.Visible = ControlAcceso.PuedeAcceder(ModuloSistema.Periodos);
-            btnRecibos.Visible = ControlAcceso.PuedeAcceder(ModuloSistema.Recibos);
+            bool accesoNomina = ControlAcceso.PuedeAcceder(ModuloSistema.Nomina);
+            bool accesoPeriodos = ControlAcceso.PuedeAcceder(ModuloSistema.Periodos);
+            bool accesoEmpleados = ControlAcceso.PuedeAcceder(ModuloSistema.Empleados);
+            bool accesoRecibos = ControlAcceso.PuedeAcceder(ModuloSistema.Recibos);
 
-            lblSeccionCatalogos.Visible = btnEmpresa.Visible || btnEmpleados.Visible || btnPuestos.Visible ||
-                                          btnDepartamentos.Visible || btnEstados.Visible || btnPaquetes.Visible || btnAsignacionPaquetes.Visible;
-            lblSeccionAdministracion.Visible = btnUsuarios.Visible;
-            lblSeccionConfiguracion.Visible = btnCatalogosSat.Visible || btnConfiguracion.Visible;
-            lblSeccionProcesos.Visible = btnNomina.Visible || btnPeriodos.Visible;
-            lblSeccionDocumentos.Visible = btnRecibos.Visible;
+            // Módulo Principal (a la mano)
+            BtnNomina.Visible = accesoNomina;
+            BtnPeriodos.Visible = accesoPeriodos;
+            LblSeccionPrincipal.Visible = BtnNomina.Visible || BtnPeriodos.Visible;
 
-            lblModulo.Text = "Inicio";
-            lblBienvenida.Text = "Bienvenido(a), " + sesion.NombreMostrar + Environment.NewLine +
-                                 "Seleccione una opción del menú lateral.";
-            lblBienvenida.Visible = true;
+            // Catálogos (sin Estados)
+            BtnEmpresa.Visible = ControlAcceso.PuedeAcceder(ModuloSistema.Empresa);
+            BtnEmpleados.Visible = accesoEmpleados;
+            BtnPuestos.Visible = ControlAcceso.PuedeAcceder(ModuloSistema.Puestos);
+            BtnDepartamentos.Visible = ControlAcceso.PuedeAcceder(ModuloSistema.Departamentos);
+            LblSeccionCatalogos.Visible = BtnEmpresa.Visible || BtnEmpleados.Visible || BtnPuestos.Visible ||
+                                          BtnDepartamentos.Visible;
+
+            // Documentos
+            BtnRecibos.Visible = accesoRecibos;
+            BtnReportes.Visible = accesoRecibos;
+            BtnDispersion.Visible = accesoNomina;
+            BtnMovimientosImss.Visible = accesoEmpleados;
+            BtnCfdi.Visible = accesoRecibos;
+            LblSeccionDocumentos.Visible = BtnRecibos.Visible || BtnReportes.Visible ||
+                                           BtnDispersion.Visible || BtnMovimientosImss.Visible || BtnCfdi.Visible;
+
+            // Administración y Configuración
+            BtnUsuarios.Visible = ControlAcceso.PuedeAcceder(ModuloSistema.Usuarios);
+            LblSeccionAdministracion.Visible = BtnUsuarios.Visible;
+
+            BtnCatalogosSat.Visible = ControlAcceso.PuedeAcceder(ModuloSistema.Configuracion);
+            BtnConfiguracion.Visible = ControlAcceso.PuedeAcceder(ModuloSistema.Configuracion);
+            LblSeccionConfiguracion.Visible = BtnCatalogosSat.Visible || BtnConfiguracion.Visible;
+
+            // Dashboard de Inicio
+            LblModulo.Text = "Inicio";
+            LblBienvenidaTitulo.Text = "Bienvenido(a), " + sesion.NombreMostrar;
+            BtnAccesoRapidoNomina.Visible = accesoNomina;
+            BtnAccesoRapidoEmpleados.Visible = accesoEmpleados;
+            BtnAccesoRapidoRecibos.Visible = accesoRecibos;
+            PnlInicio.Visible = true;
+            ActualizarEmpresaActual();
         }
 
-        private void AbrirFormulario(Form formulario, string titulo, Button boton)
+        private void ActualizarEmpresaActual()
         {
-            CerrarFormularioActual();
+            bool hayEmpresa = SesionActual.HayEmpresa;
+            LblEmpresaSesion.Text = hayEmpresa
+                ? SesionActual.NombreEmpresa + "  |  " + SesionActual.RFCEmpresa
+                : "Sin empresa seleccionada";
+            Text = hayEmpresa ? "NomiMex - " + SesionActual.NombreEmpresa : "NomiMex - Seleccionar empresa";
+            BtnCerrarEmpresa.Enabled = hayEmpresa;
+            BtnNomina.Enabled = hayEmpresa;
+            BtnPeriodos.Enabled = hayEmpresa;
+            BtnEmpleados.Enabled = hayEmpresa;
+            BtnPuestos.Enabled = hayEmpresa;
+            BtnDepartamentos.Enabled = hayEmpresa;
+            BtnRecibos.Enabled = hayEmpresa;
+            BtnReportes.Enabled = hayEmpresa;
+            BtnDispersion.Enabled = hayEmpresa;
+            BtnMovimientosImss.Enabled = hayEmpresa;
+            BtnCfdi.Enabled = hayEmpresa;
+            BtnAccesoRapidoNomina.Enabled = hayEmpresa;
+            BtnAccesoRapidoEmpleados.Enabled = hayEmpresa;
+            BtnAccesoRapidoRecibos.Enabled = hayEmpresa;
+            LblBienvenidaSub.Text = hayEmpresa
+                ? "Empresa: " + SesionActual.NombreEmpresa + ". Para trabajar con otra, use Cerrar empresa."
+                : "Seleccione una empresa antes de abrir los módulos operativos.";
+        }
 
+        private void AbrirFormulario(Form formulario, string titulo, Button boton, bool requiereEmpresa = true)
+        {
+            try
+            {
+                if (requiereEmpresa) SesionActual.ExigirEmpresaSeleccionada();
+                CerrarFormularioActual();
+            }
+            catch
+            {
+                formulario.Dispose();
+                throw;
+            }
             formulario.TopLevel = false;
             formulario.FormBorderStyle = FormBorderStyle.None;
             formulario.Dock = DockStyle.Fill;
 
-            pnlContenedor.Controls.Add(formulario);
-            lblBienvenida.Visible = false;
+            PnlContenedor.Controls.Add(formulario);
+            PnlInicio.Visible = false;
             formulario.BringToFront();
             formulario.Show();
 
             _formularioActual = formulario;
-            lblModulo.Text = titulo;
+            LblModulo.Text = titulo;
             MarcarBotonActivo(boton);
         }
 
         private void CerrarFormularioActual()
         {
+            ExigirSinOperacionPendiente();
             if (_formularioActual != null)
             {
-                pnlContenedor.Controls.Remove(_formularioActual);
+                PnlContenedor.Controls.Remove(_formularioActual);
                 _formularioActual.Dispose();
                 _formularioActual = null;
             }
             MarcarBotonActivo(null);
+            PnlInicio.Visible = true;
+            LblModulo.Text = "Inicio";
+        }
+
+        private void ExigirSinOperacionPendiente()
+        {
+            FrmReportes reportes = _formularioActual as FrmReportes;
+            if (reportes != null && reportes.EnvioEnCurso)
+                throw new ExcepcionNegocio("Hay un envío de correo en curso. Espere a que termine antes de cerrar el formulario o la empresa.");
+            FrmConfiguracion configuracion = _formularioActual as FrmConfiguracion;
+            if (configuracion != null && configuracion.RespaldoEnCurso)
+                throw new ExcepcionNegocio("Hay un respaldo en curso. Espere a que termine antes de cerrar el formulario o la sesión.");
         }
 
         private void MarcarBotonActivo(Button boton)
         {
             if (_botonActivo != null)
             {
-                _botonActivo.BackColor = ColorMenu;
+                _botonActivo.BackColor = (_botonActivo == BtnNomina) ? ColorMenuNomina : ColorMenu;
             }
             _botonActivo = boton;
             if (_botonActivo != null)
@@ -124,69 +275,192 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void btnEmpresa_Click(object sender, EventArgs e)
+        private void AbrirModuloNomina()
         {
-            try { AbrirFormulario(new FrmCatEmpresa(), "Catálogo de empresas", btnEmpresa); }
+            try
+            {
+                SesionActual.ExigirEmpresaSeleccionada();
+                AbrirFormulario(new FrmProcNomina(), "Proceso de nómina", BtnNomina);
+            }
+            catch (Exception ex)
+            {
+                Mensajes.Mostrar(ex, "Nómina");
+            }
+        }
+
+        private void AbrirModuloEmpleados()
+        {
+            try
+            {
+                SesionActual.ExigirEmpresaSeleccionada();
+                AbrirFormulario(new FrmCatEmpleados(), "Catálogo de empleados", BtnEmpleados);
+            }
+            catch (Exception ex)
+            {
+                Mensajes.Mostrar(ex, "Empleados");
+            }
+        }
+
+        private void AbrirModuloRecibos()
+        {
+            try
+            {
+                SesionActual.ExigirEmpresaSeleccionada();
+                AbrirFormulario(new FrmDocRecibos(), "Recibos de nómina", BtnRecibos);
+            }
+            catch (Exception ex)
+            {
+                Mensajes.Mostrar(ex, "Recibos");
+            }
+        }
+
+        private void BtnInicio_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                if (SesionActual.HayEmpresa) CerrarFormularioActual();
+                else MostrarSelectorEmpresa();
+            }
+            catch (Exception ex) { Mensajes.Mostrar(ex, "Inicio"); }
+        }
+
+        private void BtnCerrarEmpresa_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                if (!SesionActual.HayEmpresa) return;
+                if (!Mensajes.Confirmar("Se cerrará la empresa " + SesionActual.NombreEmpresa +
+                    " y el formulario abierto. Los cambios sin guardar se descartarán.\n\n" +
+                    "Su sesión seguirá abierta y podrá seleccionar otra empresa. ¿Desea continuar?", "Cerrar empresa"))
+                    return;
+                CerrarEmpresaActual();
+            }
+            catch (Exception ex) { Mensajes.Mostrar(ex, "Cerrar empresa"); }
+        }
+
+        private void CerrarEmpresaActual()
+        {
+            CerrarFormularioActual();
+            SesionActual.CerrarEmpresa();
+            ActualizarEmpresaActual();
+            MostrarSelectorEmpresa();
+        }
+
+        private void BtnNomina_Click(object sender, EventArgs e)
+        {
+            AbrirModuloNomina();
+        }
+
+        private void BtnAccesoRapidoNomina_Click(object sender, EventArgs e)
+        {
+            AbrirModuloNomina();
+        }
+
+        private void BtnAccesoRapidoEmpleados_Click(object sender, EventArgs e)
+        {
+            AbrirModuloEmpleados();
+        }
+
+        private void BtnAccesoRapidoRecibos_Click(object sender, EventArgs e)
+        {
+            AbrirModuloRecibos();
+        }
+
+        private void BtnPeriodos_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                SesionActual.ExigirEmpresaSeleccionada();
+                AbrirFormulario(new FrmConfigPeriodos(), "Periodos y días festivos", BtnPeriodos);
+            }
+            catch (Exception ex) { Mensajes.Mostrar(ex, "Periodos"); }
+        }
+
+        private void BtnEmpresa_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                var empresas = new FrmCatEmpresa();
+                empresas.EmpresasActualizadas += delegate
+                {
+                    ActualizarEmpresaActual();
+                    if (!SesionActual.HayEmpresa)
+                        BeginInvoke(new Action(MostrarSelectorEmpresa));
+                };
+                AbrirFormulario(empresas, "Catálogo de empresas", BtnEmpresa, false);
+            }
             catch (Exception ex) { Mensajes.Mostrar(ex, "Empresas"); }
         }
 
-        private void btnEmpleados_Click(object sender, EventArgs e)
+        private void BtnEmpleados_Click(object sender, EventArgs e)
         {
-            try
-            {
-                _prerrequisitos.ExigirEmpresaRegistrada();
-                AbrirFormulario(new FrmCatEmpleados(), "Catálogo de empleados", btnEmpleados);
-            }
-            catch (Exception ex) { Mensajes.Mostrar(ex, "Empleados"); }
+            AbrirModuloEmpleados();
         }
 
-        private void btnPuestos_Click(object sender, EventArgs e)
+        private void BtnPuestos_Click(object sender, EventArgs e)
         {
-            try { AbrirFormulario(new FrmCatPuestos(), "Catálogo de puestos", btnPuestos); }
+            try { AbrirFormulario(new FrmCatPuestos(), "Catálogo de puestos", BtnPuestos); }
             catch (Exception ex) { Mensajes.Mostrar(ex, "Puestos"); }
         }
 
-        private void btnDepartamentos_Click(object sender, EventArgs e)
+        private void BtnDepartamentos_Click(object sender, EventArgs e)
         {
-            try { AbrirFormulario(new FrmCatDepartamentos(), "Catálogo de departamentos", btnDepartamentos); }
+            try { AbrirFormulario(new FrmCatDepartamentos(), "Catálogo de departamentos", BtnDepartamentos); }
             catch (Exception ex) { Mensajes.Mostrar(ex, "Departamentos"); }
         }
 
-        private void btnEstados_Click(object sender, EventArgs e)
+
+        private void BtnRecibos_Click(object sender, EventArgs e)
         {
-            try { AbrirFormulario(new FrmCatEstados(), "Catálogo de estados", btnEstados); }
-            catch (Exception ex) { Mensajes.Mostrar(ex, "Estados"); }
+            AbrirModuloRecibos();
         }
 
-        private void btnAsignacionPaquetes_Click(object sender, EventArgs e)
-        {
-            try { AbrirFormulario(new FrmAsignacionPaquetes(), "Paquetes por periodo", btnAsignacionPaquetes); }
-            catch (Exception ex) { Mensajes.Mostrar(ex, "Paquetes por periodo"); }
-        }
-
-        private void btnPaquetes_Click(object sender, EventArgs e)
-        {
-            try { AbrirFormulario(new FrmCatPaquetes(), "Paquetes de incidencias", btnPaquetes); }
-            catch (Exception ex) { Mensajes.Mostrar(ex, "Paquetes de incidencias"); }
-        }
-
-        private void btnUsuarios_Click(object sender, EventArgs e)
-        {
-            try { AbrirFormulario(new FrmCatUsuarios(), "Usuarios y roles", btnUsuarios); }
-            catch (Exception ex) { Mensajes.Mostrar(ex, "Usuarios"); }
-        }
-
-        private void btnCatalogosSat_Click(object sender, EventArgs e)
-        {
-            try { AbrirFormulario(new FrmCatSatCatalogos(), "Catálogos del SAT", btnCatalogosSat); }
-            catch (Exception ex) { Mensajes.Mostrar(ex, "Catálogos del SAT"); }
-        }
-
-        private void btnConfiguracion_Click(object sender, EventArgs e)
+        private void BtnReportes_Click(object sender, EventArgs e)
         {
             try
             {
-                using (FrmConfiguracion frm = new FrmConfiguracion())
+                FrmProcNomina nomina = _formularioActual as FrmProcNomina;
+                AbrirFormulario(new FrmReportes(nomina == null ? null : nomina.PeriodoSeleccionadoParaReporte),
+                    "Reportes", BtnReportes);
+            }
+            catch (Exception ex) { Mensajes.Mostrar(ex, "Reportes"); }
+        }
+
+        private void BtnDispersion_Click(object sender, EventArgs e)
+        {
+            try { AbrirFormulario(new FrmDispersion(), "Dispersión bancaria", BtnDispersion); }
+            catch (Exception ex) { Mensajes.Mostrar(ex, "Dispersión bancaria"); }
+        }
+
+        private void BtnMovimientosImss_Click(object sender, EventArgs e)
+        {
+            try { AbrirFormulario(new FrmMovimientosImss(), "Movimientos IMSS", BtnMovimientosImss); }
+            catch (Exception ex) { Mensajes.Mostrar(ex, "Movimientos IMSS"); }
+        }
+
+        private void BtnCfdi_Click(object sender, EventArgs e)
+        {
+            try { AbrirFormulario(new FrmCfdi(), "CFDI de nómina", BtnCfdi); }
+            catch (Exception ex) { Mensajes.Mostrar(ex, "CFDI de nómina"); }
+        }
+
+        private void BtnUsuarios_Click(object sender, EventArgs e)
+        {
+            try { AbrirFormulario(new FrmCatUsuarios(), "Usuarios y roles", BtnUsuarios, false); }
+            catch (Exception ex) { Mensajes.Mostrar(ex, "Usuarios"); }
+        }
+
+        private void BtnCatalogosSat_Click(object sender, EventArgs e)
+        {
+            try { AbrirFormulario(new FrmCatSatCatalogos(), "Catálogos del SAT", BtnCatalogosSat, false); }
+            catch (Exception ex) { Mensajes.Mostrar(ex, "Catálogos del SAT"); }
+        }
+
+        private void BtnConfiguracion_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                using (FrmConfiguracion frm = new FrmConfiguracion(false))
                 {
                     frm.ShowDialog(this);
                 }
@@ -197,37 +471,7 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void btnPeriodos_Click(object sender, EventArgs e)
-        {
-            try
-            {
-                _prerrequisitos.ExigirEmpresaRegistrada();
-                AbrirFormulario(new FrmConfigPeriodos(), "Periodos y días festivos", btnPeriodos);
-            }
-            catch (Exception ex) { Mensajes.Mostrar(ex, "Periodos"); }
-        }
-
-        private void btnNomina_Click(object sender, EventArgs e)
-        {
-            try
-            {
-                _prerrequisitos.ExigirEmpresaRegistrada();
-                AbrirFormulario(new FrmProcNomina(), "Proceso de nómina", btnNomina);
-            }
-            catch (Exception ex) { Mensajes.Mostrar(ex, "Nómina"); }
-        }
-
-        private void btnRecibos_Click(object sender, EventArgs e)
-        {
-            try
-            {
-                _prerrequisitos.ExigirEmpresaRegistrada();
-                AbrirFormulario(new FrmDocRecibos(), "Recibos de nómina", btnRecibos);
-            }
-            catch (Exception ex) { Mensajes.Mostrar(ex, "Recibos"); }
-        }
-
-        private void btnMiContrasena_Click(object sender, EventArgs e)
+        private void BtnMiContrasena_Click(object sender, EventArgs e)
         {
             try
             {
@@ -242,7 +486,7 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void btnCerrarSesion_Click(object sender, EventArgs e)
+        private void BtnCerrarSesion_Click(object sender, EventArgs e)
         {
             if (!Mensajes.Confirmar("¿Desea cerrar la sesión actual?", "Cerrar sesión"))
             {
@@ -251,6 +495,7 @@ namespace NomiMex.Presentacion.Formularios
 
             try
             {
+                CerrarFormularioActual();
                 _autenticacion.CerrarSesion();
             }
             catch (Exception ex)
@@ -258,7 +503,8 @@ namespace NomiMex.Presentacion.Formularios
                 Mensajes.Mostrar(ex, "Cerrar sesión");
             }
 
-            CerrarFormularioActual();
+            if (SesionActual.HaySesion) return;
+            ActualizarEmpresaActual();
             Hide();
             using (FrmLogin login = new FrmLogin())
             {
@@ -266,6 +512,7 @@ namespace NomiMex.Presentacion.Formularios
                 {
                     ConfigurarSesion();
                     Show();
+                    MostrarSelectorEmpresa();
                 }
                 else
                 {

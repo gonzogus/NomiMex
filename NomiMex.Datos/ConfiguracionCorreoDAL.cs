@@ -1,7 +1,7 @@
+using NomiMex.Entidades.Catalogos;
 using System;
 using System.Data;
 using System.Data.SqlClient;
-using NomiMex.Entidades.Catalogos;
 
 namespace NomiMex.Datos
 {

@@ -10,6 +10,7 @@ namespace NomiMex.Negocio
     public static class PoliticaContrasena
     {
         public const int LongitudMinima = 10;
+        public const int LongitudMaxima = 256;
 
         /// <summary>
         /// Valida longitud mínima, presencia de mayúsculas y dígitos, que no coincida con la
@@ -24,6 +25,10 @@ namespace NomiMex.Negocio
             if (contrasena.Length < LongitudMinima)
             {
                 throw new ExcepcionNegocio("La contraseña debe tener al menos " + LongitudMinima + " caracteres.");
+            }
+            if (contrasena.Length > LongitudMaxima)
+            {
+                throw new ExcepcionNegocio("La contraseña debe tener como máximo " + LongitudMaxima + " caracteres.");
             }
             if (!contrasena.Any(char.IsUpper))
             {

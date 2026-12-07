@@ -1,8 +1,8 @@
+using NomiMex.Datos;
+using NomiMex.Entidades.Seguridad;
 using System;
 using System.Net;
 using System.Net.Sockets;
-using NomiMex.Datos;
-using NomiMex.Entidades.Seguridad;
 
 namespace NomiMex.Negocio
 {
@@ -10,6 +10,7 @@ namespace NomiMex.Negocio
     public class AutenticacionBLL : BllBase
     {
         private readonly UsuarioDAL _usuarioDal = new UsuarioDAL();
+
 
         public SesionUsuario IniciarSesion(string nombreUsuario, string contrasena)
         {
@@ -64,5 +65,16 @@ namespace NomiMex.Negocio
             }
             return "127.0.0.1";
         }
+
+
+        /// <summary>
+        /// Validar si se puede conectar a la base de datos.
+        /// </summary>
+        /// <returns></returns>
+        public static bool ValidarConexion()
+        {
+            return ConexionBD.ValidarConexion();
+        }
+
     }
 }

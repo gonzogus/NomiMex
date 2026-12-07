@@ -1,9 +1,11 @@
+using NomiMex.Entidades.Configuracion;
 using System;
 using System.Configuration;
 using System.Globalization;
+using System.IO;
 using System.Net;
 using System.Net.Mail;
-using NomiMex.Entidades.Configuracion;
+using System.Net.Mime;
 
 namespace NomiMex.Negocio
 {
@@ -75,8 +77,26 @@ namespace NomiMex.Negocio
                 remitente, config.NombreMostrar, config.TiempoEsperaSmtpMs, destinatario, asunto, cuerpo);
         }
 
+        public static void EnviarReporte(string destinatario, byte[] pdf, string nombreArchivo, string cuerpo)
+        {
+            string host = Leer(KeyHost);
+            string remitente = Leer(KeyRemitente);
+            if (string.IsNullOrWhiteSpace(host))
+                throw new ExcepcionNegocio("Configure el servidor SMTP antes de enviar el reporte.");
+            if (string.IsNullOrWhiteSpace(remitente)) remitente = Leer(KeyUsuario);
+            if (string.IsNullOrWhiteSpace(remitente))
+                throw new ExcepcionNegocio("Configure el correo remitente antes de enviar el reporte.");
+
+            EnviarMensaje(host, LeerEntero(KeyPuerto, 587), LeerBooleano(KeySsl, true), Leer(KeyUsuario), Leer(KeyPassword),
+                remitente, Leer(KeyRemitenteNombre), LeerEntero(KeyTimeout, 30000), destinatario,
+                "NomiMex - Lista de raya", cuerpo, adjunto: pdf, nombreArchivo: nombreArchivo,
+                prioridad: MailPriority.High, solicitarLectura: true);
+        }
+
         private static void EnviarMensaje(string host, int puerto, bool ssl, string usuario, string password,
-            string remitente, string remitenteNombre, int timeout, string destinatario, string asunto, string cuerpo)
+            string remitente, string remitenteNombre, int timeout, string destinatario, string asunto, string cuerpo,
+            byte[] adjunto = null, string nombreArchivo = null, MailPriority prioridad = MailPriority.Normal,
+            bool solicitarLectura = false)
         {
             try
             {
@@ -90,6 +110,11 @@ namespace NomiMex.Negocio
                     mensaje.Subject = asunto;
                     mensaje.Body = cuerpo;
                     mensaje.IsBodyHtml = false;
+                    mensaje.Priority = prioridad;
+                    if (solicitarLectura)
+                        mensaje.Headers.Add("Disposition-Notification-To", mensaje.From.Address);
+                    if (adjunto != null)
+                        mensaje.Attachments.Add(new Attachment(new MemoryStream(adjunto, false), nombreArchivo, MediaTypeNames.Application.Pdf));
 
                     cliente.EnableSsl = ssl;
                     cliente.Timeout = timeout > 0 ? timeout : 30000;

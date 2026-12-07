@@ -1,7 +1,8 @@
-using System.Collections.Generic;
-using System.Data;
 using NomiMex.Entidades.Catalogos;
 using NomiMex.Entidades.Vistas;
+using System;
+using System.Collections.Generic;
+using System.Data;
 
 namespace NomiMex.Datos
 {
@@ -15,17 +16,17 @@ namespace NomiMex.Datos
 
         public List<ItemCatalogo> ListarTiposContrato()
         {
-            return Listar("SELECT TipoContratoId AS Id, Clave, Descripcion FROM dbo.CatTipoContrato WHERE Activo = 1 ORDER BY TipoContratoId");
+            return Listar("SELECT TipoContratoId AS Id, Clave, Descripcion FROM dbo.CatSatTipoContrato WHERE Activo = 1 ORDER BY TipoContratoId");
         }
 
         public List<ItemCatalogo> ListarTiposJornada()
         {
-            return Listar("SELECT TipoJornadaId AS Id, Clave, Descripcion FROM dbo.CatTipoJornada WHERE Activo = 1 ORDER BY TipoJornadaId");
+            return Listar("SELECT TipoJornadaId AS Id, Clave, Descripcion FROM dbo.CatSatTipoJornada WHERE Activo = 1 ORDER BY TipoJornadaId");
         }
 
         public List<ItemCatalogo> ListarTiposRegimen()
         {
-            return Listar("SELECT TipoRegimenId AS Id, Clave, Descripcion FROM dbo.CatTipoRegimen WHERE Activo = 1 ORDER BY TipoRegimenId");
+            return Listar("SELECT TipoRegimenId AS Id, Clave, Descripcion FROM dbo.CatSatTipoRegimen WHERE Activo = 1 ORDER BY TipoRegimenId");
         }
 
         public List<JornadaDias> ListarJornadasConDias()
@@ -62,29 +63,41 @@ namespace NomiMex.Datos
 
         public List<ItemCatalogo> ListarRegimenesFiscales()
         {
-            return Listar("SELECT RegimenFiscalId AS Id, Clave, Descripcion FROM dbo.CatRegimenFiscal WHERE Activo = 1 ORDER BY RegimenFiscalId");
+            return Listar("SELECT RegimenFiscalId AS Id, Clave, Descripcion FROM dbo.CatSatRegimenFiscal WHERE Activo = 1 ORDER BY RegimenFiscalId");
         }
 
         public List<ItemCatalogo> ListarRiesgosPuesto()
         {
-            return Listar("SELECT RiesgoPuestoId AS Id, Clave, Descripcion FROM dbo.CatRiesgoPuesto WHERE Activo = 1 ORDER BY RiesgoPuestoId");
+            return Listar("SELECT RiesgoPuestoId AS Id, Clave, Descripcion FROM dbo.CatSatRiesgoPuesto WHERE Activo = 1 ORDER BY RiesgoPuestoId");
         }
 
         public List<ItemCatalogo> ListarBancos()
         {
-            return Listar("SELECT BancoId AS Id, Clave, Descripcion FROM dbo.CatBanco WHERE Activo = 1 ORDER BY Descripcion");
+            return Listar("SELECT BancoId AS Id, Clave, Descripcion FROM dbo.CatSatBanco WHERE Activo = 1 ORDER BY Descripcion");
+        }
+
+        public List<ItemCatalogo> ListarBancosConInactivos()
+        {
+            return Listar("SELECT BancoId AS Id, Clave, Descripcion + CASE WHEN Activo = 0 THEN N' (inactivo)' ELSE N'' END AS Descripcion " +
+                          "FROM dbo.CatSatBanco ORDER BY Descripcion");
+        }
+
+        public List<ItemCatalogo> ListarFormasPago()
+        {
+            return Listar("SELECT 0 AS Id, Clave, Descripcion + CASE WHEN Activo = 0 THEN N' (inactivo)' ELSE N'' END AS Descripcion " +
+                          "FROM dbo.CatSatFormaPago ORDER BY Clave");
         }
 
         /// <summary>Orígenes de recurso vigentes (c_OrigenRecurso) con su descripción para listas desplegables.</summary>
         public List<ItemCatalogo> ListarOrigenesRecursoItems()
         {
-            return Listar("SELECT OrigenRecursoId AS Id, Clave, Descripcion FROM dbo.CatOrigenRecurso WHERE Activo = 1 ORDER BY OrigenRecursoId");
+            return Listar("SELECT OrigenRecursoId AS Id, Clave, Descripcion FROM dbo.CatSatOrigenRecurso WHERE Activo = 1 ORDER BY OrigenRecursoId");
         }
 
         /// <summary>Claves vigentes de c_OrigenRecurso (IP, IF, IM).</summary>
         public List<string> ListarOrigenesRecurso()
         {
-            DataTable tabla = AccesoDatos.Consultar("SELECT Clave FROM dbo.CatOrigenRecurso WHERE Activo = 1 ORDER BY OrigenRecursoId");
+            DataTable tabla = AccesoDatos.Consultar("SELECT Clave FROM dbo.CatSatOrigenRecurso WHERE Activo = 1 ORDER BY OrigenRecursoId");
             List<string> lista = new List<string>();
             foreach (DataRow fila in tabla.Rows)
             {
@@ -98,7 +111,8 @@ namespace NomiMex.Datos
         {
             DataTable tabla = AccesoDatos.Consultar(
                 "SELECT ConceptoId, ClaveSAT, Descripcion, DisminuyeDias, " +
-                "CAST(CASE WHEN TipoHorasId IS NOT NULL THEN 1 ELSE 0 END AS BIT) AS GeneraHorasExtra, Activo " +
+                "CAST(CASE WHEN TipoHorasId IS NOT NULL OR (ClaveSAT = '019' AND FormaCalculo = 'HORAS') " +
+                "THEN 1 ELSE 0 END AS BIT) AS GeneraHorasExtra, Activo " +
                 "FROM dbo.CatConcepto WHERE TipoConcepto = 'I' AND Activo = 1 ORDER BY ConceptoId");
             List<CatTipoIncidencia> lista = new List<CatTipoIncidencia>();
             foreach (DataRow fila in tabla.Rows)
@@ -118,20 +132,22 @@ namespace NomiMex.Datos
         }
 
         /// <summary>
-        /// Parámetros para integrar el salario: política activa de la empresa (o valores mínimos de ley),
-        /// días de vacaciones por antigüedad (fn_DiasVacaciones) y UMA diaria vigente.
+        /// Parámetros para integrar el salario: política empresarial vigente a la fecha, días de vacaciones por antigüedad
+        /// (fn_DiasVacaciones) y UMA diaria vigente. Sin política vigente no se integra el salario.
         /// </summary>
-        public ParametrosIntegracion ObtenerParametrosIntegracion(int empresaId, int aniosServicio)
+        public ParametrosIntegracion ObtenerParametrosIntegracion(int empresaId, int aniosServicio, DateTime fecha)
         {
             DataTable tabla = AccesoDatos.Consultar(
-                "DECLARE @Pol INT = dbo.fn_ObtenerPoliticaActiva(@EmpresaId, NULL); " +
-                "SELECT " +
-                "  ISNULL((SELECT DiasAguinaldo FROM dbo.CatPoliticaEmpresarial WHERE PoliticaId = @Pol), 15) AS DiasAguinaldo, " +
-                "  ISNULL((SELECT PorcentajePrimaVacacional FROM dbo.CatPoliticaEmpresarial WHERE PoliticaId = @Pol), 25) AS PrimaVac, " +
+                "SELECT p.DiasAguinaldo, p.PorcentajePrimaVacacional AS PrimaVac, " +
                 "  CAST(dbo.fn_DiasVacaciones(@Anios) AS DECIMAL(10,4)) AS DiasVacaciones, " +
-                "  dbo.fn_ObtenerUMADiariaFecha(CAST(GETDATE() AS DATE)) AS UMA",
+                "  dbo.fn_ObtenerUMADiariaFecha(@Fecha) AS UMA " +
+                "FROM dbo.CatPoliticaEmpresarial p WHERE p.PoliticaId = dbo.fn_ObtenerPoliticaActiva(@EmpresaId, @Fecha)",
                 AccesoDatos.Parametro("@EmpresaId", empresaId),
-                AccesoDatos.Parametro("@Anios", aniosServicio));
+                AccesoDatos.Parametro("@Anios", aniosServicio),
+                AccesoDatos.Parametro("@Fecha", fecha.Date));
+            if (tabla.Rows.Count == 0)
+                throw new ExcepcionDatos("La empresa no tiene una política empresarial vigente al " + fecha.ToString("dd/MM/yyyy") +
+                                         ". Registre la política antes de integrar el salario.", 0, true, null);
 
             DataRow fila = tabla.Rows[0];
             return new ParametrosIntegracion

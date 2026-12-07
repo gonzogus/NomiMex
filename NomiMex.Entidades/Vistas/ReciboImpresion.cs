@@ -1,7 +1,6 @@
+using NomiMex.Entidades.Documentos;
 using System;
 using System.Collections.Generic;
-
-using NomiMex.Entidades.Documentos;
 
 namespace NomiMex.Entidades.Vistas
 {

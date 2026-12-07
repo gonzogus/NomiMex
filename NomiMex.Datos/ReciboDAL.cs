@@ -1,7 +1,7 @@
-using System;
-using System.Data;
 using NomiMex.Entidades.Documentos;
 using NomiMex.Entidades.Vistas;
+using System;
+using System.Data;
 
 namespace NomiMex.Datos
 {

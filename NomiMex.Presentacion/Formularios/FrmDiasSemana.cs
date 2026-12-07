@@ -1,8 +1,7 @@
-using System;
-using System.Windows.Forms;
 using NomiMex.Entidades.Constantes;
 using NomiMex.Entidades.Vistas;
 using NomiMex.Negocio;
+using System.Windows.Forms;
 
 namespace NomiMex.Presentacion.Formularios
 {
@@ -15,18 +14,19 @@ namespace NomiMex.Presentacion.Formularios
         public FrmDiasSemana(PreReciboDTO pre, PeriodoResumen periodo)
         {
             InitializeComponent();
-            lblEncabezado.Text = pre.NombreCompleto + "\nVigente: " + DescribirActual(pre);
-            AyudaCombos.CargarDiasLaborados(_cmbDias, "Según contrato / jornada (quita el ajuste del periodo)");
-            AyudaCombos.SeleccionarId(_cmbDias, pre.DiasSemana);
-            _rdoPeriodo.Text = "Solo para el Periodo #" + periodo.NumeroPeriodo;
-            _rdoFijo.Text = "Dejar fijo en el empleado (aplica en todos los periodos siguientes)";
-            _rdoFijo.Enabled = ControlAcceso.Puede(ModuloSistema.Empleados, AccionSistema.Escribir);
+            Icon = Marca.Icono;
+            LblEncabezado.Text = pre.NombreCompleto + "\nVigente: " + DescribirActual(pre);
+            AyudaCombos.CargarDiasLaborados(cmbDias, "Según contrato / jornada (quita el ajuste del periodo)");
+            AyudaCombos.SeleccionarId(cmbDias, pre.DiasSemana);
+            rdoPeriodo.Text = "Solo para el Periodo #" + periodo.NumeroPeriodo;
+            rdoFijo.Text = "Dejar fijo en el empleado (aplica en todos los periodos siguientes)";
+            rdoFijo.Enabled = ControlAcceso.Puede(ModuloSistema.Empleados, AccionSistema.Escribir);
         }
 
         /// <summary>Verdadero si el valor se guarda fijo en el empleado; falso si solo aplica al periodo.</summary>
         public bool Fijo
         {
-            get { return _rdoFijo.Checked; }
+            get { return rdoFijo.Checked; }
         }
 
         /// <summary>
@@ -35,7 +35,7 @@ namespace NomiMex.Presentacion.Formularios
         /// </summary>
         public int? Dias
         {
-            get { return AyudaCombos.Id(_cmbDias); }
+            get { return AyudaCombos.Id(cmbDias); }
         }
 
         private static string DescribirActual(PreReciboDTO pre)

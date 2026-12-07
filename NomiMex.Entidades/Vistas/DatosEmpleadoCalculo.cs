@@ -33,8 +33,14 @@ namespace NomiMex.Entidades.Vistas
 
         public decimal MontoDescuentoInfonavit { get; set; }
 
+        /// <summary>Días naturales del periodo cubiertos por la vigencia del aviso INFONAVIT (prorrateo de altas, suspensiones y bajas).</summary>
+        public int DiasVigenciaInfonavit { get; set; }
+
         /// <summary>Descuento de préstamos internos activos para el periodo (sin rebasar el saldo restante).</summary>
         public decimal DescuentoPrestamos { get; set; }
+
+        /// <summary>Abono FONACOT del periodo: suma, por crédito activo con saldo, del menor entre el saldo y el descuento pactado.</summary>
+        public decimal DescuentoFonacot { get; set; }
 
         /// <summary>% de prima dominical resuelto para el trabajador (override empresa/periodo/empleado); 0 = usar el de la política.</summary>
         public decimal PorcentajePrimaDominical { get; set; }
@@ -45,13 +51,13 @@ namespace NomiMex.Entidades.Vistas
         /// <summary>Tope de exención de prima dominical (UMA) resuelto para el trabajador; 0 = usar el de la política.</summary>
         public decimal ExencionPrimaDominicalUMAs { get; set; }
 
-        /// <summary>% de prima vacacional resuelto (override empresa/periodo/empleado); 0 = usar 25%.</summary>
+        /// <summary>% de prima vacacional resuelto (override empresa/periodo/empleado).</summary>
         public decimal PorcentajePrimaVacacional { get; set; }
 
-        /// <summary>Tope de exención de aguinaldo (UMA) resuelto; 0 = usar 30.</summary>
+        /// <summary>Tope de exención de aguinaldo (UMA) resuelto.</summary>
         public decimal TopeUMAAguinaldo { get; set; }
 
-        /// <summary>Tope de exención de prima vacacional (UMA) resuelto; 0 = usar 15.</summary>
+        /// <summary>Tope de exención de prima vacacional (UMA) resuelto.</summary>
         public decimal TopeUMAPrimaVacacional { get; set; }
     }
 }

@@ -24,4 +24,5 @@ namespace NomiMex.Entidades.Procesos
         public string UsuarioCalculando { get; set; }
         public DateTime? FechaInicioCalculo { get; set; }
     }
+
 }

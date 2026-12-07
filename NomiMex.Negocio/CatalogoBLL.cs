@@ -1,8 +1,8 @@
-using System.Collections.Generic;
 using NomiMex.Datos;
 using NomiMex.Entidades.Catalogos;
 using NomiMex.Entidades.Constantes;
 using NomiMex.Entidades.Vistas;
+using System.Collections.Generic;
 
 namespace NomiMex.Negocio
 {
@@ -32,6 +32,8 @@ namespace NomiMex.Negocio
         public List<ItemCatalogo> ListarRegimenesFiscales() { return Ejecutar(() => _dal.ListarRegimenesFiscales()); }
         public List<ItemCatalogo> ListarRiesgosPuesto() { return Ejecutar(() => _dal.ListarRiesgosPuesto()); }
         public List<ItemCatalogo> ListarBancos() { return Ejecutar(() => _dal.ListarBancos()); }
+        public List<ItemCatalogo> ListarBancosConInactivos() { return Ejecutar(() => _dal.ListarBancosConInactivos()); }
+        public List<ItemCatalogo> ListarFormasPago() { return Ejecutar(() => _dal.ListarFormasPago()); }
         public List<CatTipoIncidencia> ListarTiposIncidencia() { return Ejecutar(() => _dal.ListarTiposIncidencia()); }
 
         public List<string> ListarOrigenesRecurso() { return Ejecutar(() => _dal.ListarOrigenesRecurso()); }

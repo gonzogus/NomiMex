@@ -11,6 +11,9 @@ namespace NomiMex.Entidades.Relaciones
         public int IdEmpleado { get; set; }
         public int IdConceptoSAT { get; set; }
 
+        /// <summary>Tipo de concepto SAT: 'P' percepción o 'D' deducción (solo lectura, para listados).</summary>
+        public string TipoConcepto { get; set; }
+
         /// <summary>Descripción del concepto SAT (solo lectura, para listados).</summary>
         public string Concepto { get; set; }
 

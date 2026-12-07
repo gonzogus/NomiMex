@@ -1,8 +1,8 @@
+using NomiMex.Entidades.Catalogos;
+using NomiMex.Entidades.Seguridad;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
-using NomiMex.Entidades.Catalogos;
-using NomiMex.Entidades.Seguridad;
 
 namespace NomiMex.Datos
 {
@@ -108,7 +108,7 @@ namespace NomiMex.Datos
         /// <summary>Crea el usuario y asigna sus roles en una sola transacción.</summary>
         public int Crear(CatUsuario usuario, string contrasena, IList<string> codigosRol)
         {
-            return AccesoDatos.EjecutarEnTransaccion<int>(delegate(SqlConnection cn, SqlTransaction tx)
+            return AccesoDatos.EjecutarEnTransaccion<int>(delegate (SqlConnection cn, SqlTransaction tx)
             {
                 SqlParameter nuevoId = AccesoDatos.ParametroSalida("@UsuarioId", SqlDbType.Int, 0);
                 AccesoDatos.EjecutarSP(cn, tx, "dbo.sp_Auth_CrearUsuario",
@@ -139,7 +139,7 @@ namespace NomiMex.Datos
         /// <summary>Actualiza datos, estado, contraseña opcional y roles en una sola transacción.</summary>
         public void Actualizar(CatUsuario usuario, string nuevaContrasena, IList<string> codigosRol)
         {
-            AccesoDatos.EjecutarEnTransaccion(delegate(SqlConnection cn, SqlTransaction tx)
+            AccesoDatos.EjecutarEnTransaccion(delegate (SqlConnection cn, SqlTransaction tx)
             {
                 AccesoDatos.EjecutarComando(cn, tx,
                     "UPDATE dbo.CatUsuario SET Email = @Email, NombreMostrar = @Nombre, Activo = @Activo, " +
@@ -198,7 +198,7 @@ namespace NomiMex.Datos
         /// <summary>Baja lógica: desactiva al usuario y revoca sus sesiones vigentes.</summary>
         public void DesactivarLogico(int usuarioId)
         {
-            AccesoDatos.EjecutarEnTransaccion(delegate(SqlConnection cn, SqlTransaction tx)
+            AccesoDatos.EjecutarEnTransaccion(delegate (SqlConnection cn, SqlTransaction tx)
             {
                 AccesoDatos.EjecutarComando(cn, tx,
                     "UPDATE dbo.CatUsuario SET Activo = 0, FechaUpdateUtc = SYSUTCDATETIME() WHERE UsuarioId = @Id",

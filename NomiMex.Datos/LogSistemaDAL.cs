@@ -1,8 +1,8 @@
+using NomiMex.Entidades.Bitacoras;
 using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
-using NomiMex.Entidades.Bitacoras;
 
 namespace NomiMex.Datos
 {

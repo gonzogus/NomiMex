@@ -1,8 +1,11 @@
+using NomiMex.Entidades.Catalogos;
+using NomiMex.Entidades.Constantes;
+using NomiMex.Entidades.Procesos;
+using NomiMex.Entidades.Vistas;
 using System;
 using System.Collections.Generic;
 using System.Data;
-using NomiMex.Entidades.Procesos;
-using NomiMex.Entidades.Vistas;
+using System.Data.SqlClient;
 
 namespace NomiMex.Datos
 {
@@ -73,47 +76,123 @@ namespace NomiMex.Datos
             };
         }
 
-        public int Insertar(ProcIncidencia i)
+        public int Insertar(ProcIncidencia i, int empresaId, CatTipoIncidencia tipo)
         {
-            // El importe de una incidencia legal lo calcula el motor de nómina: se guarda en cero.
-            object id = AccesoDatos.Escalar(
-                "INSERT INTO dbo.ProcIncidencias (IdEmpleado, IdPeriodo, IdConceptoSAT, CantidadOValor, ImporteCalculado, FechaIncidencia, Estatus, Observaciones) " +
-                "VALUES (@Empleado, @Periodo, @Tipo, @Cantidad, 0, @Fecha, 'ACTIVA', @Obs); SELECT CAST(SCOPE_IDENTITY() AS INT);",
-                AccesoDatos.Parametro("@Empleado", i.EmpleadoId),
-                AccesoDatos.ParametroEntero("@Periodo", i.PeriodoId),
-                AccesoDatos.Parametro("@Tipo", i.TipoIncidenciaId),
-                AccesoDatos.ParametroDecimal("@Cantidad", i.Cantidad, 18, 4),
-                AccesoDatos.Parametro("@Fecha", i.FechaIncidencia.Date),
-                AccesoDatos.Parametro("@Obs", i.Observaciones));
-            return Convert.ToInt32(id);
+            return AccesoDatos.EjecutarEnTransaccion((cn, tx) =>
+            {
+                DataRow periodo = ExigirPeriodoAbierto(cn, tx, i.PeriodoId.Value, empresaId);
+                DateTime inicio = Fila.Obtener<DateTime>(periodo, "FechaInicio");
+                DateTime fin = Fila.Obtener<DateTime>(periodo, "FechaFin");
+                if (i.FechaIncidencia.Date < inicio || i.FechaIncidencia.Date > fin)
+                    throw new ExcepcionDatos("La fecha de la incidencia ya no está dentro del periodo.", 0, true, null);
+                if (i.Unidad == UnidadIncidencia.Dia && i.Cantidad > Fila.Obtener<decimal>(periodo, "DiasPeriodo"))
+                    throw new ExcepcionDatos("Los días de la incidencia exceden los días del periodo.", 0, true, null);
+
+                object conceptoValido = AccesoDatos.Escalar(cn, tx,
+                    "SELECT COUNT(1) FROM dbo.CatConcepto WITH (HOLDLOCK) WHERE ConceptoId = @Tipo " +
+                    "AND TipoConcepto = 'I' AND Activo = 1 AND ClaveSAT = @Codigo AND DisminuyeDias = @Disminuye " +
+                    "AND CASE WHEN TipoHorasId IS NOT NULL OR (ClaveSAT = '019' AND FormaCalculo = 'HORAS') " +
+                    "THEN 1 ELSE 0 END = @Horas",
+                    AccesoDatos.Parametro("@Tipo", i.TipoIncidenciaId), AccesoDatos.Parametro("@Codigo", tipo.Codigo),
+                    AccesoDatos.Parametro("@Disminuye", tipo.DisminuyeDias), AccesoDatos.Parametro("@Horas", tipo.GeneraHorasExtra));
+                if (Convert.ToInt32(conceptoValido) != 1)
+                    throw new ExcepcionDatos("El tipo de incidencia cambió o dejó de estar activo. Actualice el catálogo.", 0, true, null);
+
+                object empleadoValido = AccesoDatos.Escalar(cn, tx,
+                    "SELECT COUNT(1) FROM dbo.ProcPeriodoNomina pn " +
+                    "JOIN dbo.CatEmpleado e WITH (UPDLOCK, HOLDLOCK) ON e.EmpresaId = pn.EmpresaId " +
+                    "AND e.Estatus = 'ACTIVO' AND e.FechaIngreso <= pn.FechaFin " +
+                    "JOIN dbo.CatEmpleadoDatosIMSS d WITH (HOLDLOCK) ON d.EmpleadoId = e.EmpleadoId " +
+                    "WHERE pn.PeriodoId = @Periodo AND e.EmpleadoId = @Empleado AND " +
+                    ConsultasPeriodo.EmpleadoPertenece("e", "pn"),
+                    AccesoDatos.Parametro("@Periodo", i.PeriodoId.Value), AccesoDatos.Parametro("@Empleado", i.EmpleadoId));
+                if (Convert.ToInt32(empleadoValido) != 1)
+                    throw new ExcepcionDatos("El empleado ya no está activo o no pertenece a este periodo.", 0, true, null);
+
+                if (tipo.Codigo == CodigoIncidencia.DiaFestivoLaborado)
+                {
+                    object festivo = AccesoDatos.Escalar(cn, tx,
+                        "SELECT COUNT(1) FROM dbo.RelPeriodoDiaFestivo rf WITH (HOLDLOCK) " +
+                        "JOIN dbo.CatDiaFestivo f WITH (HOLDLOCK) ON f.DiaFestivoId = rf.DiaFestivoId " +
+                        "WHERE rf.PeriodoId = @Periodo AND f.Fecha = @Fecha",
+                        AccesoDatos.Parametro("@Periodo", i.PeriodoId.Value), AccesoDatos.Parametro("@Fecha", i.FechaIncidencia.Date));
+                    if (Convert.ToInt32(festivo) == 0 || i.Cantidad > 1m)
+                        throw new ExcepcionDatos("El festivo cambió o la cantidad excede un día por fecha.", 0, true, null);
+                    object duplicado = AccesoDatos.Escalar(cn, tx,
+                        "SELECT COUNT(1) FROM dbo.ProcIncidencias WITH (UPDLOCK, HOLDLOCK) " +
+                        "WHERE IdPeriodo = @Periodo AND IdEmpleado = @Empleado AND IdConceptoSAT = @Tipo " +
+                        "AND FechaIncidencia = @Fecha AND Estatus = 'ACTIVA'",
+                        AccesoDatos.Parametro("@Periodo", i.PeriodoId.Value), AccesoDatos.Parametro("@Empleado", i.EmpleadoId),
+                        AccesoDatos.Parametro("@Tipo", i.TipoIncidenciaId), AccesoDatos.Parametro("@Fecha", i.FechaIncidencia.Date));
+                    if (Convert.ToInt32(duplicado) > 0)
+                        throw new ExcepcionDatos("Ya existe un festivo laborado para ese trabajador y fecha.", 0, true, null);
+                }
+
+                // El importe de la incidencia legal lo resuelve el motor de fórmulas del recibo.
+                object id = AccesoDatos.Escalar(cn, tx,
+                    "INSERT INTO dbo.ProcIncidencias (IdEmpleado, IdPeriodo, IdConceptoSAT, CantidadOValor, ImporteCalculado, FechaIncidencia, Estatus, Observaciones) " +
+                    "VALUES (@Empleado, @Periodo, @Tipo, @Cantidad, 0, @Fecha, 'ACTIVA', @Obs); SELECT CAST(SCOPE_IDENTITY() AS INT);",
+                    AccesoDatos.Parametro("@Empleado", i.EmpleadoId), AccesoDatos.Parametro("@Periodo", i.PeriodoId.Value),
+                    AccesoDatos.Parametro("@Tipo", i.TipoIncidenciaId), AccesoDatos.ParametroDecimal("@Cantidad", i.Cantidad, 18, 4),
+                    AccesoDatos.Parametro("@Fecha", i.FechaIncidencia.Date), AccesoDatos.Parametro("@Obs", i.Observaciones));
+                AccesoDatos.EjecutarComando(cn, tx,
+                    "UPDATE dbo.ProcPeriodoNomina SET Estatus = 'PRENOMINA' WHERE PeriodoId = @Periodo AND Estatus = 'CREADO'",
+                    AccesoDatos.Parametro("@Periodo", i.PeriodoId.Value));
+                return Convert.ToInt32(id);
+            });
         }
 
-        /// <summary>Cancela (baja lógica) una incidencia activa. Devuelve false si no estaba activa.</summary>
-        public bool Cancelar(int incidenciaId)
+        private const string ConsultaPeriodoAbierto =
+            "SELECT Estatus, FechaInicio, FechaFin, DiasPeriodo FROM dbo.ProcPeriodoNomina WITH (UPDLOCK, HOLDLOCK) " +
+            "WHERE PeriodoId = @Periodo AND EmpresaId = @Empresa";
+
+        private static DataRow ExigirPeriodoAbierto(SqlConnection cn, SqlTransaction tx, int periodoId, int empresaId)
         {
-            int filas = AccesoDatos.EjecutarComando(
-                "UPDATE dbo.ProcIncidencias SET Estatus = 'CANCELADA' WHERE IdIncidencia = @Id AND Estatus = 'ACTIVA' AND FechaIncidencia IS NOT NULL",
-                AccesoDatos.Parametro("@Id", incidenciaId));
-            return filas > 0;
+            DataTable periodo = AccesoDatos.Consultar(cn, tx,
+                ConsultaPeriodoAbierto,
+                AccesoDatos.Parametro("@Periodo", periodoId), AccesoDatos.Parametro("@Empresa", empresaId));
+            if (periodo.Rows.Count == 0)
+                throw new ExcepcionDatos("El periodo no existe o no pertenece a la empresa seleccionada.", 0, true, null);
+            string estatus = Fila.Obtener<string>(periodo.Rows[0], "Estatus");
+            if (estatus != EstatusPeriodo.Creado && estatus != EstatusPeriodo.Prenomina)
+                throw new ExcepcionDatos("El periodo ya no admite cambios.", 0, true, null);
+            return periodo.Rows[0];
         }
 
-        public void CancelarGrupo(int periodoId, int empleadoId, IList<int> ids)
+        private const string CancelarIncidenciaSql =
+            "UPDATE i SET Estatus = 'CANCELADA' FROM dbo.ProcIncidencias i " +
+            "JOIN dbo.CatEmpleado e ON e.EmpleadoId = i.IdEmpleado AND e.EmpresaId = @Empresa " +
+            "JOIN dbo.CatConcepto c ON c.ConceptoId = i.IdConceptoSAT AND c.TipoConcepto = 'I' " +
+            "WHERE i.IdIncidencia = @Id AND i.IdPeriodo = @Periodo AND (@Empleado IS NULL OR i.IdEmpleado = @Empleado) " +
+            "AND i.Estatus = 'ACTIVA' AND i.FechaIncidencia IS NOT NULL";
+
+        private static bool CancelarIncidencia(SqlConnection cn, SqlTransaction tx, int empresaId, int periodoId, int? empleadoId, int incidenciaId)
+        {
+            return AccesoDatos.EjecutarComando(cn, tx,
+                CancelarIncidenciaSql,
+                AccesoDatos.Parametro("@Empresa", empresaId), AccesoDatos.Parametro("@Id", incidenciaId),
+                AccesoDatos.Parametro("@Periodo", periodoId), AccesoDatos.ParametroEntero("@Empleado", empleadoId)) == 1;
+        }
+
+        /// <summary>Cancela una incidencia activa del periodo y la empresa indicados.</summary>
+        public bool Cancelar(int empresaId, int periodoId, int incidenciaId)
+        {
+            return AccesoDatos.EjecutarEnTransaccion((cn, tx) =>
+            {
+                ExigirPeriodoAbierto(cn, tx, periodoId, empresaId);
+                return CancelarIncidencia(cn, tx, empresaId, periodoId, null, incidenciaId);
+            });
+        }
+
+        public void CancelarGrupo(int empresaId, int periodoId, int empleadoId, IList<int> ids)
         {
             AccesoDatos.EjecutarEnTransaccion((cn, tx) =>
             {
-                object estatus = AccesoDatos.Escalar(cn, tx,
-                    "SELECT Estatus FROM dbo.ProcPeriodoNomina WITH(UPDLOCK,HOLDLOCK) WHERE PeriodoId=@Periodo",
-                    AccesoDatos.Parametro("@Periodo", periodoId));
-                if (!Equals(estatus, "CREADO") && !Equals(estatus, "PRENOMINA"))
-                    throw new ExcepcionDatos("El periodo ya no admite cambios.", 50000, true, null);
+                ExigirPeriodoAbierto(cn, tx, periodoId, empresaId);
                 foreach (int id in ids)
                 {
-                    int filas = AccesoDatos.EjecutarComando(cn, tx,
-                        "UPDATE dbo.ProcIncidencias SET Estatus='CANCELADA' WHERE IdIncidencia=@Id AND IdPeriodo=@Periodo " +
-                        "AND IdEmpleado=@Empleado AND Estatus='ACTIVA' AND FechaIncidencia IS NOT NULL",
-                        AccesoDatos.Parametro("@Id", id), AccesoDatos.Parametro("@Periodo", periodoId),
-                        AccesoDatos.Parametro("@Empleado", empleadoId));
-                    if (filas != 1) throw new ExcepcionDatos("Una incidencia ya no pertenece al trabajador y periodo.", 50000, true, null);
+                    if (!CancelarIncidencia(cn, tx, empresaId, periodoId, empleadoId, id))
+                        throw new ExcepcionDatos("Una incidencia ya no pertenece al trabajador y periodo.", 50000, true, null);
                 }
             });
         }

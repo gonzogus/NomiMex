@@ -1,9 +1,8 @@
-using System.Collections.Generic;
-using System.Linq;
 using NomiMex.Datos;
 using NomiMex.Entidades.Constantes;
 using NomiMex.Entidades.Documentos;
 using NomiMex.Entidades.Vistas;
+using System.Collections.Generic;
 
 namespace NomiMex.Negocio
 {
@@ -29,7 +28,7 @@ namespace NomiMex.Negocio
             Ejecutar(() => { _dal.ContarTablasFiscales(periodoId, out isr, out subsidio, out imss); });
             if (isr == 0)
             {
-                advertencias.Add("No hay tarifa de ISR cargada para el ejercicio " + periodo.Anio + ": el ISR se calculará en cero.");
+                advertencias.Add("No hay tarifa de ISR cargada para el ejercicio " + periodo.Anio + "; no se podrá calcular la nómina.");
             }
             if (subsidio == 0)
             {
@@ -37,11 +36,11 @@ namespace NomiMex.Negocio
             }
             if (imss == 0)
             {
-                advertencias.Add("No hay cuotas IMSS cargadas para el ejercicio " + periodo.Anio + ": la cuota obrera se calculará en cero.");
+                advertencias.Add("No hay cuotas IMSS cargadas para el ejercicio " + periodo.Anio + "; no se podrá calcular la nómina.");
             }
             if (isr == 0 || subsidio == 0 || imss == 0)
             {
-                advertencias.Add("Cargue las tablas con: EXEC dbo.sp_CargarDatosFiscales @Anio = " + periodo.Anio + ";");
+                advertencias.Add("Cargue y revise las tablas oficiales del ejercicio antes de calcular.");
             }
 
             int incidenciasHuerfanas = Ejecutar(() => _dal.ContarIncidenciasSinEmpleadoActivo(periodoId));
@@ -49,23 +48,33 @@ namespace NomiMex.Negocio
             {
                 advertencias.Add(incidenciasHuerfanas + " incidencia(s) activa(s) pertenecen a empleados que ya no están activos y se ignorarán.");
             }
-
-            List<ConceptoPeriodoPaquete> legalesOmitidos = new AsignacionPaqueteBLL().ListarOmisionesQueBloqueanTimbrado(periodoId);
-            if (legalesOmitidos.Count > 0)
+            int festivosPrecargados = Ejecutar(() => _dal.ContarFestivosPrecargados(periodoId));
+            if (festivosPrecargados > 0)
             {
-                advertencias.Add("La empresa omite conceptos legales en este periodo (" + string.Join(", ", legalesOmitidos.Select(c => c.Concepto)) +
-                                 "): el periodo puede cerrarse, pero sus recibos NO se podrán timbrar porque no cumplen los requisitos del CFDI de nómina.");
+                advertencias.Add(festivosPrecargados + " festivo(s) fueron precargados automáticamente sin confirmar si se trabajaron. " +
+                    "Revise cada trabajador y quite los que no correspondan antes de cerrar.");
             }
+
             return advertencias;
         }
 
+        public int ContarFestivosPrecargados(int periodoId)
+        {
+            ObtenerPeriodo(periodoId);
+            return Ejecutar(() => _dal.ContarFestivosPrecargados(periodoId));
+        }
+
+        /// <summary>
+        /// Calcula el periodo con las fórmulas del recibo (el mismo motor de la prenómina) y emite sus recibos; el periodo queda
+        /// CALCULADO, pendiente de autorizar y cerrar. Devuelve los totales y la conciliación de los recibos.
+        /// </summary>
         public ResultadoCalculo EjecutarCalculo(int periodoId)
         {
             ControlAcceso.Exigir(ModuloSistema.Nomina, AccionSistema.Calcular);
             PeriodoResumen periodo = ObtenerPeriodo(periodoId);
 
-            // Pasos 1, 2 y 4: empresa activa, periodicidad asignada y empleados activos para Empresa + Periodicidad
-            _prerrequisitos.ExigirEmpleadosActivos(periodo.EmpresaId, periodo.PeriodicidadPagoId);
+            // Pasos 1, 2 y 4: empresa activa, periodicidad asignada y empleados del periodo (por contrato o, si es especial, asignados)
+            _prerrequisitos.ExigirEmpleadosDelPeriodo(periodo);
 
             if (periodo.Estatus == EstatusPeriodo.Calculado)
             {
@@ -80,14 +89,13 @@ namespace NomiMex.Negocio
             int elegibles = Ejecutar(() => _dal.ContarEmpleadosElegibles(periodoId));
             if (elegibles == 0)
             {
-                throw new ExcepcionNegocio("No hay empleados activos con datos IMSS y contrato vigente de la periodicidad '" +
-                                           periodo.TipoPeriodo + "' en la empresa del periodo.");
+                throw new ExcepcionNegocio(PrerrequisitosNomina.MensajeSinElegibles(periodo));
             }
 
-            new ConceptoIncidenciaBLL().Inicializar(periodoId);
-            Ejecutar(() => _dal.CalcularNomina(periodoId));
+            new PreNominaBLL().EmitirRecibos(periodoId);
             ResultadoCalculo resultado = ObtenerResultado(periodoId);
-            if (resultado.TotalRecibos != elegibles)
+            // En un periodo especial solo recibe recibo quien tiene conceptos capturados, no todos los asignados
+            if (!periodo.EsEspecial && resultado.TotalRecibos != elegibles)
             {
                 resultado.Advertencias.Insert(0, "Se esperaban " + elegibles + " recibos y se generaron " + resultado.TotalRecibos + ".");
             }
@@ -112,7 +120,7 @@ namespace NomiMex.Negocio
         /// <summary>Totales del periodo y conciliación de todos sus recibos (una sola consulta de cabeceras y otra de detalles).</summary>
         public ResultadoCalculo ObtenerResultado(int periodoId)
         {
-            PeriodoResumen periodo = ObtenerPeriodo(periodoId);
+            ObtenerPeriodo(periodoId);
             List<ReciboListado> recibos = Ejecutar(() => _dal.ListarRecibos(periodoId));
             Dictionary<int, List<DocReciboDetalle>> detalles = Ejecutar(() => _reciboDal.ListarDetallePorPeriodo(periodoId));
 
@@ -122,13 +130,6 @@ namespace NomiMex.Negocio
                 return resultado;
             }
 
-            Dictionary<int, IncidenciasEmpleado> incidencias = Ejecutar(() => _dal.ObtenerIncidenciasPorEmpleado(periodoId));
-            Dictionary<int, int> diasSemana = Ejecutar(() => _dal.ObtenerDiasSemanaPorEmpleado(periodoId));
-            var conceptos = Ejecutar(() => new ConceptoIncidenciaDAL().ListarPeriodo(periodoId));
-            decimal factorFestivo = 2m, porcentajePrima = 25m;
-            Ejecutar(() => _dal.ObtenerParametrosPago(periodo.EmpresaId, periodo.FechaFin, out factorFestivo, out porcentajePrima));
-            bool sueldoOmitido = new AsignacionPaqueteBLL().ListarOmitidos(periodoId)
-                .Any(c => c.EsBase && c.Llave == CalculadoraPreRecibo.LlaveSueldo);
             foreach (ReciboListado r in recibos)
             {
                 resultado.TotalPercepciones += r.TotalPercepciones;
@@ -150,21 +151,7 @@ namespace NomiMex.Negocio
                     detalleRecibo = new List<DocReciboDetalle>();
                 }
 
-                IncidenciasEmpleado incidenciasEmpleado;
-                incidencias.TryGetValue(r.EmpleadoId, out incidenciasEmpleado);
-                int diasLaborados;
-                ContextoConciliacion contexto = new ContextoConciliacion
-                {
-                    Periodo = periodo,
-                    Incidencias = incidenciasEmpleado,
-                    DiasLaboradosSemana = diasSemana.TryGetValue(r.EmpleadoId, out diasLaborados) ? diasLaborados : (int?)null,
-                    SueldoOmitido = sueldoOmitido,
-                    FactorFestivo = factorFestivo,
-                    PorcentajePrimaDominical = _dal.ResolverPorcentajePrimaDominical(periodo.EmpresaId, periodo.PeriodoId, r.EmpleadoId) ?? porcentajePrima,
-                    ConceptosIncidencia = conceptos.Where(i => i.IdEmpleado == r.EmpleadoId).ToList()
-                };
-
-                foreach (string problema in CalculadoraNomina.ConciliarRecibo(cabecera, detalleRecibo, contexto))
+                foreach (string problema in CalculadoraNomina.ConciliarRecibo(cabecera, detalleRecibo))
                 {
                     resultado.Advertencias.Add(r.NumeroEmpleado + " " + r.NombreEmpleado + ": " + problema);
                 }
@@ -218,6 +205,7 @@ namespace NomiMex.Negocio
             {
                 throw new ExcepcionNegocio("El periodo seleccionado ya no existe.");
             }
+            SesionActual.ExigirEmpresa(periodo.EmpresaId);
             return periodo;
         }
     }

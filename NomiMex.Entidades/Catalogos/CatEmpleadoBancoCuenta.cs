@@ -6,7 +6,7 @@ namespace NomiMex.Entidades.Catalogos
         public int BancoCuentaId { get; set; }
         public int EmpleadoId { get; set; }
         public int? BancoId { get; set; }
-        public int? MetodoPagoId { get; set; }
+        public string ClaveFormaPago { get; set; }
         public string CLABE { get; set; }
         public bool Activa { get; set; }
     }

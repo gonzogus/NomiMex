@@ -20,13 +20,33 @@
     <Reference Include="System.Drawing" />
   </ItemGroup>
 
+  <!-- El icono también va como recurso para que las ventanas lo usen con todos sus tamaños (Marca.Icono) -->
   <ItemGroup>
+    <EmbeddedResource Include="NomiMex.ico" LogicalName="NomiMex.Presentacion.NomiMex.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="PDFsharp-GDI" Version="6.2.3" />
     <PackageReference Include="System.Resources.Extensions" Version="8.0.0" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\NomiMex.Negocio\NomiMex.Negocio.csproj" />
     <ProjectReference Include="..\NomiMex.Entidades\NomiMex.Entidades.csproj" />
+  </ItemGroup>
+
+  <!-- Scripts que ejecuta "Crear base de datos" (ConfiguracionBLL.CrearBaseDatosDesdeScripts): siempre los vigentes de BaseDatos -->
+  <ItemGroup>
+    <None Include="..\BaseDatos\NomiMex_Instalacion.sql" Link="script\NomiMex_Instalacion.sql" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\BaseDatos\NomiMex_Complemento_Procedimientos.sql" Link="script\NomiMex_Complemento_Procedimientos.sql" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\BaseDatos\NomiMex_Semillas_SAT_2026.sql" Link="script\NomiMex_Semillas_SAT_2026.sql" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\BaseDatos\NomiMex_Semillas_Formulas_SAT.sql" Link="script\NomiMex_Semillas_Formulas_SAT.sql" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\BaseDatos\NomiMex_DatosIniciales.sql" Link="script\NomiMex_DatosIniciales.sql" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- Preparación opcional para el ejercicio siguiente; no forma parte del instalador de cinco pasos. -->
+  <ItemGroup>
+    <None Include="..\BaseDatos\NomiMex_Semillas_SAT_2027.sql" Link="script\NomiMex_Semillas_SAT_2027.sql" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

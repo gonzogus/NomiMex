@@ -1,7 +1,7 @@
-using System.Collections.Generic;
-using System.Linq;
 using NomiMex.Datos;
 using NomiMex.Entidades.Vistas;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace NomiMex.Negocio
 {
@@ -15,6 +15,7 @@ namespace NomiMex.Negocio
         private readonly EmpresaDAL _empresaDal = new EmpresaDAL();
         private readonly PeriodicidadDAL _periodicidadDal = new PeriodicidadDAL();
         private readonly EmpleadoDAL _empleadoDal = new EmpleadoDAL();
+        private readonly NominaDAL _nominaDal = new NominaDAL();
 
         public bool HayEmpresaActiva()
         {
@@ -85,6 +86,38 @@ namespace NomiMex.Negocio
                                            "'. Registre empleados en el Catálogo de empleados antes de abrir o ejecutar la prenómina.");
             }
             return empleados;
+        }
+
+        /// <summary>
+        /// Paso 4 para un periodo concreto. En un periodo ordinario exige empleados activos con contrato de su periodicidad;
+        /// en uno especial (SAT 99) los trabajadores no dependen del contrato: deben haberse asignado al periodo.
+        /// </summary>
+        public int ExigirEmpleadosDelPeriodo(PeriodoResumen periodo)
+        {
+            if (!periodo.EsEspecial)
+            {
+                return ExigirEmpleadosActivos(periodo.EmpresaId, periodo.PeriodicidadPagoId);
+            }
+
+            ExigirPeriodicidadDeEmpresa(periodo.EmpresaId, periodo.PeriodicidadPagoId);
+            int asignados = Ejecutar(() => _nominaDal.ContarEmpleadosElegibles(periodo.PeriodoId));
+            if (asignados == 0)
+            {
+                throw new ExcepcionNegocio(MensajeSinElegibles(periodo));
+            }
+            return asignados;
+        }
+
+        /// <summary>Explica por qué un periodo no tiene trabajadores que calcular y cómo resolverlo.</summary>
+        public static string MensajeSinElegibles(PeriodoResumen periodo)
+        {
+            if (periodo.EsEspecial)
+            {
+                return "Este periodo especial aún no tiene trabajadores asignados (activos y con datos IMSS). Use " +
+                       "'+ Agregar empleado al periodo' para elegir a quienes se les pagará.";
+            }
+            return "No hay empleados activos con datos IMSS y contrato vigente de la periodicidad '" +
+                   periodo.TipoPeriodo + "' en la empresa del periodo.";
         }
     }
 }

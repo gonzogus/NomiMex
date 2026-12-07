@@ -85,7 +85,7 @@ namespace NomiMex.Entidades.Configuracion
 
         #region Parámetros generales de operación
 
-        /// <summary>Minutos de inactividad para el bloqueo o cierre automático de la sesión. 0 desactiva el bloqueo.</summary>
+        /// <summary>Valor reservado; el bloqueo automático por inactividad aún no está implementado.</summary>
         public int MinutosInactividad { get; set; }
 
         public bool VerificarConexionAlInicio { get; set; }

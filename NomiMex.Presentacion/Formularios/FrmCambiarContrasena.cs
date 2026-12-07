@@ -1,7 +1,7 @@
+using NomiMex.Negocio;
 using System;
 using System.Globalization;
 using System.Windows.Forms;
-using NomiMex.Negocio;
 
 namespace NomiMex.Presentacion.Formularios
 {
@@ -22,9 +22,9 @@ namespace NomiMex.Presentacion.Formularios
         private bool _codigoEnviado;
 
         /// <summary>Constructor por omisión: abre el formulario en modo recuperación.</summary>
-        public FrmCambiarContrasena()
-            : this(ModoCambioContrasena.Recuperacion)
+        public FrmCambiarContrasena() : this(ModoCambioContrasena.Recuperacion)
         {
+
         }
 
         /// <summary>Constructor sobrecargado que selecciona el modo de operación.</summary>
@@ -32,20 +32,22 @@ namespace NomiMex.Presentacion.Formularios
         {
             _modo = modo;
             InitializeComponent();
+            Icon = Marca.Icono;
             ConfigurarModo();
         }
+
 
         private void ConfigurarModo()
         {
             if (_modo == ModoCambioContrasena.Recuperacion)
             {
                 Text = "NomiMex - Restablecer contraseña";
-                lblTitulo.Text = "Recuperar acceso";
-                lblSubtitulo.Text = "Le enviaremos un código a su correo";
-                btnGuardar.Text = "Restablecer contraseña";
+                LblTitulo.Text = "Recuperar acceso";
+                LblSubtitulo.Text = "Le enviaremos un código a su correo";
+                BtnGuardar.Text = "Restablecer contraseña";
 
-                pnlModoRecuperacion.Visible = true;
-                pnlModoVoluntario.Visible = false;
+                PnlModoRecuperacion.Visible = true;
+                PnlModoVoluntario.Visible = false;
 
                 // Hasta no enviar el código, los campos de restablecimiento quedan deshabilitados.
                 HabilitarRestablecimiento(false);
@@ -53,45 +55,45 @@ namespace NomiMex.Presentacion.Formularios
             else
             {
                 Text = "NomiMex - Cambiar contraseña";
-                lblTitulo.Text = "Cambiar contraseña";
-                lblSubtitulo.Text = "Actualice su contraseña de acceso";
-                btnGuardar.Text = "Guardar";
+                LblTitulo.Text = "Cambiar contraseña";
+                LblSubtitulo.Text = "Actualice su contraseña de acceso";
+                BtnGuardar.Text = "Guardar";
 
-                pnlModoRecuperacion.Visible = false;
-                pnlModoVoluntario.Visible = true;
+                PnlModoRecuperacion.Visible = false;
+                PnlModoVoluntario.Visible = true;
             }
         }
 
         private void HabilitarRestablecimiento(bool habilitado)
         {
-            txtCodigo.Enabled = habilitado;
-            txtNuevaPassword.Enabled = habilitado;
-            txtConfirmarPassword.Enabled = habilitado;
-            chkMostrarPassword.Enabled = habilitado;
-            btnGuardar.Enabled = habilitado;
+            TxtCodigo.Enabled = habilitado;
+            TxtNuevaPassword.Enabled = habilitado;
+            TxtConfirmarPassword.Enabled = habilitado;
+            ChkMostrarPassword.Enabled = habilitado;
+            BtnGuardar.Enabled = habilitado;
         }
 
-        private void btnEnviarCodigo_Click(object sender, EventArgs e)
+        private void BtnEnviarCodigo_Click(object sender, EventArgs e)
         {
             try
             {
                 Cursor = Cursors.WaitCursor;
-                btnEnviarCodigo.Enabled = false;
+                BtnEnviarCodigo.Enabled = false;
 
-                DateTime expiraUtc = _recuperacion.SolicitarCodigo(txtCorreo.Text);
+                DateTime expiraUtc = _recuperacion.SolicitarCodigo(TxtCorreo.Text);
 
                 _codigoEnviado = true;
                 HabilitarRestablecimiento(true);
 
                 DateTime expiraLocal = expiraUtc.ToLocalTime();
-                lblInfoCodigo.Text = "Código enviado. Vigente hasta las " +
+                LblInfoCodigo.Text = "Código enviado. Vigente hasta las " +
                     expiraLocal.ToString("HH:mm", CultureInfo.CurrentCulture) + ". Revise su correo.";
 
                 Mensajes.Informacion(
                     "Se envió un código de verificación al correo indicado. Captúrelo junto con su nueva contraseña.",
                     "Recuperar acceso");
 
-                txtCodigo.Focus();
+                TxtCodigo.Focus();
             }
             catch (Exception ex)
             {
@@ -100,24 +102,24 @@ namespace NomiMex.Presentacion.Formularios
             finally
             {
                 Cursor = Cursors.Default;
-                btnEnviarCodigo.Enabled = true;
+                BtnEnviarCodigo.Enabled = true;
             }
         }
 
-        private void chkMostrarPassword_CheckedChanged(object sender, EventArgs e)
+        private void ChkMostrarPassword_CheckedChanged(object sender, EventArgs e)
         {
-            bool ocultar = !chkMostrarPassword.Checked;
-            txtPasswordActual.UseSystemPasswordChar = ocultar;
-            txtNuevaPassword.UseSystemPasswordChar = ocultar;
-            txtConfirmarPassword.UseSystemPasswordChar = ocultar;
+            bool ocultar = !ChkMostrarPassword.Checked;
+            TxtPasswordActual.UseSystemPasswordChar = ocultar;
+            TxtNuevaPassword.UseSystemPasswordChar = ocultar;
+            TxtConfirmarPassword.UseSystemPasswordChar = ocultar;
         }
 
-        private void btnGuardar_Click(object sender, EventArgs e)
+        private void BtnGuardar_Click(object sender, EventArgs e)
         {
             try
             {
                 Cursor = Cursors.WaitCursor;
-                btnGuardar.Enabled = false;
+                BtnGuardar.Enabled = false;
 
                 if (_modo == ModoCambioContrasena.Recuperacion)
                 {
@@ -127,12 +129,12 @@ namespace NomiMex.Presentacion.Formularios
                         return;
                     }
 
-                    _recuperacion.Restablecer(txtCorreo.Text, txtCodigo.Text, txtNuevaPassword.Text, txtConfirmarPassword.Text);
+                    _recuperacion.Restablecer(TxtCorreo.Text, TxtCodigo.Text, TxtNuevaPassword.Text, TxtConfirmarPassword.Text);
                     Mensajes.Informacion("Su contraseña se restableció correctamente. Ya puede iniciar sesión.", "Recuperar acceso");
                 }
                 else
                 {
-                    _recuperacion.CambiarPropia(txtPasswordActual.Text, txtNuevaPassword.Text, txtConfirmarPassword.Text);
+                    _recuperacion.CambiarPropia(TxtPasswordActual.Text, TxtNuevaPassword.Text, TxtConfirmarPassword.Text);
                     Mensajes.Informacion("Su contraseña se actualizó correctamente.", "Cambiar contraseña");
                 }
 
@@ -145,11 +147,11 @@ namespace NomiMex.Presentacion.Formularios
             finally
             {
                 Cursor = Cursors.Default;
-                btnGuardar.Enabled = true;
+                BtnGuardar.Enabled = true;
             }
         }
 
-        private void btnCancelar_Click(object sender, EventArgs e)
+        private void BtnCancelar_Click(object sender, EventArgs e)
         {
             DialogResult = DialogResult.Cancel;
         }

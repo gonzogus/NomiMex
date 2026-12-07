@@ -12,169 +12,170 @@ namespace NomiMex.Presentacion.Formularios
 
         private void InitializeComponent()
         {
-            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FrmSeleccionarConceptoSAT));
-            this.tabCaptura = new System.Windows.Forms.TabControl();
-            this.tabCatalogo = new System.Windows.Forms.TabPage();
-            this.lblInstruccion = new System.Windows.Forms.Label();
-            this.lblTipoConcepto = new System.Windows.Forms.Label();
-            this.cmbTipoConcepto = new System.Windows.Forms.ComboBox();
-            this.lblBuscarConcepto = new System.Windows.Forms.Label();
-            this.txtBuscarConcepto = new System.Windows.Forms.TextBox();
-            this.dgvCatalogo = new System.Windows.Forms.DataGridView();
+            this.TabCaptura = new System.Windows.Forms.TabControl();
+            this.TabCatalogo = new System.Windows.Forms.TabPage();
+            this.LblInstruccion = new System.Windows.Forms.Label();
+            this.LblTipoConcepto = new System.Windows.Forms.Label();
+            this.CmbTipoConcepto = new System.Windows.Forms.ComboBox();
+            this.LblBuscarConcepto = new System.Windows.Forms.Label();
+            this.TxtBuscarConcepto = new System.Windows.Forms.TextBox();
+            this.DgvCatalogo = new System.Windows.Forms.DataGridView();
             this.colCatClave = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colCatDescripcion = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colCatEstado = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.grpRegla = new System.Windows.Forms.GroupBox();
-            this.lblFormaCalculo = new System.Windows.Forms.Label();
-            this.cmbFormaCalculo = new System.Windows.Forms.ComboBox();
-            this.lblFactor = new System.Windows.Forms.Label();
-            this.nudFactor = new System.Windows.Forms.NumericUpDown();
-            this.chkGravadoConcepto = new System.Windows.Forms.CheckBox();
-            this.lblReglaEstado = new System.Windows.Forms.Label();
-            this.tabLegales = new System.Windows.Forms.TabPage();
-            this.lblAyudaLegal = new System.Windows.Forms.Label();
-            this.cmbTipoLegal = new System.Windows.Forms.ComboBox();
-            this.nudCantidadLegal = new System.Windows.Forms.NumericUpDown();
-            this.lblUnidadLegal = new System.Windows.Forms.Label();
-            this.dtpFechaLegal = new System.Windows.Forms.DateTimePicker();
-            this.dgvLegales = new System.Windows.Forms.DataGridView();
+            this.GrpRegla = new System.Windows.Forms.GroupBox();
+            this.LblFormaCalculo = new System.Windows.Forms.Label();
+            this.CmbFormaCalculo = new System.Windows.Forms.ComboBox();
+            this.LblFactor = new System.Windows.Forms.Label();
+            this.NudFactor = new System.Windows.Forms.NumericUpDown();
+            this.ChkGravadoConcepto = new System.Windows.Forms.CheckBox();
+            this.LblFormulaImporte = new System.Windows.Forms.Label();
+            this.CmbFormulaImporte = new System.Windows.Forms.ComboBox();
+            this.LblReglaEstado = new System.Windows.Forms.Label();
+            this.TabLegales = new System.Windows.Forms.TabPage();
+            this.LblAyudaLegal = new System.Windows.Forms.Label();
+            this.CmbTipoLegal = new System.Windows.Forms.ComboBox();
+            this.NudCantidadLegal = new System.Windows.Forms.NumericUpDown();
+            this.LblUnidadLegal = new System.Windows.Forms.Label();
+            this.DtpFechaLegal = new System.Windows.Forms.DateTimePicker();
+            this.DgvLegales = new System.Windows.Forms.DataGridView();
             this.colLegalConcepto = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colLegalCantidad = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colLegalFecha = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.btnQuitarLegal = new System.Windows.Forms.Button();
-            this.pnlCaptura = new System.Windows.Forms.Panel();
-            this.lblCantidad = new System.Windows.Forms.Label();
-            this.nudCantidadOValor = new System.Windows.Forms.NumericUpDown();
-            this.lblImporteCalculado = new System.Windows.Forms.Label();
-            this.lblFormula = new System.Windows.Forms.Label();
-            this.chkPermanente = new System.Windows.Forms.CheckBox();
-            this.lblObservaciones = new System.Windows.Forms.Label();
-            this.txtObservaciones = new System.Windows.Forms.TextBox();
-            this.grpTimbrado = new System.Windows.Forms.GroupBox();
-            this.lblClaveSATTitulo = new System.Windows.Forms.Label();
-            this.lblClaveSAT = new System.Windows.Forms.Label();
-            this.lblTratamientoTitulo = new System.Windows.Forms.Label();
-            this.lblTratamiento = new System.Windows.Forms.Label();
-            this.lblImportesTitulo = new System.Windows.Forms.Label();
-            this.lblImportesFiscales = new System.Windows.Forms.Label();
-            this.pnlBotones = new System.Windows.Forms.Panel();
-            this.btnAceptar = new System.Windows.Forms.Button();
-            this.btnCancelar = new System.Windows.Forms.Button();
-            this.pnlEncabezado = new System.Windows.Forms.Panel();
-            this.lblTituloTipo = new System.Windows.Forms.Label();
-            this.lblEmpleado = new System.Windows.Forms.Label();
-            this.lblPeriodo = new System.Windows.Forms.Label();
-            this.tabCaptura.SuspendLayout();
-            this.tabCatalogo.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.dgvCatalogo)).BeginInit();
-            this.grpRegla.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.nudFactor)).BeginInit();
-            this.tabLegales.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.nudCantidadLegal)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.dgvLegales)).BeginInit();
-            this.pnlCaptura.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.nudCantidadOValor)).BeginInit();
-            this.grpTimbrado.SuspendLayout();
-            this.pnlBotones.SuspendLayout();
-            this.pnlEncabezado.SuspendLayout();
+            this.BtnQuitarLegal = new System.Windows.Forms.Button();
+            this.PnlCaptura = new System.Windows.Forms.Panel();
+            this.LblCantidad = new System.Windows.Forms.Label();
+            this.NudCantidadOValor = new System.Windows.Forms.NumericUpDown();
+            this.LblImporteCalculado = new System.Windows.Forms.Label();
+            this.LblFormula = new System.Windows.Forms.Label();
+            this.ChkPermanente = new System.Windows.Forms.CheckBox();
+            this.LblObservaciones = new System.Windows.Forms.Label();
+            this.TxtObservaciones = new System.Windows.Forms.TextBox();
+            this.GrpTimbrado = new System.Windows.Forms.GroupBox();
+            this.LblClaveSATTitulo = new System.Windows.Forms.Label();
+            this.LblClaveSAT = new System.Windows.Forms.Label();
+            this.LblTratamientoTitulo = new System.Windows.Forms.Label();
+            this.LblTratamiento = new System.Windows.Forms.Label();
+            this.LblImportesTitulo = new System.Windows.Forms.Label();
+            this.LblImportesFiscales = new System.Windows.Forms.Label();
+            this.PnlBotones = new System.Windows.Forms.Panel();
+            this.BtnAceptar = new System.Windows.Forms.Button();
+            this.BtnCancelar = new System.Windows.Forms.Button();
+            this.PnlEncabezado = new System.Windows.Forms.Panel();
+            this.LblTituloTipo = new System.Windows.Forms.Label();
+            this.LblEmpleado = new System.Windows.Forms.Label();
+            this.LblPeriodo = new System.Windows.Forms.Label();
+            this.TabCaptura.SuspendLayout();
+            this.TabCatalogo.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.DgvCatalogo)).BeginInit();
+            this.GrpRegla.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.NudFactor)).BeginInit();
+            this.TabLegales.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.NudCantidadLegal)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.DgvLegales)).BeginInit();
+            this.PnlCaptura.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.NudCantidadOValor)).BeginInit();
+            this.GrpTimbrado.SuspendLayout();
+            this.PnlBotones.SuspendLayout();
+            this.PnlEncabezado.SuspendLayout();
             this.SuspendLayout();
             //
-            // tabCaptura
+            // TabCaptura
             //
-            this.tabCaptura.Controls.Add(this.tabCatalogo);
-            this.tabCaptura.Controls.Add(this.tabLegales);
-            this.tabCaptura.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.tabCaptura.Location = new System.Drawing.Point(0, 70);
-            this.tabCaptura.Name = "tabCaptura";
-            this.tabCaptura.SelectedIndex = 0;
-            this.tabCaptura.Size = new System.Drawing.Size(820, 374);
-            this.tabCaptura.TabIndex = 0;
-            this.tabCaptura.SelectedIndexChanged += new System.EventHandler(this.tabCaptura_SelectedIndexChanged);
+            this.TabCaptura.Controls.Add(this.TabCatalogo);
+            this.TabCaptura.Controls.Add(this.TabLegales);
+            this.TabCaptura.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.TabCaptura.Location = new System.Drawing.Point(0, 70);
+            this.TabCaptura.Name = "TabCaptura";
+            this.TabCaptura.SelectedIndex = 0;
+            this.TabCaptura.Size = new System.Drawing.Size(820, 374);
+            this.TabCaptura.TabIndex = 0;
+            this.TabCaptura.SelectedIndexChanged += new System.EventHandler(this.TabCaptura_SelectedIndexChanged);
             //
-            // tabCatalogo
+            // TabCatalogo
             //
-            this.tabCatalogo.Controls.Add(this.lblInstruccion);
-            this.tabCatalogo.Controls.Add(this.lblTipoConcepto);
-            this.tabCatalogo.Controls.Add(this.cmbTipoConcepto);
-            this.tabCatalogo.Controls.Add(this.lblBuscarConcepto);
-            this.tabCatalogo.Controls.Add(this.txtBuscarConcepto);
-            this.tabCatalogo.Controls.Add(this.dgvCatalogo);
-            this.tabCatalogo.Controls.Add(this.grpRegla);
-            this.tabCatalogo.Location = new System.Drawing.Point(4, 24);
-            this.tabCatalogo.Name = "tabCatalogo";
-            this.tabCatalogo.Padding = new System.Windows.Forms.Padding(3);
-            this.tabCatalogo.Size = new System.Drawing.Size(812, 346);
-            this.tabCatalogo.TabIndex = 0;
-            this.tabCatalogo.Text = "Catálogo SAT";
-            this.tabCatalogo.UseVisualStyleBackColor = true;
+            this.TabCatalogo.Controls.Add(this.LblInstruccion);
+            this.TabCatalogo.Controls.Add(this.LblTipoConcepto);
+            this.TabCatalogo.Controls.Add(this.CmbTipoConcepto);
+            this.TabCatalogo.Controls.Add(this.LblBuscarConcepto);
+            this.TabCatalogo.Controls.Add(this.TxtBuscarConcepto);
+            this.TabCatalogo.Controls.Add(this.DgvCatalogo);
+            this.TabCatalogo.Controls.Add(this.GrpRegla);
+            this.TabCatalogo.Location = new System.Drawing.Point(4, 24);
+            this.TabCatalogo.Name = "TabCatalogo";
+            this.TabCatalogo.Padding = new System.Windows.Forms.Padding(3);
+            this.TabCatalogo.Size = new System.Drawing.Size(812, 346);
+            this.TabCatalogo.TabIndex = 0;
+            this.TabCatalogo.Text = "Catálogo SAT";
+            this.TabCatalogo.UseVisualStyleBackColor = true;
             //
-            // lblInstruccion
+            // LblInstruccion
             //
-            this.lblInstruccion.Location = new System.Drawing.Point(12, 6);
-            this.lblInstruccion.Name = "lblInstruccion";
-            this.lblInstruccion.Size = new System.Drawing.Size(788, 32);
-            this.lblInstruccion.TabIndex = 0;
-            this.lblInstruccion.Text = "Elija el concepto del catálogo oficial del SAT. Si todavía no tiene regla de cálculo, defínala para habilitarlo.";
+            this.LblInstruccion.Location = new System.Drawing.Point(12, 6);
+            this.LblInstruccion.Name = "LblInstruccion";
+            this.LblInstruccion.Size = new System.Drawing.Size(788, 32);
+            this.LblInstruccion.TabIndex = 0;
+            this.LblInstruccion.Text = "Elija el concepto del catálogo oficial del SAT. Si todavía no tiene regla de cálculo, defínala para habilitarlo.";
             //
-            // lblTipoConcepto
+            // LblTipoConcepto
             //
-            this.lblTipoConcepto.Location = new System.Drawing.Point(12, 40);
-            this.lblTipoConcepto.Name = "lblTipoConcepto";
-            this.lblTipoConcepto.Size = new System.Drawing.Size(180, 18);
-            this.lblTipoConcepto.TabIndex = 1;
-            this.lblTipoConcepto.Text = "Tipo de concepto";
+            this.LblTipoConcepto.Location = new System.Drawing.Point(12, 40);
+            this.LblTipoConcepto.Name = "LblTipoConcepto";
+            this.LblTipoConcepto.Size = new System.Drawing.Size(180, 18);
+            this.LblTipoConcepto.TabIndex = 1;
+            this.LblTipoConcepto.Text = "Tipo de concepto";
             //
-            // cmbTipoConcepto
+            // CmbTipoConcepto
             //
-            this.cmbTipoConcepto.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cmbTipoConcepto.FormattingEnabled = true;
-            this.cmbTipoConcepto.Items.AddRange(new object[] {
+            this.CmbTipoConcepto.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.CmbTipoConcepto.FormattingEnabled = true;
+            this.CmbTipoConcepto.Items.AddRange(new object[] {
             "Percepciones",
             "Deducciones"});
-            this.cmbTipoConcepto.Location = new System.Drawing.Point(12, 60);
-            this.cmbTipoConcepto.Name = "cmbTipoConcepto";
-            this.cmbTipoConcepto.Size = new System.Drawing.Size(180, 23);
-            this.cmbTipoConcepto.TabIndex = 2;
-            this.cmbTipoConcepto.SelectedIndexChanged += new System.EventHandler(this.filtro_Changed);
+            this.CmbTipoConcepto.Location = new System.Drawing.Point(12, 60);
+            this.CmbTipoConcepto.Name = "CmbTipoConcepto";
+            this.CmbTipoConcepto.Size = new System.Drawing.Size(180, 23);
+            this.CmbTipoConcepto.TabIndex = 2;
+            this.CmbTipoConcepto.SelectedIndexChanged += new System.EventHandler(this.filtro_Changed);
             //
-            // lblBuscarConcepto
+            // LblBuscarConcepto
             //
-            this.lblBuscarConcepto.Location = new System.Drawing.Point(210, 40);
-            this.lblBuscarConcepto.Name = "lblBuscarConcepto";
-            this.lblBuscarConcepto.Size = new System.Drawing.Size(432, 18);
-            this.lblBuscarConcepto.TabIndex = 3;
-            this.lblBuscarConcepto.Text = "Buscar por clave o descripción";
+            this.LblBuscarConcepto.Location = new System.Drawing.Point(210, 40);
+            this.LblBuscarConcepto.Name = "LblBuscarConcepto";
+            this.LblBuscarConcepto.Size = new System.Drawing.Size(432, 18);
+            this.LblBuscarConcepto.TabIndex = 3;
+            this.LblBuscarConcepto.Text = "Buscar por clave o descripción";
             //
-            // txtBuscarConcepto
+            // TxtBuscarConcepto
             //
-            this.txtBuscarConcepto.Location = new System.Drawing.Point(210, 60);
-            this.txtBuscarConcepto.Name = "txtBuscarConcepto";
-            this.txtBuscarConcepto.Size = new System.Drawing.Size(590, 23);
-            this.txtBuscarConcepto.TabIndex = 4;
-            this.txtBuscarConcepto.TextChanged += new System.EventHandler(this.filtro_Changed);
+            this.TxtBuscarConcepto.Location = new System.Drawing.Point(210, 60);
+            this.TxtBuscarConcepto.Name = "TxtBuscarConcepto";
+            this.TxtBuscarConcepto.Size = new System.Drawing.Size(590, 23);
+            this.TxtBuscarConcepto.TabIndex = 4;
+            this.TxtBuscarConcepto.TextChanged += new System.EventHandler(this.filtro_Changed);
             //
-            // dgvCatalogo
+            // DgvCatalogo
             //
-            this.dgvCatalogo.AllowUserToAddRows = false;
-            this.dgvCatalogo.AllowUserToDeleteRows = false;
-            this.dgvCatalogo.AllowUserToResizeRows = false;
-            this.dgvCatalogo.AutoGenerateColumns = false;
-            this.dgvCatalogo.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
-            this.dgvCatalogo.BackgroundColor = System.Drawing.Color.White;
-            this.dgvCatalogo.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
+            this.DgvCatalogo.AllowUserToAddRows = false;
+            this.DgvCatalogo.AllowUserToDeleteRows = false;
+            this.DgvCatalogo.AllowUserToResizeRows = false;
+            this.DgvCatalogo.AutoGenerateColumns = false;
+            this.DgvCatalogo.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.DgvCatalogo.BackgroundColor = System.Drawing.Color.White;
+            this.DgvCatalogo.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
             this.colCatClave,
             this.colCatDescripcion,
             this.colCatEstado});
-            this.dgvCatalogo.Location = new System.Drawing.Point(12, 92);
-            this.dgvCatalogo.MultiSelect = false;
-            this.dgvCatalogo.Name = "dgvCatalogo";
-            this.dgvCatalogo.ReadOnly = true;
-            this.dgvCatalogo.RowHeadersVisible = false;
-            this.dgvCatalogo.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvCatalogo.Size = new System.Drawing.Size(788, 138);
-            this.dgvCatalogo.TabIndex = 5;
-            this.dgvCatalogo.SelectionChanged += new System.EventHandler(this.dgvCatalogo_SelectionChanged);
-            this.dgvCatalogo.CellDoubleClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvCatalogo_CellDoubleClick);
+            this.DgvCatalogo.Location = new System.Drawing.Point(12, 92);
+            this.DgvCatalogo.MultiSelect = false;
+            this.DgvCatalogo.Name = "DgvCatalogo";
+            this.DgvCatalogo.ReadOnly = true;
+            this.DgvCatalogo.RowHeadersVisible = false;
+            this.DgvCatalogo.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+            this.DgvCatalogo.Size = new System.Drawing.Size(788, 108);
+            this.DgvCatalogo.TabIndex = 5;
+            this.DgvCatalogo.SelectionChanged += new System.EventHandler(this.DgvCatalogo_SelectionChanged);
+            this.DgvCatalogo.CellDoubleClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.DgvCatalogo_CellDoubleClick);
             //
             // colCatClave
             //
@@ -200,186 +201,208 @@ namespace NomiMex.Presentacion.Formularios
             this.colCatEstado.Name = "colCatEstado";
             this.colCatEstado.ReadOnly = true;
             //
-            // grpRegla
+            // GrpRegla
             //
-            this.grpRegla.Controls.Add(this.lblFormaCalculo);
-            this.grpRegla.Controls.Add(this.cmbFormaCalculo);
-            this.grpRegla.Controls.Add(this.lblFactor);
-            this.grpRegla.Controls.Add(this.nudFactor);
-            this.grpRegla.Controls.Add(this.chkGravadoConcepto);
-            this.grpRegla.Controls.Add(this.lblReglaEstado);
-            this.grpRegla.Location = new System.Drawing.Point(12, 236);
-            this.grpRegla.Name = "grpRegla";
-            this.grpRegla.Size = new System.Drawing.Size(788, 104);
-            this.grpRegla.TabIndex = 6;
-            this.grpRegla.TabStop = false;
-            this.grpRegla.Text = "Regla de cálculo del concepto";
+            this.GrpRegla.Controls.Add(this.LblFormaCalculo);
+            this.GrpRegla.Controls.Add(this.CmbFormaCalculo);
+            this.GrpRegla.Controls.Add(this.LblFactor);
+            this.GrpRegla.Controls.Add(this.NudFactor);
+            this.GrpRegla.Controls.Add(this.ChkGravadoConcepto);
+            this.GrpRegla.Controls.Add(this.LblFormulaImporte);
+            this.GrpRegla.Controls.Add(this.CmbFormulaImporte);
+            this.GrpRegla.Controls.Add(this.LblReglaEstado);
+            this.GrpRegla.Location = new System.Drawing.Point(12, 204);
+            this.GrpRegla.Name = "GrpRegla";
+            this.GrpRegla.Size = new System.Drawing.Size(788, 138);
+            this.GrpRegla.TabIndex = 6;
+            this.GrpRegla.TabStop = false;
+            this.GrpRegla.Text = "Regla de cálculo del concepto";
             //
-            // lblFormaCalculo
+            // LblFormaCalculo
             //
-            this.lblFormaCalculo.Location = new System.Drawing.Point(14, 20);
-            this.lblFormaCalculo.Name = "lblFormaCalculo";
-            this.lblFormaCalculo.Size = new System.Drawing.Size(300, 18);
-            this.lblFormaCalculo.TabIndex = 0;
-            this.lblFormaCalculo.Text = "Forma de cálculo";
+            this.LblFormaCalculo.Location = new System.Drawing.Point(14, 20);
+            this.LblFormaCalculo.Name = "LblFormaCalculo";
+            this.LblFormaCalculo.Size = new System.Drawing.Size(300, 18);
+            this.LblFormaCalculo.TabIndex = 0;
+            this.LblFormaCalculo.Text = "Forma de cálculo";
             //
-            // cmbFormaCalculo
+            // CmbFormaCalculo
             //
-            this.cmbFormaCalculo.DisplayMember = "Value";
-            this.cmbFormaCalculo.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cmbFormaCalculo.FormattingEnabled = true;
-            this.cmbFormaCalculo.Location = new System.Drawing.Point(14, 40);
-            this.cmbFormaCalculo.Name = "cmbFormaCalculo";
-            this.cmbFormaCalculo.Size = new System.Drawing.Size(300, 23);
-            this.cmbFormaCalculo.TabIndex = 1;
-            this.cmbFormaCalculo.ValueMember = "Key";
-            this.cmbFormaCalculo.SelectedIndexChanged += new System.EventHandler(this.captura_ValueChanged);
+            this.CmbFormaCalculo.DisplayMember = "Value";
+            this.CmbFormaCalculo.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.CmbFormaCalculo.FormattingEnabled = true;
+            this.CmbFormaCalculo.Location = new System.Drawing.Point(14, 40);
+            this.CmbFormaCalculo.Name = "CmbFormaCalculo";
+            this.CmbFormaCalculo.Size = new System.Drawing.Size(300, 23);
+            this.CmbFormaCalculo.TabIndex = 1;
+            this.CmbFormaCalculo.ValueMember = "Key";
+            this.CmbFormaCalculo.SelectedIndexChanged += new System.EventHandler(this.captura_ValueChanged);
             //
-            // lblFactor
+            // LblFactor
             //
-            this.lblFactor.Location = new System.Drawing.Point(330, 20);
-            this.lblFactor.Name = "lblFactor";
-            this.lblFactor.Size = new System.Drawing.Size(130, 18);
-            this.lblFactor.TabIndex = 2;
-            this.lblFactor.Text = "Factor multiplicador";
+            this.LblFactor.Location = new System.Drawing.Point(330, 20);
+            this.LblFactor.Name = "LblFactor";
+            this.LblFactor.Size = new System.Drawing.Size(130, 18);
+            this.LblFactor.TabIndex = 2;
+            this.LblFactor.Text = "Factor multiplicador";
             //
-            // nudFactor
+            // NudFactor
             //
-            this.nudFactor.DecimalPlaces = 4;
-            this.nudFactor.Increment = new decimal(new int[] {
+            this.NudFactor.DecimalPlaces = 4;
+            this.NudFactor.Increment = new decimal(new int[] {
             25,
             0,
             0,
             131072});
-            this.nudFactor.Location = new System.Drawing.Point(330, 40);
-            this.nudFactor.Maximum = new decimal(new int[] {
+            this.NudFactor.Location = new System.Drawing.Point(330, 40);
+            this.NudFactor.Maximum = new decimal(new int[] {
             999999,
             0,
             0,
             0});
-            this.nudFactor.Minimum = new decimal(new int[] {
+            this.NudFactor.Minimum = new decimal(new int[] {
             1,
             0,
             0,
             262144});
-            this.nudFactor.Name = "nudFactor";
-            this.nudFactor.Size = new System.Drawing.Size(120, 23);
-            this.nudFactor.TabIndex = 3;
-            this.nudFactor.Value = new decimal(new int[] {
+            this.NudFactor.Name = "NudFactor";
+            this.NudFactor.Size = new System.Drawing.Size(120, 23);
+            this.NudFactor.TabIndex = 3;
+            this.NudFactor.Value = new decimal(new int[] {
             1,
             0,
             0,
             0});
-            this.nudFactor.ValueChanged += new System.EventHandler(this.captura_ValueChanged);
+            this.NudFactor.ValueChanged += new System.EventHandler(this.captura_ValueChanged);
             //
-            // chkGravadoConcepto
+            // ChkGravadoConcepto
             //
-            this.chkGravadoConcepto.Checked = true;
-            this.chkGravadoConcepto.CheckState = System.Windows.Forms.CheckState.Checked;
-            this.chkGravadoConcepto.Location = new System.Drawing.Point(470, 40);
-            this.chkGravadoConcepto.Name = "chkGravadoConcepto";
-            this.chkGravadoConcepto.Size = new System.Drawing.Size(146, 24);
-            this.chkGravadoConcepto.TabIndex = 4;
-            this.chkGravadoConcepto.Text = "Gravado (ISR)";
-            this.chkGravadoConcepto.CheckedChanged += new System.EventHandler(this.captura_ValueChanged);
+            this.ChkGravadoConcepto.Checked = true;
+            this.ChkGravadoConcepto.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.ChkGravadoConcepto.Location = new System.Drawing.Point(470, 40);
+            this.ChkGravadoConcepto.Name = "ChkGravadoConcepto";
+            this.ChkGravadoConcepto.Size = new System.Drawing.Size(146, 24);
+            this.ChkGravadoConcepto.TabIndex = 4;
+            this.ChkGravadoConcepto.Text = "Gravado (ISR)";
+            this.ChkGravadoConcepto.CheckedChanged += new System.EventHandler(this.captura_ValueChanged);
             //
-            // lblReglaEstado
+            // LblFormulaImporte
             //
-            this.lblReglaEstado.Location = new System.Drawing.Point(14, 68);
-            this.lblReglaEstado.Name = "lblReglaEstado";
-            this.lblReglaEstado.Size = new System.Drawing.Size(760, 32);
-            this.lblReglaEstado.TabIndex = 5;
-            this.lblReglaEstado.Text = "Seleccione un concepto.";
+            this.LblFormulaImporte.Location = new System.Drawing.Point(14, 66);
+            this.LblFormulaImporte.Name = "LblFormulaImporte";
+            this.LblFormulaImporte.Size = new System.Drawing.Size(760, 18);
+            this.LblFormulaImporte.TabIndex = 5;
+            this.LblFormulaImporte.Text = "Fórmula del importe (catálogo de fórmulas)";
             //
-            // tabLegales
+            // CmbFormulaImporte
             //
-            this.tabLegales.Controls.Add(this.lblAyudaLegal);
-            this.tabLegales.Controls.Add(this.cmbTipoLegal);
-            this.tabLegales.Controls.Add(this.nudCantidadLegal);
-            this.tabLegales.Controls.Add(this.lblUnidadLegal);
-            this.tabLegales.Controls.Add(this.dtpFechaLegal);
-            this.tabLegales.Controls.Add(this.dgvLegales);
-            this.tabLegales.Controls.Add(this.btnQuitarLegal);
-            this.tabLegales.Location = new System.Drawing.Point(4, 24);
-            this.tabLegales.Name = "tabLegales";
-            this.tabLegales.Padding = new System.Windows.Forms.Padding(3);
-            this.tabLegales.Size = new System.Drawing.Size(812, 346);
-            this.tabLegales.TabIndex = 1;
-            this.tabLegales.Text = "Incidencias legales";
-            this.tabLegales.UseVisualStyleBackColor = true;
+            this.CmbFormulaImporte.DisplayMember = "Texto";
+            this.CmbFormulaImporte.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.CmbFormulaImporte.FormattingEnabled = true;
+            this.CmbFormulaImporte.Location = new System.Drawing.Point(14, 86);
+            this.CmbFormulaImporte.Name = "CmbFormulaImporte";
+            this.CmbFormulaImporte.Size = new System.Drawing.Size(760, 23);
+            this.CmbFormulaImporte.TabIndex = 6;
+            this.CmbFormulaImporte.ValueMember = "FormulaId";
+            this.CmbFormulaImporte.SelectedIndexChanged += new System.EventHandler(this.captura_ValueChanged);
             //
-            // lblAyudaLegal
+            // LblReglaEstado
             //
-            this.lblAyudaLegal.Location = new System.Drawing.Point(12, 8);
-            this.lblAyudaLegal.Name = "lblAyudaLegal";
-            this.lblAyudaLegal.Size = new System.Drawing.Size(788, 30);
-            this.lblAyudaLegal.TabIndex = 0;
-            this.lblAyudaLegal.Text = "Conservan sus reglas legales.";
+            this.LblReglaEstado.Location = new System.Drawing.Point(14, 112);
+            this.LblReglaEstado.Name = "LblReglaEstado";
+            this.LblReglaEstado.Size = new System.Drawing.Size(760, 22);
+            this.LblReglaEstado.TabIndex = 7;
+            this.LblReglaEstado.Text = "Seleccione un concepto.";
             //
-            // cmbTipoLegal
+            // TabLegales
             //
-            this.cmbTipoLegal.DisplayMember = "Descripcion";
-            this.cmbTipoLegal.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cmbTipoLegal.FormattingEnabled = true;
-            this.cmbTipoLegal.Location = new System.Drawing.Point(12, 40);
-            this.cmbTipoLegal.Name = "cmbTipoLegal";
-            this.cmbTipoLegal.Size = new System.Drawing.Size(788, 23);
-            this.cmbTipoLegal.TabIndex = 1;
-            this.cmbTipoLegal.ValueMember = "TipoIncidenciaId";
-            this.cmbTipoLegal.SelectedIndexChanged += new System.EventHandler(this.cmbTipoLegal_SelectedIndexChanged);
+            this.TabLegales.Controls.Add(this.LblAyudaLegal);
+            this.TabLegales.Controls.Add(this.CmbTipoLegal);
+            this.TabLegales.Controls.Add(this.NudCantidadLegal);
+            this.TabLegales.Controls.Add(this.LblUnidadLegal);
+            this.TabLegales.Controls.Add(this.DtpFechaLegal);
+            this.TabLegales.Controls.Add(this.DgvLegales);
+            this.TabLegales.Controls.Add(this.BtnQuitarLegal);
+            this.TabLegales.Location = new System.Drawing.Point(4, 24);
+            this.TabLegales.Name = "TabLegales";
+            this.TabLegales.Padding = new System.Windows.Forms.Padding(3);
+            this.TabLegales.Size = new System.Drawing.Size(812, 346);
+            this.TabLegales.TabIndex = 1;
+            this.TabLegales.Text = "Incidencias legales";
+            this.TabLegales.UseVisualStyleBackColor = true;
             //
-            // nudCantidadLegal
+            // LblAyudaLegal
             //
-            this.nudCantidadLegal.DecimalPlaces = 4;
-            this.nudCantidadLegal.Location = new System.Drawing.Point(12, 78);
-            this.nudCantidadLegal.Maximum = new decimal(new int[] {
+            this.LblAyudaLegal.Location = new System.Drawing.Point(12, 8);
+            this.LblAyudaLegal.Name = "LblAyudaLegal";
+            this.LblAyudaLegal.Size = new System.Drawing.Size(788, 30);
+            this.LblAyudaLegal.TabIndex = 0;
+            this.LblAyudaLegal.Text = "Conservan sus reglas legales.";
+            //
+            // CmbTipoLegal
+            //
+            this.CmbTipoLegal.DisplayMember = "Descripcion";
+            this.CmbTipoLegal.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.CmbTipoLegal.FormattingEnabled = true;
+            this.CmbTipoLegal.Location = new System.Drawing.Point(12, 40);
+            this.CmbTipoLegal.Name = "CmbTipoLegal";
+            this.CmbTipoLegal.Size = new System.Drawing.Size(788, 23);
+            this.CmbTipoLegal.TabIndex = 1;
+            this.CmbTipoLegal.ValueMember = "TipoIncidenciaId";
+            this.CmbTipoLegal.SelectedIndexChanged += new System.EventHandler(this.CmbTipoLegal_SelectedIndexChanged);
+            //
+            // NudCantidadLegal
+            //
+            this.NudCantidadLegal.DecimalPlaces = 4;
+            this.NudCantidadLegal.Location = new System.Drawing.Point(12, 78);
+            this.NudCantidadLegal.Maximum = new decimal(new int[] {
             99999999,
             0,
             0,
             0});
-            this.nudCantidadLegal.Name = "nudCantidadLegal";
-            this.nudCantidadLegal.Size = new System.Drawing.Size(150, 23);
-            this.nudCantidadLegal.TabIndex = 2;
-            this.nudCantidadLegal.Value = new decimal(new int[] {
+            this.NudCantidadLegal.Name = "NudCantidadLegal";
+            this.NudCantidadLegal.Size = new System.Drawing.Size(150, 23);
+            this.NudCantidadLegal.TabIndex = 2;
+            this.NudCantidadLegal.Value = new decimal(new int[] {
             1,
             0,
             0,
             0});
             //
-            // lblUnidadLegal
+            // LblUnidadLegal
             //
-            this.lblUnidadLegal.Location = new System.Drawing.Point(172, 80);
-            this.lblUnidadLegal.Name = "lblUnidadLegal";
-            this.lblUnidadLegal.Size = new System.Drawing.Size(150, 20);
-            this.lblUnidadLegal.TabIndex = 3;
+            this.LblUnidadLegal.Location = new System.Drawing.Point(172, 80);
+            this.LblUnidadLegal.Name = "LblUnidadLegal";
+            this.LblUnidadLegal.Size = new System.Drawing.Size(150, 20);
+            this.LblUnidadLegal.TabIndex = 3;
             //
-            // dtpFechaLegal
+            // DtpFechaLegal
             //
-            this.dtpFechaLegal.Format = System.Windows.Forms.DateTimePickerFormat.Short;
-            this.dtpFechaLegal.Location = new System.Drawing.Point(340, 78);
-            this.dtpFechaLegal.Name = "dtpFechaLegal";
-            this.dtpFechaLegal.Size = new System.Drawing.Size(240, 23);
-            this.dtpFechaLegal.TabIndex = 4;
+            this.DtpFechaLegal.Format = System.Windows.Forms.DateTimePickerFormat.Short;
+            this.DtpFechaLegal.Location = new System.Drawing.Point(340, 78);
+            this.DtpFechaLegal.Name = "DtpFechaLegal";
+            this.DtpFechaLegal.Size = new System.Drawing.Size(240, 23);
+            this.DtpFechaLegal.TabIndex = 4;
             //
-            // dgvLegales
+            // DgvLegales
             //
-            this.dgvLegales.AllowUserToAddRows = false;
-            this.dgvLegales.AllowUserToDeleteRows = false;
-            this.dgvLegales.AutoGenerateColumns = false;
-            this.dgvLegales.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
-            this.dgvLegales.BackgroundColor = System.Drawing.Color.White;
-            this.dgvLegales.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
+            this.DgvLegales.AllowUserToAddRows = false;
+            this.DgvLegales.AllowUserToDeleteRows = false;
+            this.DgvLegales.AutoGenerateColumns = false;
+            this.DgvLegales.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.DgvLegales.BackgroundColor = System.Drawing.Color.White;
+            this.DgvLegales.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
             this.colLegalConcepto,
             this.colLegalCantidad,
             this.colLegalFecha});
-            this.dgvLegales.Location = new System.Drawing.Point(12, 114);
-            this.dgvLegales.MultiSelect = false;
-            this.dgvLegales.Name = "dgvLegales";
-            this.dgvLegales.ReadOnly = true;
-            this.dgvLegales.RowHeadersVisible = false;
-            this.dgvLegales.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvLegales.Size = new System.Drawing.Size(788, 186);
-            this.dgvLegales.TabIndex = 5;
+            this.DgvLegales.Location = new System.Drawing.Point(12, 114);
+            this.DgvLegales.MultiSelect = false;
+            this.DgvLegales.Name = "DgvLegales";
+            this.DgvLegales.ReadOnly = true;
+            this.DgvLegales.RowHeadersVisible = false;
+            this.DgvLegales.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+            this.DgvLegales.Size = new System.Drawing.Size(788, 186);
+            this.DgvLegales.TabIndex = 5;
             //
             // colLegalConcepto
             //
@@ -402,251 +425,251 @@ namespace NomiMex.Presentacion.Formularios
             this.colLegalFecha.Name = "colLegalFecha";
             this.colLegalFecha.ReadOnly = true;
             //
-            // btnQuitarLegal
+            // BtnQuitarLegal
             //
-            this.btnQuitarLegal.Location = new System.Drawing.Point(540, 308);
-            this.btnQuitarLegal.Name = "btnQuitarLegal";
-            this.btnQuitarLegal.Size = new System.Drawing.Size(260, 28);
-            this.btnQuitarLegal.TabIndex = 6;
-            this.btnQuitarLegal.Text = "Quitar incidencia legal seleccionada";
-            this.btnQuitarLegal.UseVisualStyleBackColor = true;
-            this.btnQuitarLegal.Click += new System.EventHandler(this.btnQuitarLegal_Click);
+            this.BtnQuitarLegal.Location = new System.Drawing.Point(540, 308);
+            this.BtnQuitarLegal.Name = "BtnQuitarLegal";
+            this.BtnQuitarLegal.Size = new System.Drawing.Size(260, 28);
+            this.BtnQuitarLegal.TabIndex = 6;
+            this.BtnQuitarLegal.Text = "Quitar incidencia legal seleccionada";
+            this.BtnQuitarLegal.UseVisualStyleBackColor = true;
+            this.BtnQuitarLegal.Click += new System.EventHandler(this.BtnQuitarLegal_Click);
             //
-            // pnlCaptura
+            // PnlCaptura
             //
-            this.pnlCaptura.Controls.Add(this.lblCantidad);
-            this.pnlCaptura.Controls.Add(this.nudCantidadOValor);
-            this.pnlCaptura.Controls.Add(this.lblImporteCalculado);
-            this.pnlCaptura.Controls.Add(this.lblFormula);
-            this.pnlCaptura.Controls.Add(this.chkPermanente);
-            this.pnlCaptura.Controls.Add(this.lblObservaciones);
-            this.pnlCaptura.Controls.Add(this.txtObservaciones);
-            this.pnlCaptura.Controls.Add(this.grpTimbrado);
-            this.pnlCaptura.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.pnlCaptura.Location = new System.Drawing.Point(0, 444);
-            this.pnlCaptura.Name = "pnlCaptura";
-            this.pnlCaptura.Size = new System.Drawing.Size(820, 192);
-            this.pnlCaptura.TabIndex = 1;
+            this.PnlCaptura.Controls.Add(this.LblCantidad);
+            this.PnlCaptura.Controls.Add(this.NudCantidadOValor);
+            this.PnlCaptura.Controls.Add(this.LblImporteCalculado);
+            this.PnlCaptura.Controls.Add(this.LblFormula);
+            this.PnlCaptura.Controls.Add(this.ChkPermanente);
+            this.PnlCaptura.Controls.Add(this.LblObservaciones);
+            this.PnlCaptura.Controls.Add(this.TxtObservaciones);
+            this.PnlCaptura.Controls.Add(this.GrpTimbrado);
+            this.PnlCaptura.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.PnlCaptura.Location = new System.Drawing.Point(0, 444);
+            this.PnlCaptura.Name = "PnlCaptura";
+            this.PnlCaptura.Size = new System.Drawing.Size(820, 192);
+            this.PnlCaptura.TabIndex = 1;
             //
-            // lblCantidad
+            // LblCantidad
             //
-            this.lblCantidad.Location = new System.Drawing.Point(16, 8);
-            this.lblCantidad.Name = "lblCantidad";
-            this.lblCantidad.Size = new System.Drawing.Size(190, 18);
-            this.lblCantidad.TabIndex = 0;
-            this.lblCantidad.Text = "Cantidad";
+            this.LblCantidad.Location = new System.Drawing.Point(16, 8);
+            this.LblCantidad.Name = "LblCantidad";
+            this.LblCantidad.Size = new System.Drawing.Size(190, 18);
+            this.LblCantidad.TabIndex = 0;
+            this.LblCantidad.Text = "Cantidad";
             //
-            // nudCantidadOValor
+            // NudCantidadOValor
             //
-            this.nudCantidadOValor.DecimalPlaces = 4;
-            this.nudCantidadOValor.Location = new System.Drawing.Point(16, 28);
-            this.nudCantidadOValor.Maximum = new decimal(new int[] {
+            this.NudCantidadOValor.DecimalPlaces = 4;
+            this.NudCantidadOValor.Location = new System.Drawing.Point(16, 28);
+            this.NudCantidadOValor.Maximum = new decimal(new int[] {
             -1486618625,
             232830643,
             0,
             262144});
-            this.nudCantidadOValor.Name = "nudCantidadOValor";
-            this.nudCantidadOValor.Size = new System.Drawing.Size(190, 23);
-            this.nudCantidadOValor.TabIndex = 1;
-            this.nudCantidadOValor.ThousandsSeparator = true;
-            this.nudCantidadOValor.Value = new decimal(new int[] {
+            this.NudCantidadOValor.Name = "NudCantidadOValor";
+            this.NudCantidadOValor.Size = new System.Drawing.Size(190, 23);
+            this.NudCantidadOValor.TabIndex = 1;
+            this.NudCantidadOValor.ThousandsSeparator = true;
+            this.NudCantidadOValor.Value = new decimal(new int[] {
             1,
             0,
             0,
             0});
-            this.nudCantidadOValor.ValueChanged += new System.EventHandler(this.captura_ValueChanged);
+            this.NudCantidadOValor.ValueChanged += new System.EventHandler(this.captura_ValueChanged);
             //
-            // lblImporteCalculado
+            // LblImporteCalculado
             //
-            this.lblImporteCalculado.Font = new System.Drawing.Font("Segoe UI Semibold", 11F, System.Drawing.FontStyle.Bold);
-            this.lblImporteCalculado.Location = new System.Drawing.Point(216, 8);
-            this.lblImporteCalculado.Name = "lblImporteCalculado";
-            this.lblImporteCalculado.Size = new System.Drawing.Size(200, 44);
-            this.lblImporteCalculado.TabIndex = 2;
-            this.lblImporteCalculado.Text = "Importe";
-            this.lblImporteCalculado.TextAlign = System.Drawing.ContentAlignment.BottomLeft;
+            this.LblImporteCalculado.Font = new System.Drawing.Font("Segoe UI Semibold", 11F, System.Drawing.FontStyle.Bold);
+            this.LblImporteCalculado.Location = new System.Drawing.Point(216, 8);
+            this.LblImporteCalculado.Name = "LblImporteCalculado";
+            this.LblImporteCalculado.Size = new System.Drawing.Size(200, 44);
+            this.LblImporteCalculado.TabIndex = 2;
+            this.LblImporteCalculado.Text = "Importe";
+            this.LblImporteCalculado.TextAlign = System.Drawing.ContentAlignment.BottomLeft;
             //
-            // lblFormula
+            // LblFormula
             //
-            this.lblFormula.ForeColor = System.Drawing.Color.FromArgb(71, 85, 105);
-            this.lblFormula.Location = new System.Drawing.Point(16, 56);
-            this.lblFormula.Name = "lblFormula";
-            this.lblFormula.Size = new System.Drawing.Size(400, 34);
-            this.lblFormula.TabIndex = 7;
-            this.lblFormula.Text = "-";
+            this.LblFormula.ForeColor = System.Drawing.Color.FromArgb(71, 85, 105);
+            this.LblFormula.Location = new System.Drawing.Point(16, 56);
+            this.LblFormula.Name = "LblFormula";
+            this.LblFormula.Size = new System.Drawing.Size(400, 34);
+            this.LblFormula.TabIndex = 7;
+            this.LblFormula.Text = "-";
             //
-            // chkPermanente
+            // ChkPermanente
             //
-            this.chkPermanente.Location = new System.Drawing.Point(16, 92);
-            this.chkPermanente.Name = "chkPermanente";
-            this.chkPermanente.Size = new System.Drawing.Size(400, 36);
-            this.chkPermanente.TabIndex = 3;
-            this.chkPermanente.Text = "Dejar permanente para los siguientes periodos";
-            this.chkPermanente.UseVisualStyleBackColor = true;
+            this.ChkPermanente.Location = new System.Drawing.Point(16, 92);
+            this.ChkPermanente.Name = "ChkPermanente";
+            this.ChkPermanente.Size = new System.Drawing.Size(400, 36);
+            this.ChkPermanente.TabIndex = 3;
+            this.ChkPermanente.Text = "Dejar permanente para los siguientes periodos";
+            this.ChkPermanente.UseVisualStyleBackColor = true;
             //
-            // lblObservaciones
+            // LblObservaciones
             //
-            this.lblObservaciones.Location = new System.Drawing.Point(16, 130);
-            this.lblObservaciones.Name = "lblObservaciones";
-            this.lblObservaciones.Size = new System.Drawing.Size(400, 16);
-            this.lblObservaciones.TabIndex = 4;
-            this.lblObservaciones.Text = "Observaciones";
+            this.LblObservaciones.Location = new System.Drawing.Point(16, 130);
+            this.LblObservaciones.Name = "LblObservaciones";
+            this.LblObservaciones.Size = new System.Drawing.Size(400, 16);
+            this.LblObservaciones.TabIndex = 4;
+            this.LblObservaciones.Text = "Observaciones";
             //
-            // txtObservaciones
+            // TxtObservaciones
             //
-            this.txtObservaciones.Location = new System.Drawing.Point(16, 148);
-            this.txtObservaciones.MaxLength = 250;
-            this.txtObservaciones.Multiline = true;
-            this.txtObservaciones.Name = "txtObservaciones";
-            this.txtObservaciones.Size = new System.Drawing.Size(400, 44);
-            this.txtObservaciones.TabIndex = 5;
+            this.TxtObservaciones.Location = new System.Drawing.Point(16, 148);
+            this.TxtObservaciones.MaxLength = 250;
+            this.TxtObservaciones.Multiline = true;
+            this.TxtObservaciones.Name = "TxtObservaciones";
+            this.TxtObservaciones.Size = new System.Drawing.Size(400, 44);
+            this.TxtObservaciones.TabIndex = 5;
             //
-            // grpTimbrado
+            // GrpTimbrado
             //
-            this.grpTimbrado.Controls.Add(this.lblClaveSATTitulo);
-            this.grpTimbrado.Controls.Add(this.lblClaveSAT);
-            this.grpTimbrado.Controls.Add(this.lblTratamientoTitulo);
-            this.grpTimbrado.Controls.Add(this.lblTratamiento);
-            this.grpTimbrado.Controls.Add(this.lblImportesTitulo);
-            this.grpTimbrado.Controls.Add(this.lblImportesFiscales);
-            this.grpTimbrado.Location = new System.Drawing.Point(436, 8);
-            this.grpTimbrado.Name = "grpTimbrado";
-            this.grpTimbrado.Size = new System.Drawing.Size(372, 176);
-            this.grpTimbrado.TabIndex = 6;
-            this.grpTimbrado.TabStop = false;
-            this.grpTimbrado.Text = "Datos para timbrado (CFDI Nómina 1.2)";
+            this.GrpTimbrado.Controls.Add(this.LblClaveSATTitulo);
+            this.GrpTimbrado.Controls.Add(this.LblClaveSAT);
+            this.GrpTimbrado.Controls.Add(this.LblTratamientoTitulo);
+            this.GrpTimbrado.Controls.Add(this.LblTratamiento);
+            this.GrpTimbrado.Controls.Add(this.LblImportesTitulo);
+            this.GrpTimbrado.Controls.Add(this.LblImportesFiscales);
+            this.GrpTimbrado.Location = new System.Drawing.Point(436, 8);
+            this.GrpTimbrado.Name = "GrpTimbrado";
+            this.GrpTimbrado.Size = new System.Drawing.Size(372, 176);
+            this.GrpTimbrado.TabIndex = 6;
+            this.GrpTimbrado.TabStop = false;
+            this.GrpTimbrado.Text = "Datos para timbrado (CFDI Nómina 1.2)";
             //
-            // lblClaveSATTitulo
+            // LblClaveSATTitulo
             //
-            this.lblClaveSATTitulo.Location = new System.Drawing.Point(12, 24);
-            this.lblClaveSATTitulo.Name = "lblClaveSATTitulo";
-            this.lblClaveSATTitulo.Size = new System.Drawing.Size(100, 18);
-            this.lblClaveSATTitulo.TabIndex = 0;
-            this.lblClaveSATTitulo.Text = "Clave SAT";
+            this.LblClaveSATTitulo.Location = new System.Drawing.Point(12, 24);
+            this.LblClaveSATTitulo.Name = "LblClaveSATTitulo";
+            this.LblClaveSATTitulo.Size = new System.Drawing.Size(100, 18);
+            this.LblClaveSATTitulo.TabIndex = 0;
+            this.LblClaveSATTitulo.Text = "Clave SAT";
             //
-            // lblClaveSAT
+            // LblClaveSAT
             //
-            this.lblClaveSAT.Font = new System.Drawing.Font("Segoe UI Semibold", 9F, System.Drawing.FontStyle.Bold);
-            this.lblClaveSAT.Location = new System.Drawing.Point(116, 24);
-            this.lblClaveSAT.Name = "lblClaveSAT";
-            this.lblClaveSAT.Size = new System.Drawing.Size(248, 34);
-            this.lblClaveSAT.TabIndex = 1;
-            this.lblClaveSAT.Text = "-";
+            this.LblClaveSAT.Font = new System.Drawing.Font("Segoe UI Semibold", 9F, System.Drawing.FontStyle.Bold);
+            this.LblClaveSAT.Location = new System.Drawing.Point(116, 24);
+            this.LblClaveSAT.Name = "LblClaveSAT";
+            this.LblClaveSAT.Size = new System.Drawing.Size(248, 34);
+            this.LblClaveSAT.TabIndex = 1;
+            this.LblClaveSAT.Text = "-";
             //
-            // lblTratamientoTitulo
+            // LblTratamientoTitulo
             //
-            this.lblTratamientoTitulo.Location = new System.Drawing.Point(12, 62);
-            this.lblTratamientoTitulo.Name = "lblTratamientoTitulo";
-            this.lblTratamientoTitulo.Size = new System.Drawing.Size(100, 32);
-            this.lblTratamientoTitulo.TabIndex = 2;
-            this.lblTratamientoTitulo.Text = "Tratamiento fiscal";
+            this.LblTratamientoTitulo.Location = new System.Drawing.Point(12, 62);
+            this.LblTratamientoTitulo.Name = "LblTratamientoTitulo";
+            this.LblTratamientoTitulo.Size = new System.Drawing.Size(100, 32);
+            this.LblTratamientoTitulo.TabIndex = 2;
+            this.LblTratamientoTitulo.Text = "Tratamiento fiscal";
             //
-            // lblTratamiento
+            // LblTratamiento
             //
-            this.lblTratamiento.Location = new System.Drawing.Point(116, 62);
-            this.lblTratamiento.Name = "lblTratamiento";
-            this.lblTratamiento.Size = new System.Drawing.Size(248, 32);
-            this.lblTratamiento.TabIndex = 3;
-            this.lblTratamiento.Text = "-";
+            this.LblTratamiento.Location = new System.Drawing.Point(116, 62);
+            this.LblTratamiento.Name = "LblTratamiento";
+            this.LblTratamiento.Size = new System.Drawing.Size(248, 32);
+            this.LblTratamiento.TabIndex = 3;
+            this.LblTratamiento.Text = "-";
             //
-            // lblImportesTitulo
+            // LblImportesTitulo
             //
-            this.lblImportesTitulo.Location = new System.Drawing.Point(12, 100);
-            this.lblImportesTitulo.Name = "lblImportesTitulo";
-            this.lblImportesTitulo.Size = new System.Drawing.Size(100, 18);
-            this.lblImportesTitulo.TabIndex = 4;
-            this.lblImportesTitulo.Text = "Importes";
+            this.LblImportesTitulo.Location = new System.Drawing.Point(12, 100);
+            this.LblImportesTitulo.Name = "LblImportesTitulo";
+            this.LblImportesTitulo.Size = new System.Drawing.Size(100, 18);
+            this.LblImportesTitulo.TabIndex = 4;
+            this.LblImportesTitulo.Text = "Importes";
             //
-            // lblImportesFiscales
+            // LblImportesFiscales
             //
-            this.lblImportesFiscales.Location = new System.Drawing.Point(116, 100);
-            this.lblImportesFiscales.Name = "lblImportesFiscales";
-            this.lblImportesFiscales.Size = new System.Drawing.Size(248, 44);
-            this.lblImportesFiscales.TabIndex = 5;
-            this.lblImportesFiscales.Text = "-";
+            this.LblImportesFiscales.Location = new System.Drawing.Point(116, 100);
+            this.LblImportesFiscales.Name = "LblImportesFiscales";
+            this.LblImportesFiscales.Size = new System.Drawing.Size(248, 44);
+            this.LblImportesFiscales.TabIndex = 5;
+            this.LblImportesFiscales.Text = "-";
             //
-            // pnlBotones
+            // PnlBotones
             //
-            this.pnlBotones.Controls.Add(this.btnAceptar);
-            this.pnlBotones.Controls.Add(this.btnCancelar);
-            this.pnlBotones.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.pnlBotones.Location = new System.Drawing.Point(0, 636);
-            this.pnlBotones.Name = "pnlBotones";
-            this.pnlBotones.Size = new System.Drawing.Size(820, 56);
-            this.pnlBotones.TabIndex = 2;
+            this.PnlBotones.Controls.Add(this.BtnAceptar);
+            this.PnlBotones.Controls.Add(this.BtnCancelar);
+            this.PnlBotones.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.PnlBotones.Location = new System.Drawing.Point(0, 636);
+            this.PnlBotones.Name = "PnlBotones";
+            this.PnlBotones.Size = new System.Drawing.Size(820, 56);
+            this.PnlBotones.TabIndex = 2;
             //
-            // btnAceptar
+            // BtnAceptar
             //
-            this.btnAceptar.Location = new System.Drawing.Point(572, 10);
-            this.btnAceptar.Name = "btnAceptar";
-            this.btnAceptar.Size = new System.Drawing.Size(116, 34);
-            this.btnAceptar.TabIndex = 0;
-            this.btnAceptar.Text = "Seleccionar";
-            this.btnAceptar.UseVisualStyleBackColor = true;
-            this.btnAceptar.Click += new System.EventHandler(this.btnAceptar_Click);
+            this.BtnAceptar.Location = new System.Drawing.Point(572, 10);
+            this.BtnAceptar.Name = "BtnAceptar";
+            this.BtnAceptar.Size = new System.Drawing.Size(116, 34);
+            this.BtnAceptar.TabIndex = 0;
+            this.BtnAceptar.Text = "Seleccionar";
+            this.BtnAceptar.UseVisualStyleBackColor = true;
+            this.BtnAceptar.Click += new System.EventHandler(this.BtnAceptar_Click);
             //
-            // btnCancelar
+            // BtnCancelar
             //
-            this.btnCancelar.DialogResult = System.Windows.Forms.DialogResult.Cancel;
-            this.btnCancelar.Location = new System.Drawing.Point(696, 10);
-            this.btnCancelar.Name = "btnCancelar";
-            this.btnCancelar.Size = new System.Drawing.Size(116, 34);
-            this.btnCancelar.TabIndex = 1;
-            this.btnCancelar.Text = "Cancelar";
-            this.btnCancelar.UseVisualStyleBackColor = true;
+            this.BtnCancelar.DialogResult = System.Windows.Forms.DialogResult.Cancel;
+            this.BtnCancelar.Location = new System.Drawing.Point(696, 10);
+            this.BtnCancelar.Name = "BtnCancelar";
+            this.BtnCancelar.Size = new System.Drawing.Size(116, 34);
+            this.BtnCancelar.TabIndex = 1;
+            this.BtnCancelar.Text = "Cancelar";
+            this.BtnCancelar.UseVisualStyleBackColor = true;
             //
-            // pnlEncabezado
+            // PnlEncabezado
             //
-            this.pnlEncabezado.BackColor = System.Drawing.Color.FromArgb(222, 235, 247);
-            this.pnlEncabezado.Controls.Add(this.lblTituloTipo);
-            this.pnlEncabezado.Controls.Add(this.lblEmpleado);
-            this.pnlEncabezado.Controls.Add(this.lblPeriodo);
-            this.pnlEncabezado.Dock = System.Windows.Forms.DockStyle.Top;
-            this.pnlEncabezado.Location = new System.Drawing.Point(0, 0);
-            this.pnlEncabezado.Name = "pnlEncabezado";
-            this.pnlEncabezado.Size = new System.Drawing.Size(820, 70);
-            this.pnlEncabezado.TabIndex = 3;
-            this.pnlEncabezado.TabStop = false;
+            this.PnlEncabezado.BackColor = System.Drawing.Color.FromArgb(222, 235, 247);
+            this.PnlEncabezado.Controls.Add(this.LblTituloTipo);
+            this.PnlEncabezado.Controls.Add(this.LblEmpleado);
+            this.PnlEncabezado.Controls.Add(this.LblPeriodo);
+            this.PnlEncabezado.Dock = System.Windows.Forms.DockStyle.Top;
+            this.PnlEncabezado.Location = new System.Drawing.Point(0, 0);
+            this.PnlEncabezado.Name = "PnlEncabezado";
+            this.PnlEncabezado.Size = new System.Drawing.Size(820, 70);
+            this.PnlEncabezado.TabIndex = 3;
+            this.PnlEncabezado.TabStop = false;
             //
-            // lblTituloTipo
+            // LblTituloTipo
             //
-            this.lblTituloTipo.Font = new System.Drawing.Font("Segoe UI Semibold", 13F, System.Drawing.FontStyle.Bold);
-            this.lblTituloTipo.Location = new System.Drawing.Point(16, 6);
-            this.lblTituloTipo.Name = "lblTituloTipo";
-            this.lblTituloTipo.Size = new System.Drawing.Size(788, 28);
-            this.lblTituloTipo.TabIndex = 0;
-            this.lblTituloTipo.Text = "Agregar percepción";
+            this.LblTituloTipo.Font = new System.Drawing.Font("Segoe UI Semibold", 13F, System.Drawing.FontStyle.Bold);
+            this.LblTituloTipo.Location = new System.Drawing.Point(16, 6);
+            this.LblTituloTipo.Name = "LblTituloTipo";
+            this.LblTituloTipo.Size = new System.Drawing.Size(788, 28);
+            this.LblTituloTipo.TabIndex = 0;
+            this.LblTituloTipo.Text = "Agregar percepción";
             //
-            // lblEmpleado
+            // LblEmpleado
             //
-            this.lblEmpleado.Location = new System.Drawing.Point(16, 34);
-            this.lblEmpleado.Name = "lblEmpleado";
-            this.lblEmpleado.Size = new System.Drawing.Size(788, 18);
-            this.lblEmpleado.TabIndex = 1;
-            this.lblEmpleado.Text = "Trabajador";
+            this.LblEmpleado.Location = new System.Drawing.Point(16, 34);
+            this.LblEmpleado.Name = "LblEmpleado";
+            this.LblEmpleado.Size = new System.Drawing.Size(788, 18);
+            this.LblEmpleado.TabIndex = 1;
+            this.LblEmpleado.Text = "Trabajador";
             //
-            // lblPeriodo
+            // LblPeriodo
             //
-            this.lblPeriodo.Location = new System.Drawing.Point(16, 50);
-            this.lblPeriodo.Name = "lblPeriodo";
-            this.lblPeriodo.Size = new System.Drawing.Size(788, 18);
-            this.lblPeriodo.TabIndex = 2;
-            this.lblPeriodo.Text = "Periodo";
+            this.LblPeriodo.Location = new System.Drawing.Point(16, 50);
+            this.LblPeriodo.Name = "LblPeriodo";
+            this.LblPeriodo.Size = new System.Drawing.Size(788, 18);
+            this.LblPeriodo.TabIndex = 2;
+            this.LblPeriodo.Text = "Periodo";
             //
             // FrmSeleccionarConceptoSAT
             //
-            this.AcceptButton = this.btnAceptar;
+            this.AcceptButton = this.BtnAceptar;
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.CancelButton = this.btnCancelar;
+            this.CancelButton = this.BtnCancelar;
+            this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(241)))), ((int)(((byte)(245)))), ((int)(((byte)(249)))));
             this.ClientSize = new System.Drawing.Size(820, 692);
-            this.Controls.Add(this.tabCaptura);
-            this.Controls.Add(this.pnlCaptura);
-            this.Controls.Add(this.pnlBotones);
-            this.Controls.Add(this.pnlEncabezado);
+            this.Controls.Add(this.TabCaptura);
+            this.Controls.Add(this.PnlCaptura);
+            this.Controls.Add(this.PnlBotones);
+            this.Controls.Add(this.PnlEncabezado);
             this.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog;
-            this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.MaximizeBox = false;
             this.MinimizeBox = false;
             this.Name = "FrmSeleccionarConceptoSAT";
@@ -655,74 +678,76 @@ namespace NomiMex.Presentacion.Formularios
             this.Text = "Catálogo SAT de percepciones y deducciones";
             this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.FrmSeleccionarConceptoSAT_FormClosing);
             this.Load += new System.EventHandler(this.FrmSeleccionarConceptoSAT_Load);
-            this.tabCaptura.ResumeLayout(false);
-            this.tabCatalogo.ResumeLayout(false);
-            this.tabCatalogo.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.dgvCatalogo)).EndInit();
-            this.grpRegla.ResumeLayout(false);
-            ((System.ComponentModel.ISupportInitialize)(this.nudFactor)).EndInit();
-            this.tabLegales.ResumeLayout(false);
-            ((System.ComponentModel.ISupportInitialize)(this.nudCantidadLegal)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.dgvLegales)).EndInit();
-            this.pnlCaptura.ResumeLayout(false);
-            this.pnlCaptura.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.nudCantidadOValor)).EndInit();
-            this.grpTimbrado.ResumeLayout(false);
-            this.pnlBotones.ResumeLayout(false);
-            this.pnlEncabezado.ResumeLayout(false);
+            this.TabCaptura.ResumeLayout(false);
+            this.TabCatalogo.ResumeLayout(false);
+            this.TabCatalogo.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.DgvCatalogo)).EndInit();
+            this.GrpRegla.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.NudFactor)).EndInit();
+            this.TabLegales.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.NudCantidadLegal)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.DgvLegales)).EndInit();
+            this.PnlCaptura.ResumeLayout(false);
+            this.PnlCaptura.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.NudCantidadOValor)).EndInit();
+            this.GrpTimbrado.ResumeLayout(false);
+            this.PnlBotones.ResumeLayout(false);
+            this.PnlEncabezado.ResumeLayout(false);
             this.ResumeLayout(false);
         }
 
-        private System.Windows.Forms.TabControl tabCaptura;
-        private System.Windows.Forms.TabPage tabCatalogo;
-        private System.Windows.Forms.TabPage tabLegales;
-        private System.Windows.Forms.Label lblInstruccion;
-        private System.Windows.Forms.Label lblTipoConcepto;
-        private System.Windows.Forms.ComboBox cmbTipoConcepto;
-        private System.Windows.Forms.Label lblBuscarConcepto;
-        private System.Windows.Forms.TextBox txtBuscarConcepto;
-        private System.Windows.Forms.DataGridView dgvCatalogo;
+        private System.Windows.Forms.TabControl TabCaptura;
+        private System.Windows.Forms.TabPage TabCatalogo;
+        private System.Windows.Forms.TabPage TabLegales;
+        private System.Windows.Forms.Label LblInstruccion;
+        private System.Windows.Forms.Label LblTipoConcepto;
+        private System.Windows.Forms.ComboBox CmbTipoConcepto;
+        private System.Windows.Forms.Label LblBuscarConcepto;
+        private System.Windows.Forms.TextBox TxtBuscarConcepto;
+        private System.Windows.Forms.DataGridView DgvCatalogo;
         private System.Windows.Forms.DataGridViewTextBoxColumn colCatClave;
         private System.Windows.Forms.DataGridViewTextBoxColumn colCatDescripcion;
         private System.Windows.Forms.DataGridViewTextBoxColumn colCatEstado;
-        private System.Windows.Forms.GroupBox grpRegla;
-        private System.Windows.Forms.Label lblFormaCalculo;
-        private System.Windows.Forms.ComboBox cmbFormaCalculo;
-        private System.Windows.Forms.Label lblFactor;
-        private System.Windows.Forms.NumericUpDown nudFactor;
-        private System.Windows.Forms.CheckBox chkGravadoConcepto;
-        private System.Windows.Forms.Label lblReglaEstado;
-        private System.Windows.Forms.Label lblAyudaLegal;
-        private System.Windows.Forms.ComboBox cmbTipoLegal;
-        private System.Windows.Forms.NumericUpDown nudCantidadLegal;
-        private System.Windows.Forms.Label lblUnidadLegal;
-        private System.Windows.Forms.DateTimePicker dtpFechaLegal;
-        private System.Windows.Forms.DataGridView dgvLegales;
+        private System.Windows.Forms.GroupBox GrpRegla;
+        private System.Windows.Forms.Label LblFormaCalculo;
+        private System.Windows.Forms.ComboBox CmbFormaCalculo;
+        private System.Windows.Forms.Label LblFactor;
+        private System.Windows.Forms.NumericUpDown NudFactor;
+        private System.Windows.Forms.CheckBox ChkGravadoConcepto;
+        private System.Windows.Forms.Label LblFormulaImporte;
+        private System.Windows.Forms.ComboBox CmbFormulaImporte;
+        private System.Windows.Forms.Label LblReglaEstado;
+        private System.Windows.Forms.Label LblAyudaLegal;
+        private System.Windows.Forms.ComboBox CmbTipoLegal;
+        private System.Windows.Forms.NumericUpDown NudCantidadLegal;
+        private System.Windows.Forms.Label LblUnidadLegal;
+        private System.Windows.Forms.DateTimePicker DtpFechaLegal;
+        private System.Windows.Forms.DataGridView DgvLegales;
         private System.Windows.Forms.DataGridViewTextBoxColumn colLegalConcepto;
         private System.Windows.Forms.DataGridViewTextBoxColumn colLegalCantidad;
         private System.Windows.Forms.DataGridViewTextBoxColumn colLegalFecha;
-        private System.Windows.Forms.Button btnQuitarLegal;
-        private System.Windows.Forms.Panel pnlCaptura;
-        private System.Windows.Forms.Label lblCantidad;
-        private System.Windows.Forms.NumericUpDown nudCantidadOValor;
-        private System.Windows.Forms.Label lblImporteCalculado;
-        private System.Windows.Forms.Label lblFormula;
-        private System.Windows.Forms.CheckBox chkPermanente;
-        private System.Windows.Forms.Label lblObservaciones;
-        private System.Windows.Forms.TextBox txtObservaciones;
-        private System.Windows.Forms.GroupBox grpTimbrado;
-        private System.Windows.Forms.Label lblClaveSATTitulo;
-        private System.Windows.Forms.Label lblClaveSAT;
-        private System.Windows.Forms.Label lblTratamientoTitulo;
-        private System.Windows.Forms.Label lblTratamiento;
-        private System.Windows.Forms.Label lblImportesTitulo;
-        private System.Windows.Forms.Label lblImportesFiscales;
-        private System.Windows.Forms.Panel pnlBotones;
-        private System.Windows.Forms.Button btnAceptar;
-        private System.Windows.Forms.Button btnCancelar;
-        private System.Windows.Forms.Panel pnlEncabezado;
-        private System.Windows.Forms.Label lblTituloTipo;
-        private System.Windows.Forms.Label lblEmpleado;
-        private System.Windows.Forms.Label lblPeriodo;
+        private System.Windows.Forms.Button BtnQuitarLegal;
+        private System.Windows.Forms.Panel PnlCaptura;
+        private System.Windows.Forms.Label LblCantidad;
+        private System.Windows.Forms.NumericUpDown NudCantidadOValor;
+        private System.Windows.Forms.Label LblImporteCalculado;
+        private System.Windows.Forms.Label LblFormula;
+        private System.Windows.Forms.CheckBox ChkPermanente;
+        private System.Windows.Forms.Label LblObservaciones;
+        private System.Windows.Forms.TextBox TxtObservaciones;
+        private System.Windows.Forms.GroupBox GrpTimbrado;
+        private System.Windows.Forms.Label LblClaveSATTitulo;
+        private System.Windows.Forms.Label LblClaveSAT;
+        private System.Windows.Forms.Label LblTratamientoTitulo;
+        private System.Windows.Forms.Label LblTratamiento;
+        private System.Windows.Forms.Label LblImportesTitulo;
+        private System.Windows.Forms.Label LblImportesFiscales;
+        private System.Windows.Forms.Panel PnlBotones;
+        private System.Windows.Forms.Button BtnAceptar;
+        private System.Windows.Forms.Button BtnCancelar;
+        private System.Windows.Forms.Panel PnlEncabezado;
+        private System.Windows.Forms.Label LblTituloTipo;
+        private System.Windows.Forms.Label LblEmpleado;
+        private System.Windows.Forms.Label LblPeriodo;
     }
 }

@@ -1,134 +1,172 @@
+using NomiMex.Entidades.Catalogos;
+using NomiMex.Entidades.Constantes;
+using NomiMex.Negocio;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
-using NomiMex.Entidades.Catalogos;
-using NomiMex.Entidades.Constantes;
-using NomiMex.Entidades.Vistas;
-using NomiMex.Negocio;
 
 namespace NomiMex.Presentacion.Formularios
 {
     public partial class FrmCatDepartamentos : Form
     {
+        private enum ModoFormulario
+        {
+            Visualizacion,
+            Nuevo,
+            Edicion
+        }
+
         private readonly DepartamentoBLL _departamentoBll = new DepartamentoBLL();
-        private readonly EmpresaBLL _empresaBll = new EmpresaBLL();
         private List<CatDepartamento> _departamentos = new List<CatDepartamento>();
+        private int _empresaId;
         private int _departamentoIdSeleccionado;
-        private bool _cargandoEmpresas;
+        private ModoFormulario _modoActual = ModoFormulario.Visualizacion;
+
+        private bool EnEdicion => _modoActual == ModoFormulario.Nuevo || _modoActual == ModoFormulario.Edicion;
 
         public FrmCatDepartamentos()
         {
             InitializeComponent();
+            Icon = Marca.Icono;
         }
 
         private void FrmCatDepartamentos_Load(object sender, EventArgs e)
         {
             try
             {
-                CargarEmpresas();
+                _empresaId = SesionActual.ExigirEmpresaSeleccionada();
+                new PrerrequisitosNomina().ExigirEmpresaActiva(_empresaId);
+                LblEmpresaActual.Text = SesionActual.NombreEmpresa;
                 CargarDepartamentos();
-                LimpiarFormulario();
-                if (dgvDepartamentos.Columns.Count > 0)
-                {
-                    dgvDepartamentos.Columns["DepartamentoId"].Visible = false;
-                    dgvDepartamentos.Columns["EmpresaId"].Visible = false;
-                }
+                SeleccionarPrimerDepartamentoOVacio();
             }
             catch (Exception ex)
             {
-                Mensajes.Mostrar(ex, "Catálogo de departamentos");
-            }
-        }
-
-        private void CargarEmpresas()
-        {
-            _cargandoEmpresas = true;
-            AyudaCombos.CargarCatalogo(cmbEmpresa, _empresaBll.Listar(true)
-                .Select(x => new ItemCatalogo { Id = x.EmpresaId, Clave = x.RFC, Descripcion = x.RazonSocial }));
-            List<ItemCatalogo> empresas = cmbEmpresa.DataSource as List<ItemCatalogo>;
-            if (empresas != null && empresas.Count == 2)
-            {
-                AyudaCombos.SeleccionarId(cmbEmpresa, empresas[1].Id);
-            }
-            _cargandoEmpresas = false;
-        }
-
-        private void cmbEmpresa_SelectedIndexChanged(object sender, EventArgs e)
-        {
-            if (_cargandoEmpresas)
-            {
-                return;
-            }
-
-            try
-            {
-                CargarDepartamentos();
-                LimpiarFormulario();
-            }
-            catch (Exception ex)
-            {
+                Enabled = false;
                 Mensajes.Mostrar(ex, "Catálogo de departamentos");
             }
         }
 
         private void CargarDepartamentos()
         {
-            int empresaId = AyudaCombos.Id(cmbEmpresa) ?? 0;
-            _departamentos = empresaId > 0 ? _departamentoBll.Listar(empresaId, false) : new List<CatDepartamento>();
+            SesionActual.ExigirEmpresa(_empresaId);
+            _departamentos = _departamentoBll.Listar(_empresaId, false);
             AplicarFiltro();
         }
 
         private void AplicarFiltro()
         {
-            List<CatDepartamento> filtrados = _departamentoBll.Filtrar(_departamentos, txtBuscar.Text);
-            dgvDepartamentos.DataSource = filtrados;
-            lblConteo.Text = filtrados.Count + " de " + _departamentos.Count + " registros";
+            List<CatDepartamento> filtrados = _departamentoBll.Filtrar(_departamentos, TxtBuscar.Text);
+            DgvDepartamentos.DataSource = filtrados;
+            LblConteo.Text = filtrados.Count + " de " + _departamentos.Count + " registros";
+        }
+
+        private void SeleccionarPrimerDepartamentoOVacio()
+        {
+            if (DgvDepartamentos.Rows.Count > 0)
+            {
+                DgvDepartamentos.ClearSelection();
+                DgvDepartamentos.Rows[0].Selected = true;
+                if (DgvDepartamentos.Rows[0].DataBoundItem is CatDepartamento fila)
+                {
+                    CargarFormulario(fila);
+                }
+            }
+            else
+            {
+                LimpiarFormulario();
+            }
+            EstablecerModoFormulario(ModoFormulario.Visualizacion);
+        }
+
+        private void SeleccionarDepartamentoPorId(int departamentoId)
+        {
+            for (int i = 0; i < DgvDepartamentos.Rows.Count; i++)
+            {
+                if (DgvDepartamentos.Rows[i].DataBoundItem is CatDepartamento fila && fila.DepartamentoId == departamentoId)
+                {
+                    DgvDepartamentos.ClearSelection();
+                    DgvDepartamentos.Rows[i].Selected = true;
+                    CargarFormulario(fila);
+                    EstablecerModoFormulario(ModoFormulario.Visualizacion);
+                    return;
+                }
+            }
+            SeleccionarPrimerDepartamentoOVacio();
+        }
+
+        private void CargarFormulario(CatDepartamento departamento)
+        {
+            SesionActual.ExigirEmpresa(departamento.EmpresaId);
+            _departamentoIdSeleccionado = departamento.DepartamentoId;
+            TxtClave.Text = departamento.Clave;
+            TxtDescripcion.Text = departamento.Descripcion;
+            ChkActivo.Checked = departamento.Activo;
         }
 
         private void LimpiarFormulario()
         {
             _departamentoIdSeleccionado = 0;
-            txtClave.Clear();
-            txtDescripcion.Clear();
-            chkActivo.Checked = true;
-            dgvDepartamentos.ClearSelection();
-            ActualizarBotones();
-            txtClave.Focus();
+            TxtClave.Clear();
+            TxtDescripcion.Clear();
+            ChkActivo.Checked = true;
+            DgvDepartamentos.ClearSelection();
         }
 
-        private void ActualizarBotones()
+        private void EstablecerModoFormulario(ModoFormulario modo)
         {
+            _modoActual = modo;
+            bool habilitarCampos = EnEdicion;
             bool puedeEscribir = ControlAcceso.Puede(ModuloSistema.Departamentos, AccionSistema.Escribir);
+            bool hayEmpresa = _empresaId > 0;
             bool haySeleccion = _departamentoIdSeleccionado > 0;
-            cmbEmpresa.Enabled = !haySeleccion;
-            btnGuardar.Enabled = puedeEscribir && !haySeleccion;
-            btnEditar.Enabled = puedeEscribir && haySeleccion;
-            btnEliminar.Enabled = puedeEscribir && haySeleccion;
-            grpDatos.Text = haySeleccion ? "Editando departamento" : "Nuevo departamento";
+
+            EnableControles(habilitarCampos);
+
+            BtnNuevo.Enabled = !habilitarCampos && puedeEscribir && hayEmpresa;
+            BtnGuardar.Enabled = habilitarCampos && puedeEscribir;
+            BtnEditar.Enabled = !habilitarCampos && haySeleccion && puedeEscribir;
+            BtnEliminar.Enabled = !habilitarCampos && haySeleccion && puedeEscribir;
+            BtnCancelarEdicion.Enabled = habilitarCampos;
+
+            GrpDatos.Text = modo switch
+            {
+                ModoFormulario.Nuevo => "Nuevo departamento",
+                ModoFormulario.Edicion => "Editando departamento",
+                _ => haySeleccion ? "Detalle del departamento" : "Sin selección"
+            };
+        }
+
+        private void EnableControles(bool habilitar)
+        {
+            TxtClave.Enabled = habilitar;
+            TxtDescripcion.Enabled = habilitar;
+            ChkActivo.Enabled = habilitar;
         }
 
         private CatDepartamento LeerFormulario()
         {
+            SesionActual.ExigirEmpresa(_empresaId);
             return new CatDepartamento
             {
                 DepartamentoId = _departamentoIdSeleccionado,
-                EmpresaId = AyudaCombos.Id(cmbEmpresa) ?? 0,
-                Clave = txtClave.Text,
-                Descripcion = txtDescripcion.Text,
-                Activo = chkActivo.Checked
+                EmpresaId = _empresaId,
+                Clave = TxtClave.Text,
+                Descripcion = TxtDescripcion.Text,
+                Activo = ChkActivo.Checked
             };
         }
 
-        private void Guardar(string mensajeExito)
+        private void BtnNuevo_Click(object sender, EventArgs e)
         {
             try
             {
-                _departamentoBll.Guardar(LeerFormulario());
-                CargarDepartamentos();
+                SesionActual.ExigirEmpresa(_empresaId);
                 LimpiarFormulario();
-                Mensajes.Informacion(mensajeExito, "Catálogo de departamentos");
+                EstablecerModoFormulario(ModoFormulario.Nuevo);
+                TxtClave.Focus();
             }
             catch (Exception ex)
             {
@@ -136,17 +174,53 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void btnGuardar_Click(object sender, EventArgs e)
+        private void BtnGuardar_Click(object sender, EventArgs e)
         {
-            Guardar("El departamento se guardó correctamente.");
+            try
+            {
+                bool esNuevo = _departamentoIdSeleccionado <= 0;
+                CatDepartamento modelo = LeerFormulario();
+                _departamentoBll.Guardar(modelo);
+
+                string claveGuardada = modelo.Clave?.Trim();
+                CargarDepartamentos();
+
+                CatDepartamento guardado = _departamentos.FirstOrDefault(d =>
+                    (!esNuevo && d.DepartamentoId == modelo.DepartamentoId) ||
+                    (esNuevo && string.Equals(d.Clave, claveGuardada, StringComparison.OrdinalIgnoreCase)));
+
+                if (guardado != null)
+                {
+                    SeleccionarDepartamentoPorId(guardado.DepartamentoId);
+                }
+                else
+                {
+                    SeleccionarPrimerDepartamentoOVacio();
+                }
+
+                Mensajes.Informacion(
+                    esNuevo ? "El departamento se guardó correctamente." : "El departamento se actualizó correctamente.",
+                    "Catálogo de departamentos");
+            }
+            catch (Exception ex)
+            {
+                Mensajes.Mostrar(ex, "Catálogo de departamentos");
+            }
         }
 
-        private void btnEditar_Click(object sender, EventArgs e)
+        private void BtnEditar_Click(object sender, EventArgs e)
         {
-            Guardar("El departamento se actualizó correctamente.");
+            if (_departamentoIdSeleccionado <= 0)
+            {
+                Mensajes.Advertencia("Seleccione un departamento de la lista para editar.", "Catálogo de departamentos");
+                return;
+            }
+
+            EstablecerModoFormulario(ModoFormulario.Edicion);
+            TxtClave.Focus();
         }
 
-        private void btnEliminar_Click(object sender, EventArgs e)
+        private void BtnEliminar_Click(object sender, EventArgs e)
         {
             try
             {
@@ -161,9 +235,10 @@ namespace NomiMex.Presentacion.Formularios
                     return;
                 }
 
-                _departamentoBll.DesactivarLogico(_departamentoIdSeleccionado);
+                int idActual = _departamentoIdSeleccionado;
+                _departamentoBll.DesactivarLogico(idActual);
                 CargarDepartamentos();
-                LimpiarFormulario();
+                SeleccionarDepartamentoPorId(idActual);
                 Mensajes.Informacion("El departamento se desactivó correctamente.", "Catálogo de departamentos");
             }
             catch (Exception ex)
@@ -172,14 +247,27 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void btnLimpiar_Click(object sender, EventArgs e)
+        private void BtnCancelarEdicion_Click(object sender, EventArgs e)
         {
-            txtBuscar.Clear();
-            AplicarFiltro();
-            LimpiarFormulario();
+            try
+            {
+                int idPrevio = _departamentoIdSeleccionado;
+                if (idPrevio > 0)
+                {
+                    SeleccionarDepartamentoPorId(idPrevio);
+                }
+                else
+                {
+                    SeleccionarPrimerDepartamentoOVacio();
+                }
+            }
+            catch (Exception ex)
+            {
+                Mensajes.Mostrar(ex, "Catálogo de departamentos");
+            }
         }
 
-        private void txtBuscar_TextChanged(object sender, EventArgs e)
+        private void TxtBuscar_TextChanged(object sender, EventArgs e)
         {
             try
             {
@@ -191,34 +279,45 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void dgvDepartamentos_CellClick(object sender, DataGridViewCellEventArgs e)
+        private void DgvDepartamentos_CellClick(object sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0)
             {
                 return;
             }
 
-            CatDepartamento departamento = dgvDepartamentos.Rows[e.RowIndex].DataBoundItem as CatDepartamento;
-            if (departamento == null)
+            try
             {
-                return;
-            }
+                if (EnEdicion)
+                {
+                    if (!Mensajes.Confirmar("Hay cambios sin guardar. ¿Desea descartarlos y consultar el departamento seleccionado?", "Catálogo de departamentos"))
+                    {
+                        return;
+                    }
+                }
 
-            _departamentoIdSeleccionado = departamento.DepartamentoId;
-            txtClave.Text = departamento.Clave;
-            txtDescripcion.Text = departamento.Descripcion;
-            chkActivo.Checked = departamento.Activo;
-            ActualizarBotones();
+                if (DgvDepartamentos.Rows[e.RowIndex].DataBoundItem is not CatDepartamento departamento)
+                {
+                    return;
+                }
+
+                CargarFormulario(departamento);
+                EstablecerModoFormulario(ModoFormulario.Visualizacion);
+            }
+            catch (Exception ex)
+            {
+                Mensajes.Mostrar(ex, "Catálogo de departamentos");
+            }
         }
 
-        private void dgvDepartamentos_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
+        private void DgvDepartamentos_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
         {
             if (e.RowIndex < 0)
             {
                 return;
             }
 
-            CatDepartamento departamento = dgvDepartamentos.Rows[e.RowIndex].DataBoundItem as CatDepartamento;
+            CatDepartamento departamento = DgvDepartamentos.Rows[e.RowIndex].DataBoundItem as CatDepartamento;
             if (departamento != null && !departamento.Activo)
             {
                 e.CellStyle.ForeColor = Color.Gray;

@@ -1,8 +1,7 @@
-using System.Collections.Generic;
-using System.Linq;
 using NomiMex.Datos;
 using NomiMex.Entidades.Catalogos;
 using NomiMex.Entidades.Constantes;
+using System.Collections.Generic;
 
 namespace NomiMex.Negocio
 {
@@ -48,7 +47,7 @@ namespace NomiMex.Negocio
             bool cambiaContrasena = !string.IsNullOrEmpty(contrasena) || !string.IsNullOrEmpty(confirmacion);
             if (esNuevo || cambiaContrasena)
             {
-                ValidarContrasena(usuario.NombreUsuario, contrasena, confirmacion);
+                PoliticaContrasena.Validar(usuario.NombreUsuario, contrasena, confirmacion);
             }
 
             if (!esNuevo && SesionActual.HaySesion && SesionActual.Usuario.UsuarioId == usuario.UsuarioId)
@@ -84,30 +83,6 @@ namespace NomiMex.Negocio
                 throw new ExcepcionNegocio("No puede eliminar su propio usuario.");
             }
             Ejecutar(() => _dal.DesactivarLogico(usuarioId));
-        }
-
-        private static void ValidarContrasena(string usuario, string contrasena, string confirmacion)
-        {
-            if (string.IsNullOrEmpty(contrasena))
-            {
-                throw new ExcepcionNegocio("Capture la contraseña.");
-            }
-            if (contrasena.Length < 10)
-            {
-                throw new ExcepcionNegocio("La contraseña debe tener al menos 10 caracteres.");
-            }
-            if (!contrasena.Any(char.IsLetter) || !contrasena.Any(char.IsDigit))
-            {
-                throw new ExcepcionNegocio("La contraseña debe combinar letras y números.");
-            }
-            if (string.Equals(contrasena, usuario, System.StringComparison.OrdinalIgnoreCase))
-            {
-                throw new ExcepcionNegocio("La contraseña no puede ser igual al usuario.");
-            }
-            if (contrasena != confirmacion)
-            {
-                throw new ExcepcionNegocio("La confirmación de la contraseña no coincide.");
-            }
         }
     }
 }

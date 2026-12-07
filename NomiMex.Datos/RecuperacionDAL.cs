@@ -1,7 +1,7 @@
+using NomiMex.Entidades.Seguridad;
 using System;
 using System.Data;
 using System.Data.SqlClient;
-using NomiMex.Entidades.Seguridad;
 
 namespace NomiMex.Datos
 {
@@ -62,7 +62,7 @@ namespace NomiMex.Datos
         /// </summary>
         public void Restablecer(string email, string codigo, string nuevaContrasena, string ipSolicitud)
         {
-            AccesoDatos.EjecutarEnTransaccion(delegate(SqlConnection cn, SqlTransaction tx)
+            AccesoDatos.EjecutarEnTransaccion(delegate (SqlConnection cn, SqlTransaction tx)
             {
                 AccesoDatos.EjecutarSP(cn, tx, "dbo.sp_Auth_RestablecerContrasena",
                     AccesoDatos.Parametro("@Email", email),
@@ -78,7 +78,7 @@ namespace NomiMex.Datos
         /// </summary>
         public void CambiarContrasena(int usuarioId, string contrasenaActual, string nuevaContrasena)
         {
-            AccesoDatos.EjecutarEnTransaccion(delegate(SqlConnection cn, SqlTransaction tx)
+            AccesoDatos.EjecutarEnTransaccion(delegate (SqlConnection cn, SqlTransaction tx)
             {
                 AccesoDatos.EjecutarSP(cn, tx, "dbo.sp_Auth_CambiarContrasena",
                     AccesoDatos.Parametro("@UsuarioId", usuarioId),

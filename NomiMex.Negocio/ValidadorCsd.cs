@@ -1,10 +1,10 @@
+using Org.BouncyCastle.Crypto.Parameters;
+using Org.BouncyCastle.Security;
 using System;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
-using Org.BouncyCastle.Crypto.Parameters;
-using Org.BouncyCastle.Security;
 
 namespace NomiMex.Negocio
 {
@@ -54,7 +54,7 @@ namespace NomiMex.Negocio
                 throw new ExcepcionNegocio("El certificado aún no es vigente (inicia el " + certificado.NotBefore.ToString("dd/MM/yyyy") + ").");
             }
 
-            VerificarLlave(certificado, key, password);
+            AbrirLlave(certificado, key, password);
 
             return new DatosCsd
             {
@@ -64,7 +64,7 @@ namespace NomiMex.Negocio
             };
         }
 
-        private static X509Certificate2 LeerCertificado(byte[] cer)
+        internal static X509Certificate2 LeerCertificado(byte[] cer)
         {
             try
             {
@@ -99,7 +99,8 @@ namespace NomiMex.Negocio
             return resultado;
         }
 
-        private static void VerificarLlave(X509Certificate2 certificado, byte[] key, string password)
+        /// <summary>Descifra la llave privada y comprueba que corresponda al certificado.</summary>
+        internal static RsaPrivateCrtKeyParameters AbrirLlave(X509Certificate2 certificado, byte[] key, string password)
         {
             RsaPrivateCrtKeyParameters llave;
             try
@@ -125,6 +126,7 @@ namespace NomiMex.Negocio
             {
                 throw new ExcepcionNegocio("La llave privada (.key) no corresponde al certificado (.cer).");
             }
+            return llave;
         }
     }
 }

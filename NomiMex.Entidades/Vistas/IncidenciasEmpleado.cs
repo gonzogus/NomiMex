@@ -12,12 +12,16 @@ namespace NomiMex.Entidades.Vistas
         public decimal DiasPrimaDominical { get; set; }
         public decimal DiasAguinaldo { get; set; }
         public decimal DiasPrimaVacacional { get; set; }
+        public decimal DiasVacacionesPeriodo { get; set; }
         public decimal DiasAntiguedad { get; set; }
         public decimal DiasIndemnizacion { get; set; }
         public decimal Bonos { get; set; }
         public decimal Descuentos { get; set; }
 
+        /// <summary>Horas extra capturadas (sin repartir); las fórmulas HORAS_EXTRA_DOBLES/_TRIPLES aplican el límite al doble.</summary>
         public decimal HorasExtraDobles { get; set; }
+
+        /// <summary>Horas capturadas expresamente como triples.</summary>
         public decimal HorasExtraTriples { get; set; }
 
         /// <summary>Cantidad de incidencias activas (incluye las informativas que no modifican el cálculo).</summary>

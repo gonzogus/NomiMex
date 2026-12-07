@@ -54,6 +54,15 @@ namespace NomiMex.Entidades.Vistas
         }
     }
 
+    public class CreditosCalculo
+    {
+        public string TipoInfonavit { get; set; }
+        public decimal MontoInfonavit { get; set; }
+        public int DiasInfonavit { get; set; }
+        public decimal AbonoFonacot { get; set; }
+        public decimal AbonoPrestamos { get; set; }
+    }
+
     /// <summary>
     /// Pre-recibo de un trabajador en un periodo: datos del trabajador, conceptos calculados por la capa de negocio,
     /// incidencias activas, notas de impresión y totales.
@@ -96,12 +105,6 @@ namespace NomiMex.Entidades.Vistas
 
         /// <summary>Verdadero si DiasSemana es un ajuste solo de este periodo y no el valor fijo del contrato.</summary>
         public bool DiasSemanaSoloPeriodo { get; set; }
-
-        /// <summary>Verdadero si la empresa omitió un concepto legal en el periodo: el recibo no se puede timbrar.</summary>
-        public bool BloqueaTimbrado { get; set; }
-
-        /// <summary>Conceptos que la empresa omite en el periodo (clave y descripción).</summary>
-        public List<string> ConceptosOmitidos { get; set; }
         public decimal TotalPercepciones { get; set; }
         public decimal TotalDeducciones { get; set; }
         public decimal NetoPagar { get; set; }
@@ -119,6 +122,15 @@ namespace NomiMex.Entidades.Vistas
 
         /// <summary>Verdadero si el periodo está abierto y el pre-recibo admite incidencias, notas y guardado.</summary>
         public bool EsEditable { get; set; }
+
+        /// <summary>Datos usados para detectar cambios antes de guardar o emitir el recibo.</summary>
+        public IncidenciasEmpleado IncidenciasCalculo { get; set; }
+        public ISet<string> ExclusionesCalculo { get; set; }
+        public CreditosCalculo CreditosCalculo { get; set; }
+        public ParametrosCalculoNomina ReglasCalculo { get; set; }
+        public PeriodoResumen PeriodoCalculo { get; set; }
+        public System.DateTime FechaIngresoCalculo { get; set; }
+        public decimal HorasJornadaCalculo { get; set; }
 
         public List<PreReciboConceptoDTO> Percepciones { get; set; }
         public List<PreReciboConceptoDTO> Deducciones { get; set; }

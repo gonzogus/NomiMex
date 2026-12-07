@@ -1,9 +1,9 @@
-using System;
-using System.Collections.Generic;
 using NomiMex.Datos;
 using NomiMex.Entidades.Catalogos;
 using NomiMex.Entidades.Constantes;
 using NomiMex.Entidades.Vistas;
+using System;
+using System.Collections.Generic;
 
 namespace NomiMex.Negocio
 {
@@ -15,6 +15,7 @@ namespace NomiMex.Negocio
 
         public List<DiaFestivoListado> Listar(int anio, int? empresaId)
         {
+            if (empresaId.HasValue) SesionActual.ExigirEmpresa(empresaId.Value);
             return Ejecutar(() => _dal.Listar(anio, empresaId));
         }
 
@@ -38,6 +39,7 @@ namespace NomiMex.Negocio
                 {
                     throw new ExcepcionNegocio("Seleccione la empresa a la que pertenece el día festivo.");
                 }
+                SesionActual.ExigirEmpresa(empresaId.Value);
                 _prerrequisitos.ExigirEmpresaActiva(empresaId.Value);
             }
             else
@@ -59,7 +61,7 @@ namespace NomiMex.Negocio
         {
             ControlAcceso.Exigir(ModuloSistema.Periodos, AccionSistema.Escribir);
             Validador.SeleccionRequerida(diaFestivoId, "Día festivo");
-            Ejecutar(() => _dal.CambiarEstado(diaFestivoId, activo));
+            Ejecutar(() => _dal.CambiarEstado(diaFestivoId, activo, SesionActual.EmpresaId));
         }
 
         /// <summary>Genera los días de descanso obligatorio de ley (Art. 74 LFT) del año. Devuelve cuántos festivos de ley tiene el año.</summary>

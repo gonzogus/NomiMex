@@ -1,7 +1,7 @@
-using System.Collections.Generic;
-using System.Windows.Forms;
 using NomiMex.Entidades.Catalogos;
 using NomiMex.Entidades.Vistas;
+using System.Collections.Generic;
+using System.Windows.Forms;
 
 namespace NomiMex.Presentacion
 {
@@ -80,19 +80,22 @@ namespace NomiMex.Presentacion
             combo.SelectedIndex = combo.Items.Count > 0 ? indice : -1;
         }
 
-        public static void CargarEstados(ComboBox combo, IEnumerable<CatEntidadFederativa> estados)
+        public static void CargarEstados(ComboBox combo, IEnumerable<CatSatEstado> estados)
         {
-            List<CatEntidadFederativa> lista = new List<CatEntidadFederativa>
+            List<CatSatEstado> lista = new List<CatSatEstado>{
+        new CatSatEstado { Clave = string.Empty, Descripcion = TextoSeleccione, Activo = true }};
+            if (estados != null)
             {
-                new CatEntidadFederativa { CveEntidad = string.Empty, Nombre = TextoSeleccione, Activo = true }
-            };
-            lista.AddRange(estados);
+                lista.AddRange(estados);
+            }
+
             combo.DataSource = null;
-            combo.DisplayMember = "Nombre";
-            combo.ValueMember = "CveEntidad";
+            combo.DisplayMember = nameof(CatSatEstado.Descripcion);
+            combo.ValueMember = nameof(CatSatEstado.Clave);
             combo.DataSource = lista;
             combo.SelectedIndex = 0;
         }
+
 
         public static string Clave(ComboBox combo)
         {

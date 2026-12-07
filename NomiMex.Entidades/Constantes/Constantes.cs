@@ -59,6 +59,8 @@ namespace NomiMex.Entidades.Constantes
         public const string Quincenal = "04";
         public const string Mensual = "05";
         public const string Decenal = "10";
+        /// <summary>Periodos especiales (nómina extraordinaria): los trabajadores se asignan al periodo, no por contrato.</summary>
+        public const string Otra = "99";
     }
 
     /// <summary>Claves SAT (c_OrigenRecurso) que la lógica de negocio necesita conocer.</summary>
@@ -78,6 +80,7 @@ namespace NomiMex.Entidades.Constantes
     public static class CodigoIncidencia
     {
         public const string Falta = "FALTA";
+        public const string HorasExtra = "019";
         public const string HoraExtraDoble = "HE_DOBLE";
         public const string HoraExtraTriple = "HE_TRIPLE";
         public const string PrimaDominical = "PRIMA_DOM";

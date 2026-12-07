@@ -1,11 +1,11 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using NomiMex.Datos;
 using NomiMex.Entidades.Catalogos;
 using NomiMex.Entidades.Constantes;
 using NomiMex.Entidades.Procesos;
 using NomiMex.Entidades.Vistas;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace NomiMex.Negocio
 {
@@ -18,7 +18,7 @@ namespace NomiMex.Negocio
         // Códigos de incidencias legales (CatConcepto 'I') que, además de los que disminuyen días, consume sp_CalcularNomina.
         private static readonly string[] CodigosQueAfectanCalculo =
         {
-            CodigoIncidencia.HoraExtraDoble, CodigoIncidencia.HoraExtraTriple, CodigoIncidencia.PrimaDominical,
+            CodigoIncidencia.HorasExtra, CodigoIncidencia.HoraExtraDoble, CodigoIncidencia.HoraExtraTriple, CodigoIncidencia.PrimaDominical,
             CodigoIncidencia.DiaFestivoLaborado, CodigoIncidencia.Bono, CodigoIncidencia.Descuento
         };
 
@@ -32,6 +32,10 @@ namespace NomiMex.Negocio
             {
                 return new List<IncidenciaListado>();
             }
+            SesionActual.ExigirEmpresaSeleccionada();
+            PeriodoResumen periodo = Ejecutar(() => _periodoDal.ObtenerPorId(periodoId));
+            if (periodo == null) throw new ExcepcionNegocio("El periodo seleccionado ya no existe.");
+            SesionActual.ExigirEmpresa(periodo.EmpresaId);
             return Ejecutar(() => _dal.ListarPorPeriodo(periodoId));
         }
 
@@ -59,6 +63,7 @@ namespace NomiMex.Negocio
                                 DateTime fecha, string observaciones)
         {
             ControlAcceso.Exigir(ModuloSistema.Nomina, AccionSistema.Escribir);
+            int empresaId = SesionActual.ExigirEmpresaSeleccionada();
 
             Validador.SeleccionRequerida(periodoId, "Periodo");
             Validador.SeleccionRequerida(empleadoId, "Empleado");
@@ -66,9 +71,9 @@ namespace NomiMex.Negocio
             {
                 throw new ExcepcionNegocio("Seleccione el tipo de incidencia.");
             }
-            if (cantidad <= 0m)
+            if (cantidad <= 0m || cantidad > 99999999999999.9999m || Math.Round(cantidad, 4) != cantidad)
             {
-                throw new ExcepcionNegocio("La cantidad debe ser mayor a cero.");
+                throw new ExcepcionNegocio("La cantidad debe ser positiva y admitir hasta 14 enteros y cuatro decimales.");
             }
             if (unidad != UnidadIncidencia.Dia && unidad != UnidadIncidencia.Hora && unidad != UnidadIncidencia.Monto)
             {
@@ -89,6 +94,7 @@ namespace NomiMex.Negocio
             {
                 throw new ExcepcionNegocio("El periodo seleccionado ya no existe.");
             }
+            SesionActual.ExigirEmpresa(periodo.EmpresaId);
             if (!PeriodoBLL.PermiteCapturarIncidencias(periodo.Estatus))
             {
                 throw new ExcepcionNegocio("El periodo está en estatus " + periodo.Estatus +
@@ -113,11 +119,12 @@ namespace NomiMex.Negocio
                 ValidarDiaFestivoLaborado(periodo, fecha, cantidad);
             }
 
-            bool empleadoValido = Ejecutar(() => _empleadoDal.ListarElegibles(periodo.EmpresaId, periodo.PeriodicidadPagoId, periodo.FechaFin))
-                .Any(e => e.EmpleadoId == empleadoId);
+            bool empleadoValido = Ejecutar(() => _empleadoDal.EsElegibleEnPeriodo(periodoId, empleadoId));
             if (!empleadoValido)
             {
-                throw new ExcepcionNegocio("El empleado no está activo o no pertenece a la empresa y periodicidad del periodo.");
+                throw new ExcepcionNegocio(periodo.EsEspecial
+                    ? "El empleado no está activo o no está asignado a este periodo especial."
+                    : "El empleado no está activo o no pertenece a la empresa y periodicidad del periodo.");
             }
 
             ProcIncidencia incidencia = new ProcIncidencia
@@ -130,8 +137,7 @@ namespace NomiMex.Negocio
                 FechaIncidencia = fecha.Date,
                 Observaciones = Validador.Opcional(observaciones, "Observaciones", 300)
             };
-            Ejecutar(() => _dal.Insertar(incidencia));
-            Ejecutar(() => _periodoDal.MarcarPrenomina(periodoId));
+            Ejecutar(() => _dal.Insertar(incidencia, empresaId, tipo));
 
             if (!tipo.DisminuyeDias && !CodigosQueAfectanCalculo.Contains(tipo.Codigo))
             {
@@ -143,6 +149,8 @@ namespace NomiMex.Negocio
         public void Cancelar(int periodoId, int incidenciaId)
         {
             ControlAcceso.Exigir(ModuloSistema.Nomina, AccionSistema.Escribir);
+            int empresaId = SesionActual.ExigirEmpresaSeleccionada();
+            Validador.SeleccionRequerida(periodoId, "Periodo");
             Validador.SeleccionRequerida(incidenciaId, "Incidencia");
 
             PeriodoResumen periodo = Ejecutar(() => _periodoDal.ObtenerPorId(periodoId));
@@ -150,9 +158,10 @@ namespace NomiMex.Negocio
             {
                 throw new ExcepcionNegocio("El periodo ya no admite cambios en sus incidencias.");
             }
-            if (!Ejecutar(() => _dal.Cancelar(incidenciaId)))
+            SesionActual.ExigirEmpresa(periodo.EmpresaId);
+            if (!Ejecutar(() => _dal.Cancelar(empresaId, periodoId, incidenciaId)))
             {
-                throw new ExcepcionNegocio("La incidencia ya no está activa.");
+                throw new ExcepcionNegocio("La incidencia ya no está activa o no pertenece a este periodo.");
             }
         }
 

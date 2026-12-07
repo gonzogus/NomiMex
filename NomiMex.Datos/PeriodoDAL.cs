@@ -1,11 +1,11 @@
-using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Data.SqlClient;
 using NomiMex.Entidades.Catalogos;
 using NomiMex.Entidades.Constantes;
 using NomiMex.Entidades.Procesos;
 using NomiMex.Entidades.Vistas;
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.SqlClient;
 
 namespace NomiMex.Datos
 {
@@ -28,6 +28,31 @@ namespace NomiMex.Datos
             "             FROM dbo.DocReciboNomina r WHERE r.PeriodoId = pn.PeriodoId AND r.Estatus <> 'PRERECIBO') tot ";
 
         private const string EstatusAbiertos = "pn.Estatus IN ('CREADO','PRENOMINA') ";
+        private const string ConsultaEjercicioBloqueado =
+            "SELECT EjercicioId, Estatus FROM dbo.CatEjercicioFiscal WITH (UPDLOCK, HOLDLOCK) WHERE Anio = @Anio";
+        private const string ConsultaAsignacionEspecial =
+            "SELECT COUNT(1) FROM dbo.RelEmpresaPeriodicidad rep WITH (UPDLOCK, HOLDLOCK) " +
+            "JOIN dbo.CatSatPeriodicidadPago pp ON pp.PeriodicidadPagoId = rep.PeriodicidadPagoId " +
+            "WHERE rep.EmpresaId = @Empresa AND rep.PeriodicidadPagoId = @Tipo AND rep.Activo = 1 AND pp.Clave = '99'";
+        private const string PeriodoSinCapturas =
+            "p.Estatus = 'CREADO' AND p.IncidenciasInicializadas = 0 " +
+            "AND NOT EXISTS (SELECT 1 FROM dbo.ProcIncidencias i WHERE i.IdPeriodo = p.PeriodoId) " +
+            "AND NOT EXISTS (SELECT 1 FROM dbo.DocReciboNomina r WHERE r.PeriodoId = p.PeriodoId) " +
+            "AND NOT EXISTS (SELECT 1 FROM dbo.ProcDiasSemanaPeriodo ds WHERE ds.PeriodoId = p.PeriodoId) " +
+            "AND NOT EXISTS (SELECT 1 FROM dbo.RelEmpleadoConceptoExcluido x WHERE x.PeriodoId = p.PeriodoId) ";
+        private const string AlcanceFestivos =
+            "(@Empresa IS NULL OR p.EmpresaId = @Empresa) AND (@Ejercicio IS NULL OR p.EjercicioId = @Ejercicio) " +
+            "AND (@Tipo IS NULL OR p.PeriodicidadPagoId = @Tipo) ";
+        private const string EliminarFestivosSinCapturas =
+            "DELETE rf FROM dbo.RelPeriodoDiaFestivo rf " +
+            "JOIN dbo.ProcPeriodoNomina p WITH (UPDLOCK, HOLDLOCK) ON p.PeriodoId = rf.PeriodoId " +
+            "WHERE " + AlcanceFestivos + "AND " + PeriodoSinCapturas;
+        private const string InsertarFestivosSinCapturas =
+            "INSERT dbo.RelPeriodoDiaFestivo (PeriodoId, DiaFestivoId) " +
+            "SELECT p.PeriodoId, f.DiaFestivoId FROM dbo.ProcPeriodoNomina p WITH (UPDLOCK, HOLDLOCK) " +
+            "JOIN dbo.CatDiaFestivo f ON f.Activo = 1 AND f.Fecha BETWEEN p.FechaInicio AND p.FechaFin " +
+            "AND (f.EmpresaId IS NULL OR f.EmpresaId = p.EmpresaId) " +
+            "WHERE " + AlcanceFestivos + "AND " + PeriodoSinCapturas;
 
         public List<PeriodoResumen> ListarPorEmpresa(int empresaId)
         {
@@ -150,14 +175,14 @@ namespace NomiMex.Datos
 
         /// <summary>
         /// Guarda el calendario anual generado en una sola transacción: crea el ejercicio si no existe, inserta los periodos
-        /// nuevos, actualiza los que siguen abiertos y vincula los días festivos. Los periodos ya calculados no se modifican.
+        /// nuevos y actualiza y vincula festivos solo en periodos creados sin capturas ni recibos.
         /// </summary>
         public ResultadoGeneracionPeriodos GuardarCalendario(int empresaId, int tipoPeriodoId, int anio, IList<ProcPeriodoNomina> periodos)
         {
-            return AccesoDatos.EjecutarEnTransaccion<ResultadoGeneracionPeriodos>(delegate(SqlConnection cn, SqlTransaction tx)
+            return AccesoDatos.EjecutarEnTransaccion<ResultadoGeneracionPeriodos>(delegate (SqlConnection cn, SqlTransaction tx)
             {
                 DataTable ejercicio = AccesoDatos.Consultar(cn, tx,
-                    "SELECT EjercicioId, Estatus FROM dbo.CatEjercicioFiscal WITH (UPDLOCK, HOLDLOCK) WHERE Anio = @Anio",
+                    ConsultaEjercicioBloqueado,
                     AccesoDatos.Parametro("@Anio", anio));
 
                 int ejercicioId;
@@ -180,8 +205,9 @@ namespace NomiMex.Datos
                 foreach (ProcPeriodoNomina p in periodos)
                 {
                     DataTable existente = AccesoDatos.Consultar(cn, tx,
-                        "SELECT PeriodoId, Estatus FROM dbo.ProcPeriodoNomina WITH (UPDLOCK, HOLDLOCK) " +
-                        "WHERE EmpresaId = @Empresa AND EjercicioId = @Ejercicio AND PeriodicidadPagoId = @Tipo AND NumeroPeriodo = @Numero",
+                        "SELECT p.PeriodoId, CASE WHEN " + PeriodoSinCapturas + "THEN 1 ELSE 0 END AS SePuedeActualizar " +
+                        "FROM dbo.ProcPeriodoNomina p WITH (UPDLOCK, HOLDLOCK) " +
+                        "WHERE p.EmpresaId = @Empresa AND p.EjercicioId = @Ejercicio AND p.PeriodicidadPagoId = @Tipo AND p.NumeroPeriodo = @Numero",
                         AccesoDatos.Parametro("@Empresa", empresaId),
                         AccesoDatos.Parametro("@Ejercicio", ejercicioId),
                         AccesoDatos.Parametro("@Tipo", tipoPeriodoId),
@@ -196,8 +222,7 @@ namespace NomiMex.Datos
                             ParametrosPeriodo(empresaId, ejercicioId, tipoPeriodoId, p));
                         resultado.Creados++;
                     }
-                    else if (Fila.Obtener<string>(existente.Rows[0], "Estatus") == EstatusPeriodo.Creado ||
-                             Fila.Obtener<string>(existente.Rows[0], "Estatus") == EstatusPeriodo.Prenomina)
+                    else if (Fila.Obtener<int>(existente.Rows[0], "SePuedeActualizar") == 1)
                     {
                         AccesoDatos.EjecutarComando(cn, tx,
                             "UPDATE dbo.ProcPeriodoNomina SET FechaInicio = @Inicio, FechaFin = @Fin, FechaPago = @Pago, DiasPeriodo = @Dias, " +
@@ -212,10 +237,7 @@ namespace NomiMex.Datos
                     }
                 }
 
-                AccesoDatos.EjecutarSP(cn, tx, "dbo.sp_VincularFestivosPeriodos",
-                    AccesoDatos.Parametro("@EmpresaId", empresaId),
-                    AccesoDatos.Parametro("@EjercicioId", ejercicioId),
-                    AccesoDatos.Parametro("@PeriodicidadPagoId", tipoPeriodoId));
+                VincularFestivosSinCapturas(cn, tx, empresaId, ejercicioId, tipoPeriodoId);
 
                 resultado.FestivosVinculados = Convert.ToInt32(AccesoDatos.Escalar(cn, tx,
                     "SELECT COUNT(1) FROM dbo.RelPeriodoDiaFestivo rf INNER JOIN dbo.ProcPeriodoNomina pn ON pn.PeriodoId = rf.PeriodoId " +
@@ -225,6 +247,18 @@ namespace NomiMex.Datos
                     AccesoDatos.Parametro("@Tipo", tipoPeriodoId)));
                 return resultado;
             });
+        }
+
+        internal static void VincularFestivosSinCapturas(SqlConnection cn, SqlTransaction tx, int? empresaId, int? ejercicioId, int? tipoPeriodoId)
+        {
+            AccesoDatos.EjecutarComando(cn, tx,
+                EliminarFestivosSinCapturas,
+                AccesoDatos.ParametroEntero("@Empresa", empresaId), AccesoDatos.ParametroEntero("@Ejercicio", ejercicioId),
+                AccesoDatos.ParametroEntero("@Tipo", tipoPeriodoId));
+            AccesoDatos.EjecutarComando(cn, tx,
+                InsertarFestivosSinCapturas,
+                AccesoDatos.ParametroEntero("@Empresa", empresaId), AccesoDatos.ParametroEntero("@Ejercicio", ejercicioId),
+                AccesoDatos.ParametroEntero("@Tipo", tipoPeriodoId));
         }
 
         private static SqlParameter[] ParametrosPeriodo(int empresaId, int ejercicioId, int tipoPeriodoId, ProcPeriodoNomina p)
@@ -316,5 +350,299 @@ namespace NomiMex.Datos
                 }
             }
         }
+
+
+        public int ObtenerEjercicioIdPorAnio(int anio)
+        {
+            object r = AccesoDatos.Escalar(
+                "SELECT TOP (1) EjercicioId FROM dbo.CatEjercicioFiscal WHERE Anio = @Anio",
+                AccesoDatos.Parametro("@Anio", anio));
+
+            if (r == null)
+            {
+                throw new ExcepcionDatos("No existe el ejercicio fiscal " + anio + " en CatEjercicioFiscal.", 0, true, null);
+            }
+
+            return Convert.ToInt32(r);
+        }
+
+        /// <summary>Id de la periodicidad SAT 99, la de los periodos especiales o extraordinarios.</summary>
+        public int ObtenerPeriodicidadEspecialId()
+        {
+            object r = AccesoDatos.Escalar("SELECT TOP (1) PeriodicidadPagoId FROM dbo.CatSatPeriodicidadPago WHERE Clave = N'99'");
+            if (r == null || r == DBNull.Value)
+            {
+                throw new ExcepcionDatos("El catálogo de periodicidades no tiene la clave 99 (Otra periodicidad).", 0, true, null);
+            }
+            return Convert.ToInt32(r);
+        }
+
+        public int ObtenerSiguienteNumeroPeriodo99(int empresaId, int ejercicioId)
+        {
+            object r = AccesoDatos.Escalar(
+                "SELECT ISNULL(MAX(pn.NumeroPeriodo), 0) + 1 " +
+                "FROM dbo.ProcPeriodoNomina pn " +
+                "INNER JOIN dbo.CatSatPeriodicidadPago per ON per.PeriodicidadPagoId = pn.PeriodicidadPagoId " +
+                "WHERE pn.EmpresaId = @Empresa AND pn.EjercicioId = @Ejercicio AND per.Clave = '99'",
+                AccesoDatos.Parametro("@Empresa", empresaId),
+                AccesoDatos.Parametro("@Ejercicio", ejercicioId));
+
+            return r == null ? 1 : Convert.ToInt32(r);
+        }
+
+        public int CrearPeriodoEspecial(
+            int empresaId,
+            int periodicidadPagoId,
+            int anio,
+            int numeroPeriodo,
+            DateTime fechaInicio,
+            DateTime fechaFin,
+            DateTime fechaPago,
+            decimal diasPeriodo,
+            byte? diaDescanso,
+            bool calculaSeptimoDia)
+        {
+            return AccesoDatos.EjecutarEnTransaccion<int>(delegate (SqlConnection cn, SqlTransaction tx)
+            {
+                DataTable ejercicio = AccesoDatos.Consultar(cn, tx,
+                    ConsultaEjercicioBloqueado,
+                    AccesoDatos.Parametro("@Anio", anio));
+                if (ejercicio.Rows.Count == 0)
+                {
+                    throw new ExcepcionDatos("No existe el ejercicio fiscal " + anio + ".", 0, true, null);
+                }
+                if (Fila.Obtener<string>(ejercicio.Rows[0], "Estatus") != "ABIERTO")
+                {
+                    throw new ExcepcionDatos("El ejercicio fiscal " + anio + " está cerrado.", 0, true, null);
+                }
+
+                int asignada = Convert.ToInt32(AccesoDatos.Escalar(cn, tx, ConsultaAsignacionEspecial,
+                    AccesoDatos.Parametro("@Empresa", empresaId),
+                    AccesoDatos.Parametro("@Tipo", periodicidadPagoId)));
+                if (asignada != 1)
+                {
+                    throw new ExcepcionDatos("La periodicidad SAT 99 ya no está activa o asignada a la empresa.", 0, true, null);
+                }
+
+                int ejercicioId = Fila.Obtener<int>(ejercicio.Rows[0], "EjercicioId");
+
+                object objExiste = AccesoDatos.Escalar(
+                    cn, tx,
+                    "SELECT COUNT(1) FROM dbo.ProcPeriodoNomina " +
+                    "WHERE EmpresaId = @Empresa AND EjercicioId = @Ejercicio AND PeriodicidadPagoId = @Tipo AND NumeroPeriodo = @Numero",
+                    AccesoDatos.Parametro("@Empresa", empresaId),
+                    AccesoDatos.Parametro("@Ejercicio", ejercicioId),
+                    AccesoDatos.Parametro("@Tipo", periodicidadPagoId),
+                    AccesoDatos.Parametro("@Numero", numeroPeriodo));
+
+                if (Convert.ToInt32(objExiste) > 0)
+                {
+                    throw new ExcepcionDatos(
+                        "Ya existe el periodo #" + numeroPeriodo + " para la periodicidad seleccionada en el ejercicio " + anio + ".",
+                        0, true, null);
+                }
+
+                bool esInicioMes = fechaInicio.Day == 1 || fechaInicio.Month != fechaFin.Month;
+                bool esFinMes = fechaFin.Day == DateTime.DaysInMonth(fechaFin.Year, fechaFin.Month) || fechaInicio.Month != fechaFin.Month;
+
+                string sqlInsert =
+                                 "INSERT INTO dbo.ProcPeriodoNomina " +
+                                 "(EmpresaId, EjercicioId, PeriodicidadPagoId, NumeroPeriodo, FechaInicio, FechaFin, FechaPago, " +
+                                 "FechaFinalPago, DiasPeriodo, EsInicioMes, EsFinMes, DiaDescanso, CalculaSeptimoDia, Estatus) " +
+                                 "VALUES (@Empresa, @Ejercicio, @Tipo, @Numero, @Inicio, @Fin, @Pago, " +
+                                 "@Pago, @Dias, @IniciaMes, @FinMes, @Descanso, @Septimo, 'CREADO'); " +
+                                 "SELECT CAST(SCOPE_IDENTITY() AS INT);";
+
+                object nuevoId = AccesoDatos.Escalar(
+                    cn, tx, sqlInsert,
+                    AccesoDatos.Parametro("@Empresa", empresaId),
+                    AccesoDatos.Parametro("@Ejercicio", ejercicioId),
+                    AccesoDatos.Parametro("@Tipo", periodicidadPagoId),
+                    AccesoDatos.Parametro("@Numero", numeroPeriodo),
+                    AccesoDatos.Parametro("@Inicio", fechaInicio.Date),
+                    AccesoDatos.Parametro("@Fin", fechaFin.Date),
+                    AccesoDatos.Parametro("@Pago", fechaPago.Date),
+                    AccesoDatos.ParametroDecimal("@Dias", diasPeriodo, 5, 2),
+                    AccesoDatos.Parametro("@IniciaMes", esInicioMes),
+                    AccesoDatos.Parametro("@FinMes", esFinMes),
+                    AccesoDatos.Parametro("@Descanso", diaDescanso.HasValue ? (object)diaDescanso.Value : null),
+                    AccesoDatos.Parametro("@Septimo", calculaSeptimoDia));
+
+                VincularFestivosSinCapturas(cn, tx, empresaId, ejercicioId, periodicidadPagoId);
+                return Convert.ToInt32(nuevoId);
+            });
+        }
+
+
+        public DataTable ListarEmpleadosParaPeriodoEspecial(int empresaId, int periodoId)
+        {
+            return AccesoDatos.Consultar(
+                "SELECT e.EmpleadoId, e.NumeroEmpleado, " +
+                "       LTRIM(RTRIM(e.ApellidoPaterno + ' ' + ISNULL(e.ApellidoMaterno, '') + ' ' + e.Nombres)) AS NombreCompleto, " +
+                "       ISNULL(p.Descripcion, '') AS Puesto, " +
+                "       ISNULL(imss.SalarioDiario, 0) AS SalarioDiario, " +
+                "       CASE WHEN EXISTS (SELECT 1 FROM dbo.DocReciboNomina r WHERE r.PeriodoId = @PeriodoId AND r.EmpleadoId = e.EmpleadoId AND r.Estatus <> 'CANCELADO') " +
+                "            THEN CAST(1 AS BIT) ELSE CAST(0 AS BIT) END AS YaAsignado " +
+                "FROM dbo.CatEmpleado e " +
+                "LEFT JOIN dbo.DocContratoEmpleado c ON c.EmpleadoId = e.EmpleadoId AND c.Activo = 1 " +
+                "LEFT JOIN dbo.CatPuesto p ON p.PuestoId = c.PuestoId " +
+                "LEFT JOIN dbo.CatEmpleadoDatosIMSS imss ON imss.EmpleadoId = e.EmpleadoId " +
+                "WHERE e.EmpresaId = @EmpresaId AND e.Estatus = 'ACTIVO' " +
+                "ORDER BY e.NumeroEmpleado, e.ApellidoPaterno, e.Nombres",
+                AccesoDatos.Parametro("@EmpresaId", empresaId),
+                AccesoDatos.Parametro("@PeriodoId", periodoId));
+        }
+
+        /// <summary>
+        /// Solo se asigna a quien la nómina podrá calcular: activo, de la empresa del periodo, con datos IMSS y ya ingresado
+        /// a la fecha final. Así un trabajador asignado siempre aparece en la prenómina.
+        /// </summary>
+        private static void ExigirEmpleadoAsignable(SqlConnection cn, SqlTransaction tx, int periodoId, int empleadoId)
+        {
+            DataTable t = AccesoDatos.Consultar(
+                cn, tx,
+                "SELECT LTRIM(RTRIM(e.ApellidoPaterno + ' ' + ISNULL(e.ApellidoMaterno, '') + ' ' + e.Nombres)) AS Nombre, e.Estatus, " +
+                "       CASE WHEN e.EmpresaId = pn.EmpresaId THEN 1 ELSE 0 END AS MismaEmpresa, " +
+                "       CASE WHEN e.FechaIngreso <= pn.FechaFin THEN 1 ELSE 0 END AS YaIngreso, " +
+                "       CASE WHEN d.EmpleadoId IS NULL THEN 0 ELSE 1 END AS TieneIMSS " +
+                "FROM dbo.ProcPeriodoNomina pn " +
+                "INNER JOIN dbo.CatEmpleado e ON e.EmpleadoId = @EmpleadoId " +
+                "LEFT JOIN dbo.CatEmpleadoDatosIMSS d ON d.EmpleadoId = e.EmpleadoId " +
+                "WHERE pn.PeriodoId = @PeriodoId",
+                AccesoDatos.Parametro("@PeriodoId", periodoId),
+                AccesoDatos.Parametro("@EmpleadoId", empleadoId));
+
+            if (t.Rows.Count == 0 || Fila.Obtener<int>(t.Rows[0], "MismaEmpresa") == 0)
+            {
+                throw new ExcepcionDatos("Uno de los empleados seleccionados no pertenece a la empresa del periodo.", 0, true, null);
+            }
+
+            string nombre = Fila.Obtener<string>(t.Rows[0], "Nombre");
+            if (Fila.Obtener<string>(t.Rows[0], "Estatus") != EstatusEmpleado.Activo)
+            {
+                throw new ExcepcionDatos("No se puede asignar a " + nombre + ": el empleado no está activo.", 0, true, null);
+            }
+            if (Fila.Obtener<int>(t.Rows[0], "TieneIMSS") == 0)
+            {
+                throw new ExcepcionDatos("No se puede asignar a " + nombre + ": capture primero sus datos IMSS (salario diario, SDI y SBC) " +
+                                         "en el catálogo de empleados.", 0, true, null);
+            }
+            if (Fila.Obtener<int>(t.Rows[0], "YaIngreso") == 0)
+            {
+                throw new ExcepcionDatos("No se puede asignar a " + nombre + ": su fecha de ingreso es posterior al fin del periodo.", 0, true, null);
+            }
+        }
+
+        /// <summary>
+        /// Asigna al trabajador al periodo especial con un recibo provisional en ceros (no paga días de sueldo: solo lo que
+        /// después se capture). Devuelve false si ya estaba asignado.
+        /// </summary>
+        private static bool AsignarEmpleado(SqlConnection cn, SqlTransaction tx, int periodoId, int empleadoId)
+        {
+            object existe = AccesoDatos.Escalar(
+                cn, tx,
+                "SELECT COUNT(1) FROM dbo.DocReciboNomina WHERE PeriodoId = @PeriodoId AND EmpleadoId = @EmpleadoId AND Estatus <> 'CANCELADO'",
+                AccesoDatos.Parametro("@PeriodoId", periodoId),
+                AccesoDatos.Parametro("@EmpleadoId", empleadoId));
+            if (Convert.ToInt32(existe) > 0)
+            {
+                return false;
+            }
+
+            ExigirEmpleadoAsignable(cn, tx, periodoId, empleadoId);
+
+            AccesoDatos.EjecutarComando(
+                cn, tx,
+                "INSERT INTO dbo.DocReciboNomina " +
+                "(PeriodoId, EmpleadoId, TipoNomina, SnapshotDiasPagados, SnapshotSalarioDiario, SnapshotSBC, " +
+                " TotalPercepciones, TotalGravado, TotalExento, TotalOtrosPagos, TotalDeducciones, NetoPagar, Estatus) " +
+                "SELECT @PeriodoId, d.EmpleadoId, 'E', 0, ISNULL(d.SalarioDiario, 0), ISNULL(d.SBC, 0), 0, 0, 0, 0, 0, 0, 'PRERECIBO' " +
+                "FROM dbo.CatEmpleadoDatosIMSS d WHERE d.EmpleadoId = @EmpleadoId",
+                AccesoDatos.Parametro("@PeriodoId", periodoId),
+                AccesoDatos.Parametro("@EmpleadoId", empleadoId));
+            return true;
+        }
+
+        private static void MarcarPrenominaSiCreado(SqlConnection cn, SqlTransaction tx, int periodoId)
+        {
+            AccesoDatos.EjecutarComando(
+                cn, tx,
+                "UPDATE dbo.ProcPeriodoNomina SET Estatus = 'PRENOMINA' WHERE PeriodoId = @PeriodoId AND Estatus = 'CREADO'",
+                AccesoDatos.Parametro("@PeriodoId", periodoId));
+        }
+
+        /// <summary>
+        /// Para los módulos que envían un concepto a un periodo (vacaciones, aguinaldo): si el periodo es especial (SAT 99) y
+        /// el trabajador aún no está asignado, lo asigna en la misma transacción para que el concepto sí se pague. En un
+        /// periodo ordinario no hace nada.
+        /// </summary>
+        internal static void AsignarSiPeriodoEspecial(SqlConnection cn, SqlTransaction tx, int periodoId, int empleadoId)
+        {
+            DataTable t = AccesoDatos.Consultar(
+                cn, tx,
+                "SELECT pn.Estatus, pp.Clave FROM dbo.ProcPeriodoNomina pn WITH (UPDLOCK, HOLDLOCK) " +
+                "INNER JOIN dbo.CatSatPeriodicidadPago pp ON pp.PeriodicidadPagoId = pn.PeriodicidadPagoId " +
+                "WHERE pn.PeriodoId = @PeriodoId",
+                AccesoDatos.Parametro("@PeriodoId", periodoId));
+            if (t.Rows.Count == 0 || Fila.Obtener<string>(t.Rows[0], "Clave") != ClavePeriodicidad.Otra)
+            {
+                return;
+            }
+
+            string estatus = Fila.Obtener<string>(t.Rows[0], "Estatus");
+            if (estatus != EstatusPeriodo.Creado && estatus != EstatusPeriodo.Prenomina)
+            {
+                throw new ExcepcionDatos("El periodo especial ya no está abierto: no admite más conceptos ni trabajadores.", 0, true, null);
+            }
+            if (AsignarEmpleado(cn, tx, periodoId, empleadoId))
+            {
+                MarcarPrenominaSiCreado(cn, tx, periodoId);
+            }
+        }
+
+        public int AsignarEmpleadosAPeriodoEspecial(int periodoId, int empresaId, IList<int> empleadoIds)
+        {
+            return AccesoDatos.EjecutarEnTransaccion<int>(delegate (SqlConnection cn, SqlTransaction tx)
+            {
+                DataTable dtPeriodo = AccesoDatos.Consultar(
+                    cn, tx,
+                    "SELECT p.PeriodoId, p.Estatus, pp.Clave FROM dbo.ProcPeriodoNomina p WITH (UPDLOCK, HOLDLOCK) " +
+                    "JOIN dbo.CatSatPeriodicidadPago pp ON pp.PeriodicidadPagoId = p.PeriodicidadPagoId " +
+                    "WHERE p.PeriodoId = @PeriodoId AND p.EmpresaId = @Empresa",
+                    AccesoDatos.Parametro("@PeriodoId", periodoId), AccesoDatos.Parametro("@Empresa", empresaId));
+
+                if (dtPeriodo.Rows.Count == 0)
+                {
+                    throw new ExcepcionDatos("El periodo no existe o no pertenece a la empresa seleccionada.", 0, true, null);
+                }
+
+                if (Fila.Obtener<string>(dtPeriodo.Rows[0], "Clave") != ClavePeriodicidad.Otra)
+                    throw new ExcepcionDatos("Solo se pueden asignar empleados a periodos especiales.", 0, true, null);
+                string estatusPeriodo = Fila.Obtener<string>(dtPeriodo.Rows[0], "Estatus");
+                if (estatusPeriodo != EstatusPeriodo.Creado && estatusPeriodo != EstatusPeriodo.Prenomina)
+                {
+                    throw new ExcepcionDatos("Solo se pueden agregar empleados a periodos abiertos (CREADO o PRENOMINA).", 0, true, null);
+                }
+
+                int agregados = 0;
+                foreach (int empleadoId in empleadoIds)
+                {
+                    if (empleadoId > 0 && AsignarEmpleado(cn, tx, periodoId, empleadoId))
+                    {
+                        agregados++;
+                    }
+                }
+
+                if (agregados > 0 && estatusPeriodo == EstatusPeriodo.Creado)
+                {
+                    MarcarPrenominaSiCreado(cn, tx, periodoId);
+                }
+
+                return agregados;
+            });
+        }
+
+
+
     }
 }

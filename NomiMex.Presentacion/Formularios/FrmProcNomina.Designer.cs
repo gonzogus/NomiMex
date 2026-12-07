@@ -1,4 +1,4 @@
-namespace NomiMex.Presentacion.Formularios
+﻿namespace NomiMex.Presentacion.Formularios
 {
     partial class FrmProcNomina
     {
@@ -31,51 +31,53 @@ namespace NomiMex.Presentacion.Formularios
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle11 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle12 = new System.Windows.Forms.DataGridViewCellStyle();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FrmProcNomina));
-            this.pnlEncabezado = new System.Windows.Forms.Panel();
-            this.lblSubtitulo = new System.Windows.Forms.Label();
-            this.lblTitulo = new System.Windows.Forms.Label();
+            this.PnlEncabezado = new System.Windows.Forms.Panel();
+            this.ChkVerImpuestos = new System.Windows.Forms.CheckBox();
+            this.LblSubtitulo = new System.Windows.Forms.Label();
+            this.LblTitulo = new System.Windows.Forms.Label();
             this.splitPrincipal = new System.Windows.Forms.SplitContainer();
             this.splitIzquierdo = new System.Windows.Forms.SplitContainer();
             this.tlpParteA = new System.Windows.Forms.TableLayoutPanel();
             this.tlpIzquierdaA = new System.Windows.Forms.TableLayoutPanel();
-            this.grpEmpresa = new System.Windows.Forms.GroupBox();
+            this.GrpEmpresa = new System.Windows.Forms.GroupBox();
             this.tlpEmpresa = new System.Windows.Forms.TableLayoutPanel();
-            this.lblEmpresa = new System.Windows.Forms.Label();
-            this.cmbEmpresa = new System.Windows.Forms.ComboBox();
-            this.lblRFCTitulo = new System.Windows.Forms.Label();
-            this.lblRFC = new System.Windows.Forms.Label();
-            this.lblRegistroPatronalTitulo = new System.Windows.Forms.Label();
-            this.lblRegistroPatronal = new System.Windows.Forms.Label();
-            this.lblPeriodicidad = new System.Windows.Forms.Label();
-            this.cmbPeriodicidad = new System.Windows.Forms.ComboBox();
-            this.grpPeriodoCalculo = new System.Windows.Forms.GroupBox();
+            this.LblEmpresa = new System.Windows.Forms.Label();
+            this.LblEmpresaActual = new System.Windows.Forms.Label();
+            this.LblRFCTitulo = new System.Windows.Forms.Label();
+            this.LblRFC = new System.Windows.Forms.Label();
+            this.LblRegistroPatronalTitulo = new System.Windows.Forms.Label();
+            this.LblRegistroPatronal = new System.Windows.Forms.Label();
+            this.LblPeriodicidad = new System.Windows.Forms.Label();
+            this.CmbPeriodicidad = new System.Windows.Forms.ComboBox();
+            this.GrpPeriodoCalculo = new System.Windows.Forms.GroupBox();
             this.tlpPeriodoCalculo = new System.Windows.Forms.TableLayoutPanel();
-            this.lblNumeroPeriodo = new System.Windows.Forms.Label();
-            this.txtNumeroPeriodo = new System.Windows.Forms.TextBox();
-            this.lblEjercicio = new System.Windows.Forms.Label();
-            this.txtEjercicio = new System.Windows.Forms.TextBox();
-            this.lblFechaInicio = new System.Windows.Forms.Label();
-            this.txtFechaInicio = new System.Windows.Forms.TextBox();
-            this.lblFechaFin = new System.Windows.Forms.Label();
-            this.txtFechaFin = new System.Windows.Forms.TextBox();
-            this.lblFechaPago = new System.Windows.Forms.Label();
-            this.txtFechaPago = new System.Windows.Forms.TextBox();
-            this.lblEstatusPeriodo = new System.Windows.Forms.Label();
-            this.txtEstatusPeriodo = new System.Windows.Forms.TextBox();
-            this.lblDiaDescanso = new System.Windows.Forms.Label();
-            this.txtDiaDescanso = new System.Windows.Forms.TextBox();
-            this.chkCalculaSeptimo = new System.Windows.Forms.CheckBox();
-            this.lblFestivos = new System.Windows.Forms.Label();
-            this.txtFestivos = new System.Windows.Forms.TextBox();
-            this.grpPeriodosFiscal = new System.Windows.Forms.GroupBox();
-            this.dgvPeriodosFiscal = new System.Windows.Forms.DataGridView();
+            this.LblNumeroPeriodo = new System.Windows.Forms.Label();
+            this.TxtNumeroPeriodo = new System.Windows.Forms.TextBox();
+            this.LblEjercicio = new System.Windows.Forms.Label();
+            this.TxtEjercicio = new System.Windows.Forms.TextBox();
+            this.LblFechaInicio = new System.Windows.Forms.Label();
+            this.TxtFechaInicio = new System.Windows.Forms.TextBox();
+            this.LblFechaFin = new System.Windows.Forms.Label();
+            this.TxtFechaFin = new System.Windows.Forms.TextBox();
+            this.LblFechaPago = new System.Windows.Forms.Label();
+            this.TxtFechaPago = new System.Windows.Forms.TextBox();
+            this.LblEstatusPeriodo = new System.Windows.Forms.Label();
+            this.TxtEstatusPeriodo = new System.Windows.Forms.TextBox();
+            this.LblDiaDescanso = new System.Windows.Forms.Label();
+            this.TxtDiaDescanso = new System.Windows.Forms.TextBox();
+            this.ChkCalculaSeptimo = new System.Windows.Forms.CheckBox();
+            this.LblFestivos = new System.Windows.Forms.Label();
+            this.TxtFestivos = new System.Windows.Forms.TextBox();
+            this.GrpPeriodosFiscal = new System.Windows.Forms.GroupBox();
+            this.DgvPeriodosFiscal = new System.Windows.Forms.DataGridView();
             this.colPeriodoNumero = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colPeriodoInicio = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colPeriodoFin = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colPeriodoEstatus = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.lblAvisoPeriodo = new System.Windows.Forms.Label();
-            this.grpTrabajadores = new System.Windows.Forms.GroupBox();
-            this.dgvEmpleadosPeriodo = new System.Windows.Forms.DataGridView();
+            this.BtnAgregarPeriodo = new System.Windows.Forms.Button();
+            this.LblAvisoPeriodo = new System.Windows.Forms.Label();
+            this.GrpTrabajadores = new System.Windows.Forms.GroupBox();
+            this.DgvEmpleadosPeriodo = new System.Windows.Forms.DataGridView();
             this.colEmpNumero = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colEmpNombre = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colEmpPuesto = new System.Windows.Forms.DataGridViewTextBoxColumn();
@@ -84,31 +86,58 @@ namespace NomiMex.Presentacion.Formularios
             this.colEmpDeducciones = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colEmpNeto = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colEmpEstatus = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.bsEmpleadosPeriodo = new System.Windows.Forms.BindingSource(this.components);
+            this.BsEmpleadosPeriodo = new System.Windows.Forms.BindingSource(this.components);
+            this.BtnAgregarEmpleadoPeriodo = new System.Windows.Forms.Button();
             this.tlpRecibo = new System.Windows.Forms.TableLayoutPanel();
-            this.grpTrabajador = new System.Windows.Forms.GroupBox();
+            this.GrpTrabajador = new System.Windows.Forms.GroupBox();
             this.tlpTrabajador = new System.Windows.Forms.TableLayoutPanel();
-            this.lblNombreTitulo = new System.Windows.Forms.Label();
-            this.lblNombreTrabajador = new System.Windows.Forms.Label();
-            this.lblNumeroEmpleadoTitulo = new System.Windows.Forms.Label();
-            this.lblNumeroEmpleado = new System.Windows.Forms.Label();
-            this.lblRFCTrabajadorTitulo = new System.Windows.Forms.Label();
-            this.lblRFCTrabajador = new System.Windows.Forms.Label();
-            this.lblCURPTitulo = new System.Windows.Forms.Label();
-            this.lblCURP = new System.Windows.Forms.Label();
-            this.lblNSSTitulo = new System.Windows.Forms.Label();
-            this.lblNSS = new System.Windows.Forms.Label();
-            this.lblPuestoTitulo = new System.Windows.Forms.Label();
-            this.lblPuestoDepartamento = new System.Windows.Forms.Label();
-            this.lblSalarioDiarioTitulo = new System.Windows.Forms.Label();
-            this.lblSalarioDiario = new System.Windows.Forms.Label();
-            this.lblSBCTitulo = new System.Windows.Forms.Label();
-            this.lblSBC = new System.Windows.Forms.Label();
-            this.lblDiasPagadosTitulo = new System.Windows.Forms.Label();
-            this.lblDiasPagados = new System.Windows.Forms.Label();
+            this.LblNombreTitulo = new System.Windows.Forms.Label();
+            this.LblNombreTrabajador = new System.Windows.Forms.Label();
+            this.LblNumeroEmpleadoTitulo = new System.Windows.Forms.Label();
+            this.LblNumeroEmpleado = new System.Windows.Forms.Label();
+            this.LblRFCTrabajadorTitulo = new System.Windows.Forms.Label();
+            this.LblRFCTrabajador = new System.Windows.Forms.Label();
+            this.LblCURPTitulo = new System.Windows.Forms.Label();
+            this.LblCURP = new System.Windows.Forms.Label();
+            this.LblNSSTitulo = new System.Windows.Forms.Label();
+            this.LblNSS = new System.Windows.Forms.Label();
+            this.LblPuestoTitulo = new System.Windows.Forms.Label();
+            this.LblPuestoDepartamento = new System.Windows.Forms.Label();
+            this.LblSalarioDiarioTitulo = new System.Windows.Forms.Label();
+            this.LblSalarioDiario = new System.Windows.Forms.Label();
+            this.LblSBCTitulo = new System.Windows.Forms.Label();
+            this.LblSBC = new System.Windows.Forms.Label();
+            this.LblDiasPagadosTitulo = new System.Windows.Forms.Label();
+            this.LblDiasPagados = new System.Windows.Forms.Label();
             this.tlpCuerpo = new System.Windows.Forms.TableLayoutPanel();
-            this.grpPercepciones = new System.Windows.Forms.GroupBox();
-            this.dgvPercepciones = new System.Windows.Forms.DataGridView();
+            this.GrpPercepciones = new System.Windows.Forms.GroupBox();
+            this.DgvPercepciones = new System.Windows.Forms.DataGridView();
+            this.CmsMenuRecibo = new System.Windows.Forms.ContextMenuStrip(this.components);
+            this.mnuAgregarIncidencia = new System.Windows.Forms.ToolStripMenuItem();
+            this.mnuEditarDiasSemana = new System.Windows.Forms.ToolStripMenuItem();
+            this.mnuQuitarConcepto = new System.Windows.Forms.ToolStripMenuItem();
+            this.mnuRestaurarBase = new System.Windows.Forms.ToolStripMenuItem();
+            this.BtnAgregarPercepcion = new System.Windows.Forms.Button();
+            this.GrpDeducciones = new System.Windows.Forms.GroupBox();
+            this.DgvDeducciones = new System.Windows.Forms.DataGridView();
+            this.BtnAgregarDeduccion = new System.Windows.Forms.Button();
+            this.tlpPie = new System.Windows.Forms.TableLayoutPanel();
+            this.PnlNotas = new System.Windows.Forms.Panel();
+            this.TxtNotasRecibo = new System.Windows.Forms.TextBox();
+            this.LblNotasRecibo = new System.Windows.Forms.Label();
+            this.tlpTotales = new System.Windows.Forms.TableLayoutPanel();
+            this.LblTotalPercepcionesTitulo = new System.Windows.Forms.Label();
+            this.LblTotalPercepciones = new System.Windows.Forms.Label();
+            this.LblTotalDeduccionesTitulo = new System.Windows.Forms.Label();
+            this.LblTotalDeducciones = new System.Windows.Forms.Label();
+            this.LblTotalPagarTitulo = new System.Windows.Forms.Label();
+            this.LblTotalPagar = new System.Windows.Forms.Label();
+            this.tlpAcciones = new System.Windows.Forms.TableLayoutPanel();
+            this.BtnRecalcularPeriodo = new System.Windows.Forms.Button();
+            this.BtnGuardarPreRecibos = new System.Windows.Forms.Button();
+            this.BtnVistaPrevia = new System.Windows.Forms.Button();
+            this.BtnImprimirTodos = new System.Windows.Forms.Button();
+            this.BtnCerrarNomina = new System.Windows.Forms.Button();
             this.colPercClave = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colPercConcepto = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colPercCantidad = new System.Windows.Forms.DataGridViewTextBoxColumn();
@@ -116,13 +145,6 @@ namespace NomiMex.Presentacion.Formularios
             this.colPercExento = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colPercTotal = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colPercAlcance = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.cmsMenuRecibo = new System.Windows.Forms.ContextMenuStrip(this.components);
-            this.mnuAgregarIncidencia = new System.Windows.Forms.ToolStripMenuItem();
-            this.mnuEditarDiasSemana = new System.Windows.Forms.ToolStripMenuItem();
-            this.mnuQuitarConcepto = new System.Windows.Forms.ToolStripMenuItem();
-            this.btnAgregarPercepcion = new System.Windows.Forms.Button();
-            this.grpDeducciones = new System.Windows.Forms.GroupBox();
-            this.dgvDeducciones = new System.Windows.Forms.DataGridView();
             this.colDedClave = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colDedConcepto = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colDedCantidad = new System.Windows.Forms.DataGridViewTextBoxColumn();
@@ -130,25 +152,9 @@ namespace NomiMex.Presentacion.Formularios
             this.colDedExento = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colDedTotal = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colDedAlcance = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.btnAgregarDeduccion = new System.Windows.Forms.Button();
-            this.tlpPie = new System.Windows.Forms.TableLayoutPanel();
-            this.pnlNotas = new System.Windows.Forms.Panel();
-            this.txtNotasRecibo = new System.Windows.Forms.TextBox();
-            this.lblNotasRecibo = new System.Windows.Forms.Label();
-            this.tlpTotales = new System.Windows.Forms.TableLayoutPanel();
-            this.lblTotalPercepcionesTitulo = new System.Windows.Forms.Label();
-            this.lblTotalPercepciones = new System.Windows.Forms.Label();
-            this.lblTotalDeduccionesTitulo = new System.Windows.Forms.Label();
-            this.lblTotalDeducciones = new System.Windows.Forms.Label();
-            this.lblTotalPagarTitulo = new System.Windows.Forms.Label();
-            this.lblTotalPagar = new System.Windows.Forms.Label();
-            this.tlpAcciones = new System.Windows.Forms.TableLayoutPanel();
-            this.btnGuardarPreRecibo = new System.Windows.Forms.Button();
-            this.btnVistaPrevia = new System.Windows.Forms.Button();
-            this.btnCerrarNomina = new System.Windows.Forms.Button();
-            this.printDocRecibo = new System.Drawing.Printing.PrintDocument();
-            this.ppdRecibo = new System.Windows.Forms.PrintPreviewDialog();
-            this.pnlEncabezado.SuspendLayout();
+            this.PrintDocRecibo = new System.Drawing.Printing.PrintDocument();
+            this.PpdRecibo = new System.Windows.Forms.PrintPreviewDialog();
+            this.PnlEncabezado.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.splitPrincipal)).BeginInit();
             this.splitPrincipal.Panel1.SuspendLayout();
             this.splitPrincipal.Panel2.SuspendLayout();
@@ -159,62 +165,78 @@ namespace NomiMex.Presentacion.Formularios
             this.splitIzquierdo.SuspendLayout();
             this.tlpParteA.SuspendLayout();
             this.tlpIzquierdaA.SuspendLayout();
-            this.grpEmpresa.SuspendLayout();
+            this.GrpEmpresa.SuspendLayout();
             this.tlpEmpresa.SuspendLayout();
-            this.grpPeriodoCalculo.SuspendLayout();
+            this.GrpPeriodoCalculo.SuspendLayout();
             this.tlpPeriodoCalculo.SuspendLayout();
-            this.grpPeriodosFiscal.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.dgvPeriodosFiscal)).BeginInit();
-            this.grpTrabajadores.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.dgvEmpleadosPeriodo)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.bsEmpleadosPeriodo)).BeginInit();
+            this.GrpPeriodosFiscal.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.DgvPeriodosFiscal)).BeginInit();
+            this.GrpTrabajadores.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.DgvEmpleadosPeriodo)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.BsEmpleadosPeriodo)).BeginInit();
             this.tlpRecibo.SuspendLayout();
-            this.grpTrabajador.SuspendLayout();
+            this.GrpTrabajador.SuspendLayout();
             this.tlpTrabajador.SuspendLayout();
             this.tlpCuerpo.SuspendLayout();
-            this.grpPercepciones.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.dgvPercepciones)).BeginInit();
-            this.cmsMenuRecibo.SuspendLayout();
-            this.grpDeducciones.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.dgvDeducciones)).BeginInit();
+            this.GrpPercepciones.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.DgvPercepciones)).BeginInit();
+            this.CmsMenuRecibo.SuspendLayout();
+            this.GrpDeducciones.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.DgvDeducciones)).BeginInit();
             this.tlpPie.SuspendLayout();
-            this.pnlNotas.SuspendLayout();
+            this.PnlNotas.SuspendLayout();
             this.tlpTotales.SuspendLayout();
             this.tlpAcciones.SuspendLayout();
             this.SuspendLayout();
             // 
-            // pnlEncabezado
+            // PnlEncabezado
             // 
-            this.pnlEncabezado.BackColor = System.Drawing.Color.White;
-            this.pnlEncabezado.Controls.Add(this.lblSubtitulo);
-            this.pnlEncabezado.Controls.Add(this.lblTitulo);
-            this.pnlEncabezado.Dock = System.Windows.Forms.DockStyle.Top;
-            this.pnlEncabezado.Location = new System.Drawing.Point(0, 0);
-            this.pnlEncabezado.Name = "pnlEncabezado";
-            this.pnlEncabezado.Size = new System.Drawing.Size(1366, 58);
-            this.pnlEncabezado.TabIndex = 1;
+            this.PnlEncabezado.BackColor = System.Drawing.Color.White;
+            this.PnlEncabezado.Controls.Add(this.ChkVerImpuestos);
+            this.PnlEncabezado.Controls.Add(this.LblSubtitulo);
+            this.PnlEncabezado.Controls.Add(this.LblTitulo);
+            this.PnlEncabezado.Dock = System.Windows.Forms.DockStyle.Top;
+            this.PnlEncabezado.Location = new System.Drawing.Point(0, 0);
+            this.PnlEncabezado.Name = "PnlEncabezado";
+            this.PnlEncabezado.Size = new System.Drawing.Size(1366, 58);
+            this.PnlEncabezado.TabIndex = 1;
             // 
-            // lblSubtitulo
+            // ChkVerImpuestos
             // 
-            this.lblSubtitulo.AutoSize = true;
-            this.lblSubtitulo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
-            this.lblSubtitulo.Location = new System.Drawing.Point(21, 36);
-            this.lblSubtitulo.Name = "lblSubtitulo";
-            this.lblSubtitulo.Size = new System.Drawing.Size(482, 15);
-            this.lblSubtitulo.TabIndex = 1;
-            this.lblSubtitulo.Text = "Revise el pre-recibo de cada trabajador, capture incidencias y cierre la nómina d" +
+            this.ChkVerImpuestos.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.ChkVerImpuestos.AutoSize = true;
+            this.ChkVerImpuestos.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.ChkVerImpuestos.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.ChkVerImpuestos.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.ChkVerImpuestos.Location = new System.Drawing.Point(1046, 20);
+            this.ChkVerImpuestos.Name = "ChkVerImpuestos";
+            this.ChkVerImpuestos.Size = new System.Drawing.Size(300, 19);
+            this.ChkVerImpuestos.TabIndex = 2;
+            this.ChkVerImpuestos.Text = "Visualizar impuestos (Gravado / Exento / Alcance)";
+            this.ChkVerImpuestos.UseVisualStyleBackColor = true;
+            this.ChkVerImpuestos.CheckedChanged += new System.EventHandler(this.ChkVerImpuestos_CheckedChanged);
+            // 
+            // LblSubtitulo
+            // 
+            this.LblSubtitulo.AutoSize = true;
+            this.LblSubtitulo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
+            this.LblSubtitulo.Location = new System.Drawing.Point(21, 36);
+            this.LblSubtitulo.Name = "LblSubtitulo";
+            this.LblSubtitulo.Size = new System.Drawing.Size(482, 15);
+            this.LblSubtitulo.TabIndex = 1;
+            this.LblSubtitulo.Text = "Revise el pre-recibo de cada trabajador, capture incidencias y cierre la nómina d" +
     "el periodo.";
             // 
-            // lblTitulo
+            // LblTitulo
             // 
-            this.lblTitulo.AutoSize = true;
-            this.lblTitulo.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
-            this.lblTitulo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
-            this.lblTitulo.Location = new System.Drawing.Point(20, 6);
-            this.lblTitulo.Name = "lblTitulo";
-            this.lblTitulo.Size = new System.Drawing.Size(174, 25);
-            this.lblTitulo.TabIndex = 0;
-            this.lblTitulo.Text = "Proceso de nómina";
+            this.LblTitulo.AutoSize = true;
+            this.LblTitulo.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
+            this.LblTitulo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.LblTitulo.Location = new System.Drawing.Point(20, 6);
+            this.LblTitulo.Name = "LblTitulo";
+            this.LblTitulo.Size = new System.Drawing.Size(174, 25);
+            this.LblTitulo.TabIndex = 0;
+            this.LblTitulo.Text = "Proceso de nómina";
             // 
             // splitPrincipal
             // 
@@ -256,7 +278,7 @@ namespace NomiMex.Presentacion.Formularios
             // splitIzquierdo.Panel2
             // 
             this.splitIzquierdo.Panel2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(241)))), ((int)(((byte)(245)))), ((int)(((byte)(249)))));
-            this.splitIzquierdo.Panel2.Controls.Add(this.grpTrabajadores);
+            this.splitIzquierdo.Panel2.Controls.Add(this.GrpTrabajadores);
             this.splitIzquierdo.Panel2MinSize = 140;
             this.splitIzquierdo.Size = new System.Drawing.Size(650, 710);
             this.splitIzquierdo.SplitterDistance = 372;
@@ -269,7 +291,7 @@ namespace NomiMex.Presentacion.Formularios
             this.tlpParteA.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
             this.tlpParteA.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
             this.tlpParteA.Controls.Add(this.tlpIzquierdaA, 0, 0);
-            this.tlpParteA.Controls.Add(this.grpPeriodosFiscal, 1, 0);
+            this.tlpParteA.Controls.Add(this.GrpPeriodosFiscal, 1, 0);
             this.tlpParteA.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tlpParteA.Location = new System.Drawing.Point(0, 0);
             this.tlpParteA.Name = "tlpParteA";
@@ -283,8 +305,8 @@ namespace NomiMex.Presentacion.Formularios
             // 
             this.tlpIzquierdaA.ColumnCount = 1;
             this.tlpIzquierdaA.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tlpIzquierdaA.Controls.Add(this.grpEmpresa, 0, 0);
-            this.tlpIzquierdaA.Controls.Add(this.grpPeriodoCalculo, 0, 1);
+            this.tlpIzquierdaA.Controls.Add(this.GrpEmpresa, 0, 0);
+            this.tlpIzquierdaA.Controls.Add(this.GrpPeriodoCalculo, 0, 1);
             this.tlpIzquierdaA.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tlpIzquierdaA.Location = new System.Drawing.Point(9, 9);
             this.tlpIzquierdaA.Margin = new System.Windows.Forms.Padding(3, 3, 6, 3);
@@ -295,32 +317,32 @@ namespace NomiMex.Presentacion.Formularios
             this.tlpIzquierdaA.Size = new System.Drawing.Size(310, 354);
             this.tlpIzquierdaA.TabIndex = 0;
             // 
-            // grpEmpresa
+            // GrpEmpresa
             // 
-            this.grpEmpresa.Controls.Add(this.tlpEmpresa);
-            this.grpEmpresa.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.grpEmpresa.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
-            this.grpEmpresa.Location = new System.Drawing.Point(3, 3);
-            this.grpEmpresa.Name = "grpEmpresa";
-            this.grpEmpresa.Padding = new System.Windows.Forms.Padding(6, 2, 6, 4);
-            this.grpEmpresa.Size = new System.Drawing.Size(304, 128);
-            this.grpEmpresa.TabIndex = 0;
-            this.grpEmpresa.TabStop = false;
-            this.grpEmpresa.Text = "Empresa";
+            this.GrpEmpresa.Controls.Add(this.tlpEmpresa);
+            this.GrpEmpresa.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.GrpEmpresa.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.GrpEmpresa.Location = new System.Drawing.Point(3, 3);
+            this.GrpEmpresa.Name = "GrpEmpresa";
+            this.GrpEmpresa.Padding = new System.Windows.Forms.Padding(6, 2, 6, 4);
+            this.GrpEmpresa.Size = new System.Drawing.Size(304, 128);
+            this.GrpEmpresa.TabIndex = 0;
+            this.GrpEmpresa.TabStop = false;
+            this.GrpEmpresa.Text = "Empresa";
             // 
             // tlpEmpresa
             // 
             this.tlpEmpresa.ColumnCount = 2;
             this.tlpEmpresa.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle());
             this.tlpEmpresa.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tlpEmpresa.Controls.Add(this.lblEmpresa, 0, 0);
-            this.tlpEmpresa.Controls.Add(this.cmbEmpresa, 1, 0);
-            this.tlpEmpresa.Controls.Add(this.lblRFCTitulo, 0, 1);
-            this.tlpEmpresa.Controls.Add(this.lblRFC, 1, 1);
-            this.tlpEmpresa.Controls.Add(this.lblRegistroPatronalTitulo, 0, 2);
-            this.tlpEmpresa.Controls.Add(this.lblRegistroPatronal, 1, 2);
-            this.tlpEmpresa.Controls.Add(this.lblPeriodicidad, 0, 3);
-            this.tlpEmpresa.Controls.Add(this.cmbPeriodicidad, 1, 3);
+            this.tlpEmpresa.Controls.Add(this.LblEmpresa, 0, 0);
+            this.tlpEmpresa.Controls.Add(this.LblEmpresaActual, 1, 0);
+            this.tlpEmpresa.Controls.Add(this.LblRFCTitulo, 0, 1);
+            this.tlpEmpresa.Controls.Add(this.LblRFC, 1, 1);
+            this.tlpEmpresa.Controls.Add(this.LblRegistroPatronalTitulo, 0, 2);
+            this.tlpEmpresa.Controls.Add(this.LblRegistroPatronal, 1, 2);
+            this.tlpEmpresa.Controls.Add(this.LblPeriodicidad, 0, 3);
+            this.tlpEmpresa.Controls.Add(this.CmbPeriodicidad, 1, 3);
             this.tlpEmpresa.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tlpEmpresa.Location = new System.Drawing.Point(6, 18);
             this.tlpEmpresa.Name = "tlpEmpresa";
@@ -332,102 +354,99 @@ namespace NomiMex.Presentacion.Formularios
             this.tlpEmpresa.Size = new System.Drawing.Size(292, 106);
             this.tlpEmpresa.TabIndex = 0;
             // 
-            // lblEmpresa
+            // LblEmpresa
             // 
-            this.lblEmpresa.Anchor = System.Windows.Forms.AnchorStyles.Left;
-            this.lblEmpresa.AutoSize = true;
-            this.lblEmpresa.Location = new System.Drawing.Point(3, 5);
-            this.lblEmpresa.Name = "lblEmpresa";
-            this.lblEmpresa.Size = new System.Drawing.Size(52, 15);
-            this.lblEmpresa.TabIndex = 0;
-            this.lblEmpresa.Text = "Empresa";
+            this.LblEmpresa.Anchor = System.Windows.Forms.AnchorStyles.Left;
+            this.LblEmpresa.AutoSize = true;
+            this.LblEmpresa.Location = new System.Drawing.Point(3, 5);
+            this.LblEmpresa.Name = "LblEmpresa";
+            this.LblEmpresa.Size = new System.Drawing.Size(52, 15);
+            this.LblEmpresa.TabIndex = 0;
+            this.LblEmpresa.Text = "Empresa";
             // 
-            // cmbEmpresa
+            // LblEmpresaActual
             // 
-            this.cmbEmpresa.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right)));
-            this.cmbEmpresa.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cmbEmpresa.FormattingEnabled = true;
-            this.cmbEmpresa.Location = new System.Drawing.Point(86, 3);
-            this.cmbEmpresa.Name = "cmbEmpresa";
-            this.cmbEmpresa.Size = new System.Drawing.Size(203, 23);
-            this.cmbEmpresa.TabIndex = 0;
-            this.cmbEmpresa.SelectedIndexChanged += new System.EventHandler(this.cmbEmpresa_SelectedIndexChanged);
+            this.LblEmpresaActual.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right)));
+            this.LblEmpresaActual.AutoEllipsis = true;
+            this.LblEmpresaActual.Location = new System.Drawing.Point(86, 3);
+            this.LblEmpresaActual.Name = "LblEmpresaActual";
+            this.LblEmpresaActual.Size = new System.Drawing.Size(203, 23);
             // 
-            // lblRFCTitulo
+            // LblRFCTitulo
             // 
-            this.lblRFCTitulo.Anchor = System.Windows.Forms.AnchorStyles.Left;
-            this.lblRFCTitulo.AutoSize = true;
-            this.lblRFCTitulo.Location = new System.Drawing.Point(3, 31);
-            this.lblRFCTitulo.Name = "lblRFCTitulo";
-            this.lblRFCTitulo.Size = new System.Drawing.Size(28, 15);
-            this.lblRFCTitulo.TabIndex = 1;
-            this.lblRFCTitulo.Text = "RFC";
+            this.LblRFCTitulo.Anchor = System.Windows.Forms.AnchorStyles.Left;
+            this.LblRFCTitulo.AutoSize = true;
+            this.LblRFCTitulo.Location = new System.Drawing.Point(3, 31);
+            this.LblRFCTitulo.Name = "LblRFCTitulo";
+            this.LblRFCTitulo.Size = new System.Drawing.Size(28, 15);
+            this.LblRFCTitulo.TabIndex = 1;
+            this.LblRFCTitulo.Text = "RFC";
             // 
-            // lblRFC
+            // LblRFC
             // 
-            this.lblRFC.AutoEllipsis = true;
-            this.lblRFC.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.lblRFC.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.lblRFC.Location = new System.Drawing.Point(86, 26);
-            this.lblRFC.Name = "lblRFC";
-            this.lblRFC.Size = new System.Drawing.Size(203, 26);
-            this.lblRFC.TabIndex = 1;
-            this.lblRFC.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.LblRFC.AutoEllipsis = true;
+            this.LblRFC.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.LblRFC.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.LblRFC.Location = new System.Drawing.Point(86, 26);
+            this.LblRFC.Name = "LblRFC";
+            this.LblRFC.Size = new System.Drawing.Size(203, 26);
+            this.LblRFC.TabIndex = 1;
+            this.LblRFC.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
-            // lblRegistroPatronalTitulo
+            // LblRegistroPatronalTitulo
             // 
-            this.lblRegistroPatronalTitulo.Anchor = System.Windows.Forms.AnchorStyles.Left;
-            this.lblRegistroPatronalTitulo.AutoSize = true;
-            this.lblRegistroPatronalTitulo.Location = new System.Drawing.Point(3, 57);
-            this.lblRegistroPatronalTitulo.Name = "lblRegistroPatronalTitulo";
-            this.lblRegistroPatronalTitulo.Size = new System.Drawing.Size(77, 15);
-            this.lblRegistroPatronalTitulo.TabIndex = 2;
-            this.lblRegistroPatronalTitulo.Text = "Reg. patronal";
+            this.LblRegistroPatronalTitulo.Anchor = System.Windows.Forms.AnchorStyles.Left;
+            this.LblRegistroPatronalTitulo.AutoSize = true;
+            this.LblRegistroPatronalTitulo.Location = new System.Drawing.Point(3, 57);
+            this.LblRegistroPatronalTitulo.Name = "LblRegistroPatronalTitulo";
+            this.LblRegistroPatronalTitulo.Size = new System.Drawing.Size(77, 15);
+            this.LblRegistroPatronalTitulo.TabIndex = 2;
+            this.LblRegistroPatronalTitulo.Text = "Reg. patronal";
             // 
-            // lblRegistroPatronal
+            // LblRegistroPatronal
             // 
-            this.lblRegistroPatronal.AutoEllipsis = true;
-            this.lblRegistroPatronal.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.lblRegistroPatronal.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.lblRegistroPatronal.Location = new System.Drawing.Point(86, 52);
-            this.lblRegistroPatronal.Name = "lblRegistroPatronal";
-            this.lblRegistroPatronal.Size = new System.Drawing.Size(203, 26);
-            this.lblRegistroPatronal.TabIndex = 2;
-            this.lblRegistroPatronal.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.LblRegistroPatronal.AutoEllipsis = true;
+            this.LblRegistroPatronal.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.LblRegistroPatronal.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.LblRegistroPatronal.Location = new System.Drawing.Point(86, 52);
+            this.LblRegistroPatronal.Name = "LblRegistroPatronal";
+            this.LblRegistroPatronal.Size = new System.Drawing.Size(203, 26);
+            this.LblRegistroPatronal.TabIndex = 2;
+            this.LblRegistroPatronal.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
-            // lblPeriodicidad
+            // LblPeriodicidad
             // 
-            this.lblPeriodicidad.Anchor = System.Windows.Forms.AnchorStyles.Left;
-            this.lblPeriodicidad.AutoSize = true;
-            this.lblPeriodicidad.Location = new System.Drawing.Point(3, 84);
-            this.lblPeriodicidad.Name = "lblPeriodicidad";
-            this.lblPeriodicidad.Size = new System.Drawing.Size(73, 15);
-            this.lblPeriodicidad.TabIndex = 3;
-            this.lblPeriodicidad.Text = "Periodicidad";
+            this.LblPeriodicidad.Anchor = System.Windows.Forms.AnchorStyles.Left;
+            this.LblPeriodicidad.AutoSize = true;
+            this.LblPeriodicidad.Location = new System.Drawing.Point(3, 84);
+            this.LblPeriodicidad.Name = "LblPeriodicidad";
+            this.LblPeriodicidad.Size = new System.Drawing.Size(73, 15);
+            this.LblPeriodicidad.TabIndex = 3;
+            this.LblPeriodicidad.Text = "Periodicidad";
             // 
-            // cmbPeriodicidad
+            // CmbPeriodicidad
             // 
-            this.cmbPeriodicidad.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right)));
-            this.cmbPeriodicidad.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cmbPeriodicidad.FormattingEnabled = true;
-            this.cmbPeriodicidad.Location = new System.Drawing.Point(86, 81);
-            this.cmbPeriodicidad.Name = "cmbPeriodicidad";
-            this.cmbPeriodicidad.Size = new System.Drawing.Size(203, 23);
-            this.cmbPeriodicidad.TabIndex = 1;
-            this.cmbPeriodicidad.SelectedIndexChanged += new System.EventHandler(this.cmbPeriodicidad_SelectedIndexChanged);
+            this.CmbPeriodicidad.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right)));
+            this.CmbPeriodicidad.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.CmbPeriodicidad.FormattingEnabled = true;
+            this.CmbPeriodicidad.Location = new System.Drawing.Point(86, 81);
+            this.CmbPeriodicidad.Name = "CmbPeriodicidad";
+            this.CmbPeriodicidad.Size = new System.Drawing.Size(203, 23);
+            this.CmbPeriodicidad.TabIndex = 1;
+            this.CmbPeriodicidad.SelectedIndexChanged += new System.EventHandler(this.CmbPeriodicidad_SelectedIndexChanged);
             // 
-            // grpPeriodoCalculo
+            // GrpPeriodoCalculo
             // 
-            this.grpPeriodoCalculo.Controls.Add(this.tlpPeriodoCalculo);
-            this.grpPeriodoCalculo.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.grpPeriodoCalculo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
-            this.grpPeriodoCalculo.Location = new System.Drawing.Point(3, 137);
-            this.grpPeriodoCalculo.Name = "grpPeriodoCalculo";
-            this.grpPeriodoCalculo.Padding = new System.Windows.Forms.Padding(6, 2, 6, 4);
-            this.grpPeriodoCalculo.Size = new System.Drawing.Size(304, 214);
-            this.grpPeriodoCalculo.TabIndex = 1;
-            this.grpPeriodoCalculo.TabStop = false;
-            this.grpPeriodoCalculo.Text = "Periodo en cálculo (solo lectura)";
+            this.GrpPeriodoCalculo.Controls.Add(this.tlpPeriodoCalculo);
+            this.GrpPeriodoCalculo.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.GrpPeriodoCalculo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.GrpPeriodoCalculo.Location = new System.Drawing.Point(3, 137);
+            this.GrpPeriodoCalculo.Name = "GrpPeriodoCalculo";
+            this.GrpPeriodoCalculo.Padding = new System.Windows.Forms.Padding(6, 2, 6, 4);
+            this.GrpPeriodoCalculo.Size = new System.Drawing.Size(304, 214);
+            this.GrpPeriodoCalculo.TabIndex = 1;
+            this.GrpPeriodoCalculo.TabStop = false;
+            this.GrpPeriodoCalculo.Text = "Periodo en cálculo (solo lectura)";
             // 
             // tlpPeriodoCalculo
             // 
@@ -436,23 +455,23 @@ namespace NomiMex.Presentacion.Formularios
             this.tlpPeriodoCalculo.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
             this.tlpPeriodoCalculo.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle());
             this.tlpPeriodoCalculo.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
-            this.tlpPeriodoCalculo.Controls.Add(this.lblNumeroPeriodo, 0, 0);
-            this.tlpPeriodoCalculo.Controls.Add(this.txtNumeroPeriodo, 1, 0);
-            this.tlpPeriodoCalculo.Controls.Add(this.lblEjercicio, 2, 0);
-            this.tlpPeriodoCalculo.Controls.Add(this.txtEjercicio, 3, 0);
-            this.tlpPeriodoCalculo.Controls.Add(this.lblFechaInicio, 0, 1);
-            this.tlpPeriodoCalculo.Controls.Add(this.txtFechaInicio, 1, 1);
-            this.tlpPeriodoCalculo.Controls.Add(this.lblFechaFin, 2, 1);
-            this.tlpPeriodoCalculo.Controls.Add(this.txtFechaFin, 3, 1);
-            this.tlpPeriodoCalculo.Controls.Add(this.lblFechaPago, 0, 2);
-            this.tlpPeriodoCalculo.Controls.Add(this.txtFechaPago, 1, 2);
-            this.tlpPeriodoCalculo.Controls.Add(this.lblEstatusPeriodo, 2, 2);
-            this.tlpPeriodoCalculo.Controls.Add(this.txtEstatusPeriodo, 3, 2);
-            this.tlpPeriodoCalculo.Controls.Add(this.lblDiaDescanso, 0, 3);
-            this.tlpPeriodoCalculo.Controls.Add(this.txtDiaDescanso, 1, 3);
-            this.tlpPeriodoCalculo.Controls.Add(this.chkCalculaSeptimo, 2, 3);
-            this.tlpPeriodoCalculo.Controls.Add(this.lblFestivos, 0, 4);
-            this.tlpPeriodoCalculo.Controls.Add(this.txtFestivos, 1, 4);
+            this.tlpPeriodoCalculo.Controls.Add(this.LblNumeroPeriodo, 0, 0);
+            this.tlpPeriodoCalculo.Controls.Add(this.TxtNumeroPeriodo, 1, 0);
+            this.tlpPeriodoCalculo.Controls.Add(this.LblEjercicio, 2, 0);
+            this.tlpPeriodoCalculo.Controls.Add(this.TxtEjercicio, 3, 0);
+            this.tlpPeriodoCalculo.Controls.Add(this.LblFechaInicio, 0, 1);
+            this.tlpPeriodoCalculo.Controls.Add(this.TxtFechaInicio, 1, 1);
+            this.tlpPeriodoCalculo.Controls.Add(this.LblFechaFin, 2, 1);
+            this.tlpPeriodoCalculo.Controls.Add(this.TxtFechaFin, 3, 1);
+            this.tlpPeriodoCalculo.Controls.Add(this.LblFechaPago, 0, 2);
+            this.tlpPeriodoCalculo.Controls.Add(this.TxtFechaPago, 1, 2);
+            this.tlpPeriodoCalculo.Controls.Add(this.LblEstatusPeriodo, 2, 2);
+            this.tlpPeriodoCalculo.Controls.Add(this.TxtEstatusPeriodo, 3, 2);
+            this.tlpPeriodoCalculo.Controls.Add(this.LblDiaDescanso, 0, 3);
+            this.tlpPeriodoCalculo.Controls.Add(this.TxtDiaDescanso, 1, 3);
+            this.tlpPeriodoCalculo.Controls.Add(this.ChkCalculaSeptimo, 2, 3);
+            this.tlpPeriodoCalculo.Controls.Add(this.LblFestivos, 0, 4);
+            this.tlpPeriodoCalculo.Controls.Add(this.TxtFestivos, 1, 4);
             this.tlpPeriodoCalculo.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tlpPeriodoCalculo.Location = new System.Drawing.Point(6, 18);
             this.tlpPeriodoCalculo.Name = "tlpPeriodoCalculo";
@@ -465,214 +484,215 @@ namespace NomiMex.Presentacion.Formularios
             this.tlpPeriodoCalculo.Size = new System.Drawing.Size(292, 192);
             this.tlpPeriodoCalculo.TabIndex = 0;
             // 
-            // lblNumeroPeriodo
+            // LblNumeroPeriodo
             // 
-            this.lblNumeroPeriodo.Anchor = System.Windows.Forms.AnchorStyles.Left;
-            this.lblNumeroPeriodo.AutoSize = true;
-            this.lblNumeroPeriodo.Location = new System.Drawing.Point(3, 6);
-            this.lblNumeroPeriodo.Name = "lblNumeroPeriodo";
-            this.lblNumeroPeriodo.Size = new System.Drawing.Size(48, 15);
-            this.lblNumeroPeriodo.TabIndex = 0;
-            this.lblNumeroPeriodo.Text = "Periodo";
+            this.LblNumeroPeriodo.Anchor = System.Windows.Forms.AnchorStyles.Left;
+            this.LblNumeroPeriodo.AutoSize = true;
+            this.LblNumeroPeriodo.Location = new System.Drawing.Point(3, 6);
+            this.LblNumeroPeriodo.Name = "LblNumeroPeriodo";
+            this.LblNumeroPeriodo.Size = new System.Drawing.Size(48, 15);
+            this.LblNumeroPeriodo.TabIndex = 0;
+            this.LblNumeroPeriodo.Text = "Periodo";
             // 
-            // txtNumeroPeriodo
+            // TxtNumeroPeriodo
             // 
-            this.txtNumeroPeriodo.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right)));
-            this.txtNumeroPeriodo.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(248)))), ((int)(((byte)(250)))), ((int)(((byte)(252)))));
-            this.txtNumeroPeriodo.Location = new System.Drawing.Point(66, 3);
-            this.txtNumeroPeriodo.Name = "txtNumeroPeriodo";
-            this.txtNumeroPeriodo.ReadOnly = true;
-            this.txtNumeroPeriodo.Size = new System.Drawing.Size(80, 23);
-            this.txtNumeroPeriodo.TabIndex = 0;
-            this.txtNumeroPeriodo.TabStop = false;
+            this.TxtNumeroPeriodo.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right)));
+            this.TxtNumeroPeriodo.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(248)))), ((int)(((byte)(250)))), ((int)(((byte)(252)))));
+            this.TxtNumeroPeriodo.Location = new System.Drawing.Point(66, 3);
+            this.TxtNumeroPeriodo.Name = "TxtNumeroPeriodo";
+            this.TxtNumeroPeriodo.ReadOnly = true;
+            this.TxtNumeroPeriodo.Size = new System.Drawing.Size(80, 23);
+            this.TxtNumeroPeriodo.TabIndex = 0;
+            this.TxtNumeroPeriodo.TabStop = false;
             // 
-            // lblEjercicio
+            // LblEjercicio
             // 
-            this.lblEjercicio.Anchor = System.Windows.Forms.AnchorStyles.Left;
-            this.lblEjercicio.AutoSize = true;
-            this.lblEjercicio.Location = new System.Drawing.Point(152, 6);
-            this.lblEjercicio.Name = "lblEjercicio";
-            this.lblEjercicio.Size = new System.Drawing.Size(51, 15);
-            this.lblEjercicio.TabIndex = 1;
-            this.lblEjercicio.Text = "Ejercicio";
+            this.LblEjercicio.Anchor = System.Windows.Forms.AnchorStyles.Left;
+            this.LblEjercicio.AutoSize = true;
+            this.LblEjercicio.Location = new System.Drawing.Point(152, 6);
+            this.LblEjercicio.Name = "LblEjercicio";
+            this.LblEjercicio.Size = new System.Drawing.Size(51, 15);
+            this.LblEjercicio.TabIndex = 1;
+            this.LblEjercicio.Text = "Ejercicio";
             // 
-            // txtEjercicio
+            // TxtEjercicio
             // 
-            this.txtEjercicio.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right)));
-            this.txtEjercicio.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(248)))), ((int)(((byte)(250)))), ((int)(((byte)(252)))));
-            this.txtEjercicio.Location = new System.Drawing.Point(209, 3);
-            this.txtEjercicio.Name = "txtEjercicio";
-            this.txtEjercicio.ReadOnly = true;
-            this.txtEjercicio.Size = new System.Drawing.Size(80, 23);
-            this.txtEjercicio.TabIndex = 1;
-            this.txtEjercicio.TabStop = false;
+            this.TxtEjercicio.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right)));
+            this.TxtEjercicio.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(248)))), ((int)(((byte)(250)))), ((int)(((byte)(252)))));
+            this.TxtEjercicio.Location = new System.Drawing.Point(209, 3);
+            this.TxtEjercicio.Name = "TxtEjercicio";
+            this.TxtEjercicio.ReadOnly = true;
+            this.TxtEjercicio.Size = new System.Drawing.Size(80, 23);
+            this.TxtEjercicio.TabIndex = 1;
+            this.TxtEjercicio.TabStop = false;
             // 
-            // lblFechaInicio
+            // LblFechaInicio
             // 
-            this.lblFechaInicio.Anchor = System.Windows.Forms.AnchorStyles.Left;
-            this.lblFechaInicio.AutoSize = true;
-            this.lblFechaInicio.Location = new System.Drawing.Point(3, 34);
-            this.lblFechaInicio.Name = "lblFechaInicio";
-            this.lblFechaInicio.Size = new System.Drawing.Size(36, 15);
-            this.lblFechaInicio.TabIndex = 2;
-            this.lblFechaInicio.Text = "Inicio";
+            this.LblFechaInicio.Anchor = System.Windows.Forms.AnchorStyles.Left;
+            this.LblFechaInicio.AutoSize = true;
+            this.LblFechaInicio.Location = new System.Drawing.Point(3, 34);
+            this.LblFechaInicio.Name = "LblFechaInicio";
+            this.LblFechaInicio.Size = new System.Drawing.Size(36, 15);
+            this.LblFechaInicio.TabIndex = 2;
+            this.LblFechaInicio.Text = "Inicio";
             // 
-            // txtFechaInicio
+            // TxtFechaInicio
             // 
-            this.txtFechaInicio.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right)));
-            this.txtFechaInicio.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(248)))), ((int)(((byte)(250)))), ((int)(((byte)(252)))));
-            this.txtFechaInicio.Location = new System.Drawing.Point(66, 31);
-            this.txtFechaInicio.Name = "txtFechaInicio";
-            this.txtFechaInicio.ReadOnly = true;
-            this.txtFechaInicio.Size = new System.Drawing.Size(80, 23);
-            this.txtFechaInicio.TabIndex = 2;
-            this.txtFechaInicio.TabStop = false;
+            this.TxtFechaInicio.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right)));
+            this.TxtFechaInicio.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(248)))), ((int)(((byte)(250)))), ((int)(((byte)(252)))));
+            this.TxtFechaInicio.Location = new System.Drawing.Point(66, 31);
+            this.TxtFechaInicio.Name = "TxtFechaInicio";
+            this.TxtFechaInicio.ReadOnly = true;
+            this.TxtFechaInicio.Size = new System.Drawing.Size(80, 23);
+            this.TxtFechaInicio.TabIndex = 2;
+            this.TxtFechaInicio.TabStop = false;
             // 
-            // lblFechaFin
+            // LblFechaFin
             // 
-            this.lblFechaFin.Anchor = System.Windows.Forms.AnchorStyles.Left;
-            this.lblFechaFin.AutoSize = true;
-            this.lblFechaFin.Location = new System.Drawing.Point(152, 34);
-            this.lblFechaFin.Name = "lblFechaFin";
-            this.lblFechaFin.Size = new System.Drawing.Size(23, 15);
-            this.lblFechaFin.TabIndex = 3;
-            this.lblFechaFin.Text = "Fin";
+            this.LblFechaFin.Anchor = System.Windows.Forms.AnchorStyles.Left;
+            this.LblFechaFin.AutoSize = true;
+            this.LblFechaFin.Location = new System.Drawing.Point(152, 34);
+            this.LblFechaFin.Name = "LblFechaFin";
+            this.LblFechaFin.Size = new System.Drawing.Size(23, 15);
+            this.LblFechaFin.TabIndex = 3;
+            this.LblFechaFin.Text = "Fin";
             // 
-            // txtFechaFin
+            // TxtFechaFin
             // 
-            this.txtFechaFin.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right)));
-            this.txtFechaFin.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(248)))), ((int)(((byte)(250)))), ((int)(((byte)(252)))));
-            this.txtFechaFin.Location = new System.Drawing.Point(209, 31);
-            this.txtFechaFin.Name = "txtFechaFin";
-            this.txtFechaFin.ReadOnly = true;
-            this.txtFechaFin.Size = new System.Drawing.Size(80, 23);
-            this.txtFechaFin.TabIndex = 3;
-            this.txtFechaFin.TabStop = false;
+            this.TxtFechaFin.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right)));
+            this.TxtFechaFin.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(248)))), ((int)(((byte)(250)))), ((int)(((byte)(252)))));
+            this.TxtFechaFin.Location = new System.Drawing.Point(209, 31);
+            this.TxtFechaFin.Name = "TxtFechaFin";
+            this.TxtFechaFin.ReadOnly = true;
+            this.TxtFechaFin.Size = new System.Drawing.Size(80, 23);
+            this.TxtFechaFin.TabIndex = 3;
+            this.TxtFechaFin.TabStop = false;
             // 
-            // lblFechaPago
+            // LblFechaPago
             // 
-            this.lblFechaPago.Anchor = System.Windows.Forms.AnchorStyles.Left;
-            this.lblFechaPago.AutoSize = true;
-            this.lblFechaPago.Location = new System.Drawing.Point(3, 62);
-            this.lblFechaPago.Name = "lblFechaPago";
-            this.lblFechaPago.Size = new System.Drawing.Size(34, 15);
-            this.lblFechaPago.TabIndex = 4;
-            this.lblFechaPago.Text = "Pago";
+            this.LblFechaPago.Anchor = System.Windows.Forms.AnchorStyles.Left;
+            this.LblFechaPago.AutoSize = true;
+            this.LblFechaPago.Location = new System.Drawing.Point(3, 62);
+            this.LblFechaPago.Name = "LblFechaPago";
+            this.LblFechaPago.Size = new System.Drawing.Size(34, 15);
+            this.LblFechaPago.TabIndex = 4;
+            this.LblFechaPago.Text = "Pago";
             // 
-            // txtFechaPago
+            // TxtFechaPago
             // 
-            this.txtFechaPago.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right)));
-            this.txtFechaPago.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(248)))), ((int)(((byte)(250)))), ((int)(((byte)(252)))));
-            this.txtFechaPago.Location = new System.Drawing.Point(66, 59);
-            this.txtFechaPago.Name = "txtFechaPago";
-            this.txtFechaPago.ReadOnly = true;
-            this.txtFechaPago.Size = new System.Drawing.Size(80, 23);
-            this.txtFechaPago.TabIndex = 4;
-            this.txtFechaPago.TabStop = false;
+            this.TxtFechaPago.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right)));
+            this.TxtFechaPago.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(248)))), ((int)(((byte)(250)))), ((int)(((byte)(252)))));
+            this.TxtFechaPago.Location = new System.Drawing.Point(66, 59);
+            this.TxtFechaPago.Name = "TxtFechaPago";
+            this.TxtFechaPago.ReadOnly = true;
+            this.TxtFechaPago.Size = new System.Drawing.Size(80, 23);
+            this.TxtFechaPago.TabIndex = 4;
+            this.TxtFechaPago.TabStop = false;
             // 
-            // lblEstatusPeriodo
+            // LblEstatusPeriodo
             // 
-            this.lblEstatusPeriodo.Anchor = System.Windows.Forms.AnchorStyles.Left;
-            this.lblEstatusPeriodo.AutoSize = true;
-            this.lblEstatusPeriodo.Location = new System.Drawing.Point(152, 62);
-            this.lblEstatusPeriodo.Name = "lblEstatusPeriodo";
-            this.lblEstatusPeriodo.Size = new System.Drawing.Size(44, 15);
-            this.lblEstatusPeriodo.TabIndex = 5;
-            this.lblEstatusPeriodo.Text = "Estatus";
+            this.LblEstatusPeriodo.Anchor = System.Windows.Forms.AnchorStyles.Left;
+            this.LblEstatusPeriodo.AutoSize = true;
+            this.LblEstatusPeriodo.Location = new System.Drawing.Point(152, 62);
+            this.LblEstatusPeriodo.Name = "LblEstatusPeriodo";
+            this.LblEstatusPeriodo.Size = new System.Drawing.Size(44, 15);
+            this.LblEstatusPeriodo.TabIndex = 5;
+            this.LblEstatusPeriodo.Text = "Estatus";
             // 
-            // txtEstatusPeriodo
+            // TxtEstatusPeriodo
             // 
-            this.txtEstatusPeriodo.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right)));
-            this.txtEstatusPeriodo.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(248)))), ((int)(((byte)(250)))), ((int)(((byte)(252)))));
-            this.txtEstatusPeriodo.Location = new System.Drawing.Point(209, 59);
-            this.txtEstatusPeriodo.Name = "txtEstatusPeriodo";
-            this.txtEstatusPeriodo.ReadOnly = true;
-            this.txtEstatusPeriodo.Size = new System.Drawing.Size(80, 23);
-            this.txtEstatusPeriodo.TabIndex = 5;
-            this.txtEstatusPeriodo.TabStop = false;
+            this.TxtEstatusPeriodo.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right)));
+            this.TxtEstatusPeriodo.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(248)))), ((int)(((byte)(250)))), ((int)(((byte)(252)))));
+            this.TxtEstatusPeriodo.Location = new System.Drawing.Point(209, 59);
+            this.TxtEstatusPeriodo.Name = "TxtEstatusPeriodo";
+            this.TxtEstatusPeriodo.ReadOnly = true;
+            this.TxtEstatusPeriodo.Size = new System.Drawing.Size(80, 23);
+            this.TxtEstatusPeriodo.TabIndex = 5;
+            this.TxtEstatusPeriodo.TabStop = false;
             // 
-            // lblDiaDescanso
+            // LblDiaDescanso
             // 
-            this.lblDiaDescanso.Anchor = System.Windows.Forms.AnchorStyles.Left;
-            this.lblDiaDescanso.AutoSize = true;
-            this.lblDiaDescanso.Location = new System.Drawing.Point(3, 90);
-            this.lblDiaDescanso.Name = "lblDiaDescanso";
-            this.lblDiaDescanso.Size = new System.Drawing.Size(57, 15);
-            this.lblDiaDescanso.TabIndex = 6;
-            this.lblDiaDescanso.Text = "Descanso";
+            this.LblDiaDescanso.Anchor = System.Windows.Forms.AnchorStyles.Left;
+            this.LblDiaDescanso.AutoSize = true;
+            this.LblDiaDescanso.Location = new System.Drawing.Point(3, 90);
+            this.LblDiaDescanso.Name = "LblDiaDescanso";
+            this.LblDiaDescanso.Size = new System.Drawing.Size(57, 15);
+            this.LblDiaDescanso.TabIndex = 6;
+            this.LblDiaDescanso.Text = "Descanso";
             // 
-            // txtDiaDescanso
+            // TxtDiaDescanso
             // 
-            this.txtDiaDescanso.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right)));
-            this.txtDiaDescanso.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(248)))), ((int)(((byte)(250)))), ((int)(((byte)(252)))));
-            this.txtDiaDescanso.Location = new System.Drawing.Point(66, 87);
-            this.txtDiaDescanso.Name = "txtDiaDescanso";
-            this.txtDiaDescanso.ReadOnly = true;
-            this.txtDiaDescanso.Size = new System.Drawing.Size(80, 23);
-            this.txtDiaDescanso.TabIndex = 6;
-            this.txtDiaDescanso.TabStop = false;
+            this.TxtDiaDescanso.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right)));
+            this.TxtDiaDescanso.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(248)))), ((int)(((byte)(250)))), ((int)(((byte)(252)))));
+            this.TxtDiaDescanso.Location = new System.Drawing.Point(66, 87);
+            this.TxtDiaDescanso.Name = "TxtDiaDescanso";
+            this.TxtDiaDescanso.ReadOnly = true;
+            this.TxtDiaDescanso.Size = new System.Drawing.Size(80, 23);
+            this.TxtDiaDescanso.TabIndex = 6;
+            this.TxtDiaDescanso.TabStop = false;
             // 
-            // chkCalculaSeptimo
+            // ChkCalculaSeptimo
             // 
-            this.chkCalculaSeptimo.Anchor = System.Windows.Forms.AnchorStyles.Left;
-            this.chkCalculaSeptimo.AutoSize = true;
-            this.tlpPeriodoCalculo.SetColumnSpan(this.chkCalculaSeptimo, 2);
-            this.chkCalculaSeptimo.Enabled = false;
-            this.chkCalculaSeptimo.Location = new System.Drawing.Point(152, 88);
-            this.chkCalculaSeptimo.Name = "chkCalculaSeptimo";
-            this.chkCalculaSeptimo.Size = new System.Drawing.Size(134, 19);
-            this.chkCalculaSeptimo.TabIndex = 7;
-            this.chkCalculaSeptimo.Text = "¿Se calcula 7mo día?";
-            this.chkCalculaSeptimo.UseVisualStyleBackColor = true;
+            this.ChkCalculaSeptimo.Anchor = System.Windows.Forms.AnchorStyles.Left;
+            this.ChkCalculaSeptimo.AutoSize = true;
+            this.tlpPeriodoCalculo.SetColumnSpan(this.ChkCalculaSeptimo, 2);
+            this.ChkCalculaSeptimo.Enabled = false;
+            this.ChkCalculaSeptimo.Location = new System.Drawing.Point(152, 88);
+            this.ChkCalculaSeptimo.Name = "ChkCalculaSeptimo";
+            this.ChkCalculaSeptimo.Size = new System.Drawing.Size(134, 19);
+            this.ChkCalculaSeptimo.TabIndex = 7;
+            this.ChkCalculaSeptimo.Text = "¿Se calcula 7mo día?";
+            this.ChkCalculaSeptimo.UseVisualStyleBackColor = true;
             // 
-            // lblFestivos
+            // LblFestivos
             // 
-            this.lblFestivos.AutoSize = true;
-            this.lblFestivos.Location = new System.Drawing.Point(3, 120);
-            this.lblFestivos.Margin = new System.Windows.Forms.Padding(3, 8, 3, 0);
-            this.lblFestivos.Name = "lblFestivos";
-            this.lblFestivos.Size = new System.Drawing.Size(49, 15);
-            this.lblFestivos.TabIndex = 8;
-            this.lblFestivos.Text = "Festivos";
+            this.LblFestivos.AutoSize = true;
+            this.LblFestivos.Location = new System.Drawing.Point(3, 120);
+            this.LblFestivos.Margin = new System.Windows.Forms.Padding(3, 8, 3, 0);
+            this.LblFestivos.Name = "LblFestivos";
+            this.LblFestivos.Size = new System.Drawing.Size(49, 15);
+            this.LblFestivos.TabIndex = 8;
+            this.LblFestivos.Text = "Festivos";
             // 
-            // txtFestivos
+            // TxtFestivos
             // 
-            this.txtFestivos.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(248)))), ((int)(((byte)(250)))), ((int)(((byte)(252)))));
-            this.tlpPeriodoCalculo.SetColumnSpan(this.txtFestivos, 3);
-            this.txtFestivos.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.txtFestivos.Location = new System.Drawing.Point(66, 115);
-            this.txtFestivos.Multiline = true;
-            this.txtFestivos.Name = "txtFestivos";
-            this.txtFestivos.ReadOnly = true;
-            this.txtFestivos.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
-            this.txtFestivos.Size = new System.Drawing.Size(223, 74);
-            this.txtFestivos.TabIndex = 8;
-            this.txtFestivos.TabStop = false;
+            this.TxtFestivos.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(248)))), ((int)(((byte)(250)))), ((int)(((byte)(252)))));
+            this.tlpPeriodoCalculo.SetColumnSpan(this.TxtFestivos, 3);
+            this.TxtFestivos.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.TxtFestivos.Location = new System.Drawing.Point(66, 115);
+            this.TxtFestivos.Multiline = true;
+            this.TxtFestivos.Name = "TxtFestivos";
+            this.TxtFestivos.ReadOnly = true;
+            this.TxtFestivos.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
+            this.TxtFestivos.Size = new System.Drawing.Size(223, 74);
+            this.TxtFestivos.TabIndex = 8;
+            this.TxtFestivos.TabStop = false;
             // 
-            // grpPeriodosFiscal
+            // GrpPeriodosFiscal
             // 
-            this.grpPeriodosFiscal.Controls.Add(this.dgvPeriodosFiscal);
-            this.grpPeriodosFiscal.Controls.Add(this.lblAvisoPeriodo);
-            this.grpPeriodosFiscal.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.grpPeriodosFiscal.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
-            this.grpPeriodosFiscal.Location = new System.Drawing.Point(328, 9);
-            this.grpPeriodosFiscal.Name = "grpPeriodosFiscal";
-            this.grpPeriodosFiscal.Padding = new System.Windows.Forms.Padding(6, 2, 6, 6);
-            this.grpPeriodosFiscal.Size = new System.Drawing.Size(313, 354);
-            this.grpPeriodosFiscal.TabIndex = 1;
-            this.grpPeriodosFiscal.TabStop = false;
-            this.grpPeriodosFiscal.Text = "Periodos del ejercicio fiscal";
+            this.GrpPeriodosFiscal.Controls.Add(this.DgvPeriodosFiscal);
+            this.GrpPeriodosFiscal.Controls.Add(this.BtnAgregarPeriodo);
+            this.GrpPeriodosFiscal.Controls.Add(this.LblAvisoPeriodo);
+            this.GrpPeriodosFiscal.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.GrpPeriodosFiscal.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.GrpPeriodosFiscal.Location = new System.Drawing.Point(328, 9);
+            this.GrpPeriodosFiscal.Name = "GrpPeriodosFiscal";
+            this.GrpPeriodosFiscal.Padding = new System.Windows.Forms.Padding(6, 2, 6, 6);
+            this.GrpPeriodosFiscal.Size = new System.Drawing.Size(313, 354);
+            this.GrpPeriodosFiscal.TabIndex = 1;
+            this.GrpPeriodosFiscal.TabStop = false;
+            this.GrpPeriodosFiscal.Text = "Periodos del ejercicio fiscal";
             // 
-            // dgvPeriodosFiscal
+            // DgvPeriodosFiscal
             // 
-            this.dgvPeriodosFiscal.AllowUserToAddRows = false;
-            this.dgvPeriodosFiscal.AllowUserToDeleteRows = false;
-            this.dgvPeriodosFiscal.AllowUserToResizeRows = false;
-            this.dgvPeriodosFiscal.AutoGenerateColumns = false;
-            this.dgvPeriodosFiscal.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
-            this.dgvPeriodosFiscal.BackgroundColor = System.Drawing.Color.White;
-            this.dgvPeriodosFiscal.BorderStyle = System.Windows.Forms.BorderStyle.None;
-            this.dgvPeriodosFiscal.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.SingleHorizontal;
+            this.DgvPeriodosFiscal.AllowUserToAddRows = false;
+            this.DgvPeriodosFiscal.AllowUserToDeleteRows = false;
+            this.DgvPeriodosFiscal.AllowUserToResizeRows = false;
+            this.DgvPeriodosFiscal.AutoGenerateColumns = false;
+            this.DgvPeriodosFiscal.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.DgvPeriodosFiscal.BackgroundColor = System.Drawing.Color.White;
+            this.DgvPeriodosFiscal.BorderStyle = System.Windows.Forms.BorderStyle.None;
+            this.DgvPeriodosFiscal.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.SingleHorizontal;
             dataGridViewCellStyle1.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
             dataGridViewCellStyle1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
             dataGridViewCellStyle1.Font = new System.Drawing.Font("Segoe UI", 9F);
@@ -680,10 +700,10 @@ namespace NomiMex.Presentacion.Formularios
             dataGridViewCellStyle1.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
             dataGridViewCellStyle1.SelectionForeColor = System.Drawing.Color.White;
             dataGridViewCellStyle1.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
-            this.dgvPeriodosFiscal.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
-            this.dgvPeriodosFiscal.ColumnHeadersHeight = 30;
-            this.dgvPeriodosFiscal.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
-            this.dgvPeriodosFiscal.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
+            this.DgvPeriodosFiscal.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
+            this.DgvPeriodosFiscal.ColumnHeadersHeight = 30;
+            this.DgvPeriodosFiscal.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+            this.DgvPeriodosFiscal.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
             this.colPeriodoNumero,
             this.colPeriodoInicio,
             this.colPeriodoFin,
@@ -695,92 +715,116 @@ namespace NomiMex.Presentacion.Formularios
             dataGridViewCellStyle2.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(37)))), ((int)(((byte)(99)))), ((int)(((byte)(235)))));
             dataGridViewCellStyle2.SelectionForeColor = System.Drawing.Color.White;
             dataGridViewCellStyle2.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
-            this.dgvPeriodosFiscal.DefaultCellStyle = dataGridViewCellStyle2;
-            this.dgvPeriodosFiscal.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.dgvPeriodosFiscal.EnableHeadersVisualStyles = false;
-            this.dgvPeriodosFiscal.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(226)))), ((int)(((byte)(232)))), ((int)(((byte)(240)))));
-            this.dgvPeriodosFiscal.Location = new System.Drawing.Point(6, 18);
-            this.dgvPeriodosFiscal.MultiSelect = false;
-            this.dgvPeriodosFiscal.Name = "dgvPeriodosFiscal";
-            this.dgvPeriodosFiscal.ReadOnly = true;
-            this.dgvPeriodosFiscal.RowHeadersVisible = false;
-            this.dgvPeriodosFiscal.RowTemplate.Height = 26;
-            this.dgvPeriodosFiscal.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvPeriodosFiscal.Size = new System.Drawing.Size(301, 284);
-            this.dgvPeriodosFiscal.TabIndex = 0;
-            this.dgvPeriodosFiscal.SelectionChanged += new System.EventHandler(this.dgvPeriodosFiscal_SelectionChanged);
-            //
+            this.DgvPeriodosFiscal.DefaultCellStyle = dataGridViewCellStyle2;
+            this.DgvPeriodosFiscal.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.DgvPeriodosFiscal.EnableHeadersVisualStyles = false;
+            this.DgvPeriodosFiscal.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(226)))), ((int)(((byte)(232)))), ((int)(((byte)(240)))));
+            this.DgvPeriodosFiscal.Location = new System.Drawing.Point(6, 63);
+            this.DgvPeriodosFiscal.MultiSelect = false;
+            this.DgvPeriodosFiscal.Name = "DgvPeriodosFiscal";
+            this.DgvPeriodosFiscal.ReadOnly = true;
+            this.DgvPeriodosFiscal.RowHeadersVisible = false;
+            this.DgvPeriodosFiscal.RowTemplate.Height = 26;
+            this.DgvPeriodosFiscal.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+            this.DgvPeriodosFiscal.Size = new System.Drawing.Size(301, 239);
+            this.DgvPeriodosFiscal.TabIndex = 0;
+            this.DgvPeriodosFiscal.SelectionChanged += new System.EventHandler(this.DgvPeriodosFiscal_SelectionChanged);
+            // 
             // colPeriodoNumero
-            //
+            // 
+            this.colPeriodoNumero.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
             this.colPeriodoNumero.DataPropertyName = "NumeroPeriodo";
-            this.colPeriodoNumero.HeaderText = "No.";
+            this.colPeriodoNumero.DefaultCellStyle.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
+            this.colPeriodoNumero.FillWeight = 14F;
+            this.colPeriodoNumero.HeaderText = "Periodo";
+            this.colPeriodoNumero.MinimumWidth = 70;
             this.colPeriodoNumero.Name = "colPeriodoNumero";
-            this.colPeriodoNumero.MinimumWidth = 50;
-            this.colPeriodoNumero.FillWeight = 50F;
             this.colPeriodoNumero.ReadOnly = true;
-            //
+            this.colPeriodoNumero.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
+            // 
             // colPeriodoInicio
-            //
+            // 
+            this.colPeriodoInicio.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
             this.colPeriodoInicio.DataPropertyName = "FechaInicio";
+            this.colPeriodoInicio.DefaultCellStyle.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
             this.colPeriodoInicio.DefaultCellStyle.Format = "dd/MM/yyyy";
+            this.colPeriodoInicio.FillWeight = 28F;
             this.colPeriodoInicio.HeaderText = "Inicio";
+            this.colPeriodoInicio.MinimumWidth = 85;
             this.colPeriodoInicio.Name = "colPeriodoInicio";
-            this.colPeriodoInicio.MinimumWidth = 94;
-            this.colPeriodoInicio.FillWeight = 94F;
             this.colPeriodoInicio.ReadOnly = true;
-            //
+            this.colPeriodoInicio.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
+            // 
             // colPeriodoFin
-            //
+            // 
+            this.colPeriodoFin.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
             this.colPeriodoFin.DataPropertyName = "FechaFin";
+            this.colPeriodoFin.DefaultCellStyle.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
             this.colPeriodoFin.DefaultCellStyle.Format = "dd/MM/yyyy";
+            this.colPeriodoFin.FillWeight = 28F;
             this.colPeriodoFin.HeaderText = "Fin";
+            this.colPeriodoFin.MinimumWidth = 85;
             this.colPeriodoFin.Name = "colPeriodoFin";
-            this.colPeriodoFin.MinimumWidth = 94;
-            this.colPeriodoFin.FillWeight = 94F;
             this.colPeriodoFin.ReadOnly = true;
-            //
+            this.colPeriodoFin.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
+            // 
             // colPeriodoEstatus
-            //
+            // 
+            this.colPeriodoEstatus.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
             this.colPeriodoEstatus.DataPropertyName = "EstatusGeneral";
+            this.colPeriodoEstatus.DefaultCellStyle.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            this.colPeriodoEstatus.FillWeight = 30F;
             this.colPeriodoEstatus.HeaderText = "Estatus";
+            this.colPeriodoEstatus.MinimumWidth = 80;
             this.colPeriodoEstatus.Name = "colPeriodoEstatus";
-            this.colPeriodoEstatus.MinimumWidth = 102;
-            this.colPeriodoEstatus.FillWeight = 102F;
             this.colPeriodoEstatus.ReadOnly = true;
+            this.colPeriodoEstatus.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
             // 
-            // lblAvisoPeriodo
+            // BtnAgregarPeriodo
             // 
-            this.lblAvisoPeriodo.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.lblAvisoPeriodo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
-            this.lblAvisoPeriodo.Location = new System.Drawing.Point(6, 302);
-            this.lblAvisoPeriodo.Name = "lblAvisoPeriodo";
-            this.lblAvisoPeriodo.Size = new System.Drawing.Size(301, 46);
-            this.lblAvisoPeriodo.TabIndex = 1;
-            this.lblAvisoPeriodo.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.BtnAgregarPeriodo.Dock = System.Windows.Forms.DockStyle.Top;
+            this.BtnAgregarPeriodo.Location = new System.Drawing.Point(6, 18);
+            this.BtnAgregarPeriodo.Name = "BtnAgregarPeriodo";
+            this.BtnAgregarPeriodo.Size = new System.Drawing.Size(301, 45);
+            this.BtnAgregarPeriodo.TabIndex = 2;
+            this.BtnAgregarPeriodo.Text = "Agregar periodo especial (SAT 99)";
+            this.BtnAgregarPeriodo.UseVisualStyleBackColor = true;
+            this.BtnAgregarPeriodo.Click += new System.EventHandler(this.BtnAgregarPeriodo_Click);
             // 
-            // grpTrabajadores
+            // LblAvisoPeriodo
             // 
-            this.grpTrabajadores.Controls.Add(this.dgvEmpleadosPeriodo);
-            this.grpTrabajadores.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.grpTrabajadores.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
-            this.grpTrabajadores.Location = new System.Drawing.Point(0, 0);
-            this.grpTrabajadores.Name = "grpTrabajadores";
-            this.grpTrabajadores.Padding = new System.Windows.Forms.Padding(8, 2, 8, 8);
-            this.grpTrabajadores.Size = new System.Drawing.Size(650, 333);
-            this.grpTrabajadores.TabIndex = 0;
-            this.grpTrabajadores.TabStop = false;
-            this.grpTrabajadores.Text = "Trabajadores del periodo en proceso";
+            this.LblAvisoPeriodo.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.LblAvisoPeriodo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
+            this.LblAvisoPeriodo.Location = new System.Drawing.Point(6, 302);
+            this.LblAvisoPeriodo.Name = "LblAvisoPeriodo";
+            this.LblAvisoPeriodo.Size = new System.Drawing.Size(301, 46);
+            this.LblAvisoPeriodo.TabIndex = 1;
+            this.LblAvisoPeriodo.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
-            // dgvEmpleadosPeriodo
+            // GrpTrabajadores
             // 
-            this.dgvEmpleadosPeriodo.AllowUserToAddRows = false;
-            this.dgvEmpleadosPeriodo.AllowUserToDeleteRows = false;
-            this.dgvEmpleadosPeriodo.AllowUserToResizeRows = false;
-            this.dgvEmpleadosPeriodo.AutoGenerateColumns = false;
-            this.dgvEmpleadosPeriodo.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
-            this.dgvEmpleadosPeriodo.BackgroundColor = System.Drawing.Color.White;
-            this.dgvEmpleadosPeriodo.BorderStyle = System.Windows.Forms.BorderStyle.None;
-            this.dgvEmpleadosPeriodo.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.SingleHorizontal;
+            this.GrpTrabajadores.Controls.Add(this.DgvEmpleadosPeriodo);
+            this.GrpTrabajadores.Controls.Add(this.BtnAgregarEmpleadoPeriodo);
+            this.GrpTrabajadores.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.GrpTrabajadores.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.GrpTrabajadores.Location = new System.Drawing.Point(0, 0);
+            this.GrpTrabajadores.Name = "GrpTrabajadores";
+            this.GrpTrabajadores.Padding = new System.Windows.Forms.Padding(8, 2, 8, 8);
+            this.GrpTrabajadores.Size = new System.Drawing.Size(650, 333);
+            this.GrpTrabajadores.TabIndex = 0;
+            this.GrpTrabajadores.TabStop = false;
+            this.GrpTrabajadores.Text = "Trabajadores del periodo en proceso";
+            // 
+            // DgvEmpleadosPeriodo
+            // 
+            this.DgvEmpleadosPeriodo.AllowUserToAddRows = false;
+            this.DgvEmpleadosPeriodo.AllowUserToDeleteRows = false;
+            this.DgvEmpleadosPeriodo.AllowUserToResizeRows = false;
+            this.DgvEmpleadosPeriodo.AutoGenerateColumns = false;
+            this.DgvEmpleadosPeriodo.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.DgvEmpleadosPeriodo.BackgroundColor = System.Drawing.Color.White;
+            this.DgvEmpleadosPeriodo.BorderStyle = System.Windows.Forms.BorderStyle.None;
+            this.DgvEmpleadosPeriodo.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.SingleHorizontal;
             dataGridViewCellStyle3.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
             dataGridViewCellStyle3.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
             dataGridViewCellStyle3.Font = new System.Drawing.Font("Segoe UI", 9F);
@@ -788,10 +832,10 @@ namespace NomiMex.Presentacion.Formularios
             dataGridViewCellStyle3.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
             dataGridViewCellStyle3.SelectionForeColor = System.Drawing.Color.White;
             dataGridViewCellStyle3.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.dgvEmpleadosPeriodo.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle3;
-            this.dgvEmpleadosPeriodo.ColumnHeadersHeight = 42;
-            this.dgvEmpleadosPeriodo.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
-            this.dgvEmpleadosPeriodo.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
+            this.DgvEmpleadosPeriodo.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle3;
+            this.DgvEmpleadosPeriodo.ColumnHeadersHeight = 42;
+            this.DgvEmpleadosPeriodo.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+            this.DgvEmpleadosPeriodo.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
             this.colEmpNumero,
             this.colEmpNombre,
             this.colEmpPuesto,
@@ -800,7 +844,7 @@ namespace NomiMex.Presentacion.Formularios
             this.colEmpDeducciones,
             this.colEmpNeto,
             this.colEmpEstatus});
-            this.dgvEmpleadosPeriodo.DataSource = this.bsEmpleadosPeriodo;
+            this.DgvEmpleadosPeriodo.DataSource = this.BsEmpleadosPeriodo;
             dataGridViewCellStyle8.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
             dataGridViewCellStyle8.BackColor = System.Drawing.Color.White;
             dataGridViewCellStyle8.Font = new System.Drawing.Font("Segoe UI", 9F);
@@ -808,21 +852,21 @@ namespace NomiMex.Presentacion.Formularios
             dataGridViewCellStyle8.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(37)))), ((int)(((byte)(99)))), ((int)(((byte)(235)))));
             dataGridViewCellStyle8.SelectionForeColor = System.Drawing.Color.White;
             dataGridViewCellStyle8.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
-            this.dgvEmpleadosPeriodo.DefaultCellStyle = dataGridViewCellStyle8;
-            this.dgvEmpleadosPeriodo.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.dgvEmpleadosPeriodo.EnableHeadersVisualStyles = false;
-            this.dgvEmpleadosPeriodo.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(226)))), ((int)(((byte)(232)))), ((int)(((byte)(240)))));
-            this.dgvEmpleadosPeriodo.Location = new System.Drawing.Point(8, 18);
-            this.dgvEmpleadosPeriodo.MultiSelect = false;
-            this.dgvEmpleadosPeriodo.Name = "dgvEmpleadosPeriodo";
-            this.dgvEmpleadosPeriodo.ReadOnly = true;
-            this.dgvEmpleadosPeriodo.RowHeadersVisible = false;
-            this.dgvEmpleadosPeriodo.RowTemplate.Height = 28;
-            this.dgvEmpleadosPeriodo.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvEmpleadosPeriodo.Size = new System.Drawing.Size(634, 307);
-            this.dgvEmpleadosPeriodo.TabIndex = 0;
-            this.dgvEmpleadosPeriodo.CellFormatting += new System.Windows.Forms.DataGridViewCellFormattingEventHandler(this.dgvEmpleadosPeriodo_CellFormatting);
-            this.dgvEmpleadosPeriodo.SelectionChanged += new System.EventHandler(this.dgvEmpleadosPeriodo_SelectionChanged);
+            this.DgvEmpleadosPeriodo.DefaultCellStyle = dataGridViewCellStyle8;
+            this.DgvEmpleadosPeriodo.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.DgvEmpleadosPeriodo.EnableHeadersVisualStyles = false;
+            this.DgvEmpleadosPeriodo.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(226)))), ((int)(((byte)(232)))), ((int)(((byte)(240)))));
+            this.DgvEmpleadosPeriodo.Location = new System.Drawing.Point(8, 48);
+            this.DgvEmpleadosPeriodo.MultiSelect = false;
+            this.DgvEmpleadosPeriodo.Name = "DgvEmpleadosPeriodo";
+            this.DgvEmpleadosPeriodo.ReadOnly = true;
+            this.DgvEmpleadosPeriodo.RowHeadersVisible = false;
+            this.DgvEmpleadosPeriodo.RowTemplate.Height = 28;
+            this.DgvEmpleadosPeriodo.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+            this.DgvEmpleadosPeriodo.Size = new System.Drawing.Size(634, 277);
+            this.DgvEmpleadosPeriodo.TabIndex = 0;
+            this.DgvEmpleadosPeriodo.CellFormatting += new System.Windows.Forms.DataGridViewCellFormattingEventHandler(this.DgvEmpleadosPeriodo_CellFormatting);
+            this.DgvEmpleadosPeriodo.SelectionChanged += new System.EventHandler(this.DgvEmpleadosPeriodo_SelectionChanged);
             // 
             // colEmpNumero
             // 
@@ -901,15 +945,26 @@ namespace NomiMex.Presentacion.Formularios
             this.colEmpEstatus.Name = "colEmpEstatus";
             this.colEmpEstatus.ReadOnly = true;
             // 
-            // bsEmpleadosPeriodo
+            // BsEmpleadosPeriodo
             // 
-            this.bsEmpleadosPeriodo.DataSource = typeof(NomiMex.Entidades.Vistas.PreReciboDTO);
+            this.BsEmpleadosPeriodo.DataSource = typeof(NomiMex.Entidades.Vistas.PreReciboDTO);
+            // 
+            // BtnAgregarEmpleadoPeriodo
+            // 
+            this.BtnAgregarEmpleadoPeriodo.Dock = System.Windows.Forms.DockStyle.Top;
+            this.BtnAgregarEmpleadoPeriodo.Location = new System.Drawing.Point(8, 18);
+            this.BtnAgregarEmpleadoPeriodo.Name = "BtnAgregarEmpleadoPeriodo";
+            this.BtnAgregarEmpleadoPeriodo.Size = new System.Drawing.Size(634, 30);
+            this.BtnAgregarEmpleadoPeriodo.TabIndex = 1;
+            this.BtnAgregarEmpleadoPeriodo.Text = "+ Agregar empleado al periodo";
+            this.BtnAgregarEmpleadoPeriodo.UseVisualStyleBackColor = true;
+            this.BtnAgregarEmpleadoPeriodo.Click += new System.EventHandler(this.BtnAgregarEmpleadoPeriodo_Click);
             // 
             // tlpRecibo
             // 
             this.tlpRecibo.ColumnCount = 1;
             this.tlpRecibo.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tlpRecibo.Controls.Add(this.grpTrabajador, 0, 0);
+            this.tlpRecibo.Controls.Add(this.GrpTrabajador, 0, 0);
             this.tlpRecibo.Controls.Add(this.tlpCuerpo, 0, 1);
             this.tlpRecibo.Controls.Add(this.tlpPie, 0, 2);
             this.tlpRecibo.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -923,18 +978,18 @@ namespace NomiMex.Presentacion.Formularios
             this.tlpRecibo.Size = new System.Drawing.Size(711, 710);
             this.tlpRecibo.TabIndex = 0;
             // 
-            // grpTrabajador
+            // GrpTrabajador
             // 
-            this.grpTrabajador.Controls.Add(this.tlpTrabajador);
-            this.grpTrabajador.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.grpTrabajador.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
-            this.grpTrabajador.Location = new System.Drawing.Point(9, 9);
-            this.grpTrabajador.Name = "grpTrabajador";
-            this.grpTrabajador.Padding = new System.Windows.Forms.Padding(6, 2, 6, 4);
-            this.grpTrabajador.Size = new System.Drawing.Size(693, 100);
-            this.grpTrabajador.TabIndex = 0;
-            this.grpTrabajador.TabStop = false;
-            this.grpTrabajador.Text = "Datos del trabajador";
+            this.GrpTrabajador.Controls.Add(this.tlpTrabajador);
+            this.GrpTrabajador.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.GrpTrabajador.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.GrpTrabajador.Location = new System.Drawing.Point(9, 9);
+            this.GrpTrabajador.Name = "GrpTrabajador";
+            this.GrpTrabajador.Padding = new System.Windows.Forms.Padding(6, 2, 6, 4);
+            this.GrpTrabajador.Size = new System.Drawing.Size(693, 100);
+            this.GrpTrabajador.TabIndex = 0;
+            this.GrpTrabajador.TabStop = false;
+            this.GrpTrabajador.Text = "Datos del trabajador";
             // 
             // tlpTrabajador
             // 
@@ -945,24 +1000,24 @@ namespace NomiMex.Presentacion.Formularios
             this.tlpTrabajador.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 24F));
             this.tlpTrabajador.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle());
             this.tlpTrabajador.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 36F));
-            this.tlpTrabajador.Controls.Add(this.lblNombreTitulo, 0, 0);
-            this.tlpTrabajador.Controls.Add(this.lblNombreTrabajador, 1, 0);
-            this.tlpTrabajador.Controls.Add(this.lblNumeroEmpleadoTitulo, 2, 0);
-            this.tlpTrabajador.Controls.Add(this.lblNumeroEmpleado, 3, 0);
-            this.tlpTrabajador.Controls.Add(this.lblRFCTrabajadorTitulo, 4, 0);
-            this.tlpTrabajador.Controls.Add(this.lblRFCTrabajador, 5, 0);
-            this.tlpTrabajador.Controls.Add(this.lblCURPTitulo, 0, 1);
-            this.tlpTrabajador.Controls.Add(this.lblCURP, 1, 1);
-            this.tlpTrabajador.Controls.Add(this.lblNSSTitulo, 2, 1);
-            this.tlpTrabajador.Controls.Add(this.lblNSS, 3, 1);
-            this.tlpTrabajador.Controls.Add(this.lblPuestoTitulo, 4, 1);
-            this.tlpTrabajador.Controls.Add(this.lblPuestoDepartamento, 5, 1);
-            this.tlpTrabajador.Controls.Add(this.lblSalarioDiarioTitulo, 0, 2);
-            this.tlpTrabajador.Controls.Add(this.lblSalarioDiario, 1, 2);
-            this.tlpTrabajador.Controls.Add(this.lblSBCTitulo, 2, 2);
-            this.tlpTrabajador.Controls.Add(this.lblSBC, 3, 2);
-            this.tlpTrabajador.Controls.Add(this.lblDiasPagadosTitulo, 4, 2);
-            this.tlpTrabajador.Controls.Add(this.lblDiasPagados, 5, 2);
+            this.tlpTrabajador.Controls.Add(this.LblNombreTitulo, 0, 0);
+            this.tlpTrabajador.Controls.Add(this.LblNombreTrabajador, 1, 0);
+            this.tlpTrabajador.Controls.Add(this.LblNumeroEmpleadoTitulo, 2, 0);
+            this.tlpTrabajador.Controls.Add(this.LblNumeroEmpleado, 3, 0);
+            this.tlpTrabajador.Controls.Add(this.LblRFCTrabajadorTitulo, 4, 0);
+            this.tlpTrabajador.Controls.Add(this.LblRFCTrabajador, 5, 0);
+            this.tlpTrabajador.Controls.Add(this.LblCURPTitulo, 0, 1);
+            this.tlpTrabajador.Controls.Add(this.LblCURP, 1, 1);
+            this.tlpTrabajador.Controls.Add(this.LblNSSTitulo, 2, 1);
+            this.tlpTrabajador.Controls.Add(this.LblNSS, 3, 1);
+            this.tlpTrabajador.Controls.Add(this.LblPuestoTitulo, 4, 1);
+            this.tlpTrabajador.Controls.Add(this.LblPuestoDepartamento, 5, 1);
+            this.tlpTrabajador.Controls.Add(this.LblSalarioDiarioTitulo, 0, 2);
+            this.tlpTrabajador.Controls.Add(this.LblSalarioDiario, 1, 2);
+            this.tlpTrabajador.Controls.Add(this.LblSBCTitulo, 2, 2);
+            this.tlpTrabajador.Controls.Add(this.LblSBC, 3, 2);
+            this.tlpTrabajador.Controls.Add(this.LblDiasPagadosTitulo, 4, 2);
+            this.tlpTrabajador.Controls.Add(this.LblDiasPagados, 5, 2);
             this.tlpTrabajador.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tlpTrabajador.Location = new System.Drawing.Point(6, 18);
             this.tlpTrabajador.Name = "tlpTrabajador";
@@ -973,211 +1028,211 @@ namespace NomiMex.Presentacion.Formularios
             this.tlpTrabajador.Size = new System.Drawing.Size(681, 78);
             this.tlpTrabajador.TabIndex = 0;
             // 
-            // lblNombreTitulo
+            // LblNombreTitulo
             // 
-            this.lblNombreTitulo.Anchor = System.Windows.Forms.AnchorStyles.Left;
-            this.lblNombreTitulo.AutoSize = true;
-            this.lblNombreTitulo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
-            this.lblNombreTitulo.Location = new System.Drawing.Point(3, 5);
-            this.lblNombreTitulo.Name = "lblNombreTitulo";
-            this.lblNombreTitulo.Size = new System.Drawing.Size(51, 15);
-            this.lblNombreTitulo.TabIndex = 0;
-            this.lblNombreTitulo.Text = "Nombre";
+            this.LblNombreTitulo.Anchor = System.Windows.Forms.AnchorStyles.Left;
+            this.LblNombreTitulo.AutoSize = true;
+            this.LblNombreTitulo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
+            this.LblNombreTitulo.Location = new System.Drawing.Point(3, 5);
+            this.LblNombreTitulo.Name = "LblNombreTitulo";
+            this.LblNombreTitulo.Size = new System.Drawing.Size(51, 15);
+            this.LblNombreTitulo.TabIndex = 0;
+            this.LblNombreTitulo.Text = "Nombre";
             // 
-            // lblNombreTrabajador
+            // LblNombreTrabajador
             // 
-            this.lblNombreTrabajador.AutoEllipsis = true;
-            this.lblNombreTrabajador.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.lblNombreTrabajador.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.lblNombreTrabajador.Location = new System.Drawing.Point(76, 0);
-            this.lblNombreTrabajador.Name = "lblNombreTrabajador";
-            this.lblNombreTrabajador.Size = new System.Drawing.Size(166, 25);
-            this.lblNombreTrabajador.TabIndex = 1;
-            this.lblNombreTrabajador.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.LblNombreTrabajador.AutoEllipsis = true;
+            this.LblNombreTrabajador.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.LblNombreTrabajador.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.LblNombreTrabajador.Location = new System.Drawing.Point(76, 0);
+            this.LblNombreTrabajador.Name = "LblNombreTrabajador";
+            this.LblNombreTrabajador.Size = new System.Drawing.Size(166, 25);
+            this.LblNombreTrabajador.TabIndex = 1;
+            this.LblNombreTrabajador.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
-            // lblNumeroEmpleadoTitulo
+            // LblNumeroEmpleadoTitulo
             // 
-            this.lblNumeroEmpleadoTitulo.Anchor = System.Windows.Forms.AnchorStyles.Left;
-            this.lblNumeroEmpleadoTitulo.AutoSize = true;
-            this.lblNumeroEmpleadoTitulo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
-            this.lblNumeroEmpleadoTitulo.Location = new System.Drawing.Point(248, 5);
-            this.lblNumeroEmpleadoTitulo.Name = "lblNumeroEmpleadoTitulo";
-            this.lblNumeroEmpleadoTitulo.Size = new System.Drawing.Size(82, 15);
-            this.lblNumeroEmpleadoTitulo.TabIndex = 2;
-            this.lblNumeroEmpleadoTitulo.Text = "No. empleado";
+            this.LblNumeroEmpleadoTitulo.Anchor = System.Windows.Forms.AnchorStyles.Left;
+            this.LblNumeroEmpleadoTitulo.AutoSize = true;
+            this.LblNumeroEmpleadoTitulo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
+            this.LblNumeroEmpleadoTitulo.Location = new System.Drawing.Point(248, 5);
+            this.LblNumeroEmpleadoTitulo.Name = "LblNumeroEmpleadoTitulo";
+            this.LblNumeroEmpleadoTitulo.Size = new System.Drawing.Size(82, 15);
+            this.LblNumeroEmpleadoTitulo.TabIndex = 2;
+            this.LblNumeroEmpleadoTitulo.Text = "No. empleado";
             // 
-            // lblNumeroEmpleado
+            // LblNumeroEmpleado
             // 
-            this.lblNumeroEmpleado.AutoEllipsis = true;
-            this.lblNumeroEmpleado.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.lblNumeroEmpleado.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.lblNumeroEmpleado.Location = new System.Drawing.Point(336, 0);
-            this.lblNumeroEmpleado.Name = "lblNumeroEmpleado";
-            this.lblNumeroEmpleado.Size = new System.Drawing.Size(97, 25);
-            this.lblNumeroEmpleado.TabIndex = 3;
-            this.lblNumeroEmpleado.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.LblNumeroEmpleado.AutoEllipsis = true;
+            this.LblNumeroEmpleado.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.LblNumeroEmpleado.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.LblNumeroEmpleado.Location = new System.Drawing.Point(336, 0);
+            this.LblNumeroEmpleado.Name = "LblNumeroEmpleado";
+            this.LblNumeroEmpleado.Size = new System.Drawing.Size(97, 25);
+            this.LblNumeroEmpleado.TabIndex = 3;
+            this.LblNumeroEmpleado.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
-            // lblRFCTrabajadorTitulo
+            // LblRFCTrabajadorTitulo
             // 
-            this.lblRFCTrabajadorTitulo.Anchor = System.Windows.Forms.AnchorStyles.Left;
-            this.lblRFCTrabajadorTitulo.AutoSize = true;
-            this.lblRFCTrabajadorTitulo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
-            this.lblRFCTrabajadorTitulo.Location = new System.Drawing.Point(439, 5);
-            this.lblRFCTrabajadorTitulo.Name = "lblRFCTrabajadorTitulo";
-            this.lblRFCTrabajadorTitulo.Size = new System.Drawing.Size(28, 15);
-            this.lblRFCTrabajadorTitulo.TabIndex = 4;
-            this.lblRFCTrabajadorTitulo.Text = "RFC";
+            this.LblRFCTrabajadorTitulo.Anchor = System.Windows.Forms.AnchorStyles.Left;
+            this.LblRFCTrabajadorTitulo.AutoSize = true;
+            this.LblRFCTrabajadorTitulo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
+            this.LblRFCTrabajadorTitulo.Location = new System.Drawing.Point(439, 5);
+            this.LblRFCTrabajadorTitulo.Name = "LblRFCTrabajadorTitulo";
+            this.LblRFCTrabajadorTitulo.Size = new System.Drawing.Size(28, 15);
+            this.LblRFCTrabajadorTitulo.TabIndex = 4;
+            this.LblRFCTrabajadorTitulo.Text = "RFC";
             // 
-            // lblRFCTrabajador
+            // LblRFCTrabajador
             // 
-            this.lblRFCTrabajador.AutoEllipsis = true;
-            this.lblRFCTrabajador.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.lblRFCTrabajador.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.lblRFCTrabajador.Location = new System.Drawing.Point(528, 0);
-            this.lblRFCTrabajador.Name = "lblRFCTrabajador";
-            this.lblRFCTrabajador.Size = new System.Drawing.Size(150, 25);
-            this.lblRFCTrabajador.TabIndex = 5;
-            this.lblRFCTrabajador.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.LblRFCTrabajador.AutoEllipsis = true;
+            this.LblRFCTrabajador.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.LblRFCTrabajador.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.LblRFCTrabajador.Location = new System.Drawing.Point(528, 0);
+            this.LblRFCTrabajador.Name = "LblRFCTrabajador";
+            this.LblRFCTrabajador.Size = new System.Drawing.Size(150, 25);
+            this.LblRFCTrabajador.TabIndex = 5;
+            this.LblRFCTrabajador.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
-            // lblCURPTitulo
+            // LblCURPTitulo
             // 
-            this.lblCURPTitulo.Anchor = System.Windows.Forms.AnchorStyles.Left;
-            this.lblCURPTitulo.AutoSize = true;
-            this.lblCURPTitulo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
-            this.lblCURPTitulo.Location = new System.Drawing.Point(3, 30);
-            this.lblCURPTitulo.Name = "lblCURPTitulo";
-            this.lblCURPTitulo.Size = new System.Drawing.Size(37, 15);
-            this.lblCURPTitulo.TabIndex = 6;
-            this.lblCURPTitulo.Text = "CURP";
+            this.LblCURPTitulo.Anchor = System.Windows.Forms.AnchorStyles.Left;
+            this.LblCURPTitulo.AutoSize = true;
+            this.LblCURPTitulo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
+            this.LblCURPTitulo.Location = new System.Drawing.Point(3, 30);
+            this.LblCURPTitulo.Name = "LblCURPTitulo";
+            this.LblCURPTitulo.Size = new System.Drawing.Size(37, 15);
+            this.LblCURPTitulo.TabIndex = 6;
+            this.LblCURPTitulo.Text = "CURP";
             // 
-            // lblCURP
+            // LblCURP
             // 
-            this.lblCURP.AutoEllipsis = true;
-            this.lblCURP.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.lblCURP.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.lblCURP.Location = new System.Drawing.Point(76, 25);
-            this.lblCURP.Name = "lblCURP";
-            this.lblCURP.Size = new System.Drawing.Size(166, 25);
-            this.lblCURP.TabIndex = 7;
-            this.lblCURP.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.LblCURP.AutoEllipsis = true;
+            this.LblCURP.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.LblCURP.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.LblCURP.Location = new System.Drawing.Point(76, 25);
+            this.LblCURP.Name = "LblCURP";
+            this.LblCURP.Size = new System.Drawing.Size(166, 25);
+            this.LblCURP.TabIndex = 7;
+            this.LblCURP.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
-            // lblNSSTitulo
+            // LblNSSTitulo
             // 
-            this.lblNSSTitulo.Anchor = System.Windows.Forms.AnchorStyles.Left;
-            this.lblNSSTitulo.AutoSize = true;
-            this.lblNSSTitulo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
-            this.lblNSSTitulo.Location = new System.Drawing.Point(248, 30);
-            this.lblNSSTitulo.Name = "lblNSSTitulo";
-            this.lblNSSTitulo.Size = new System.Drawing.Size(28, 15);
-            this.lblNSSTitulo.TabIndex = 8;
-            this.lblNSSTitulo.Text = "NSS";
+            this.LblNSSTitulo.Anchor = System.Windows.Forms.AnchorStyles.Left;
+            this.LblNSSTitulo.AutoSize = true;
+            this.LblNSSTitulo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
+            this.LblNSSTitulo.Location = new System.Drawing.Point(248, 30);
+            this.LblNSSTitulo.Name = "LblNSSTitulo";
+            this.LblNSSTitulo.Size = new System.Drawing.Size(28, 15);
+            this.LblNSSTitulo.TabIndex = 8;
+            this.LblNSSTitulo.Text = "NSS";
             // 
-            // lblNSS
+            // LblNSS
             // 
-            this.lblNSS.AutoEllipsis = true;
-            this.lblNSS.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.lblNSS.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.lblNSS.Location = new System.Drawing.Point(336, 25);
-            this.lblNSS.Name = "lblNSS";
-            this.lblNSS.Size = new System.Drawing.Size(97, 25);
-            this.lblNSS.TabIndex = 9;
-            this.lblNSS.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.LblNSS.AutoEllipsis = true;
+            this.LblNSS.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.LblNSS.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.LblNSS.Location = new System.Drawing.Point(336, 25);
+            this.LblNSS.Name = "LblNSS";
+            this.LblNSS.Size = new System.Drawing.Size(97, 25);
+            this.LblNSS.TabIndex = 9;
+            this.LblNSS.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
-            // lblPuestoTitulo
+            // LblPuestoTitulo
             // 
-            this.lblPuestoTitulo.Anchor = System.Windows.Forms.AnchorStyles.Left;
-            this.lblPuestoTitulo.AutoSize = true;
-            this.lblPuestoTitulo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
-            this.lblPuestoTitulo.Location = new System.Drawing.Point(439, 30);
-            this.lblPuestoTitulo.Name = "lblPuestoTitulo";
-            this.lblPuestoTitulo.Size = new System.Drawing.Size(83, 15);
-            this.lblPuestoTitulo.TabIndex = 10;
-            this.lblPuestoTitulo.Text = "Puesto/Depto.";
+            this.LblPuestoTitulo.Anchor = System.Windows.Forms.AnchorStyles.Left;
+            this.LblPuestoTitulo.AutoSize = true;
+            this.LblPuestoTitulo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
+            this.LblPuestoTitulo.Location = new System.Drawing.Point(439, 30);
+            this.LblPuestoTitulo.Name = "LblPuestoTitulo";
+            this.LblPuestoTitulo.Size = new System.Drawing.Size(83, 15);
+            this.LblPuestoTitulo.TabIndex = 10;
+            this.LblPuestoTitulo.Text = "Puesto/Depto.";
             // 
-            // lblPuestoDepartamento
+            // LblPuestoDepartamento
             // 
-            this.lblPuestoDepartamento.AutoEllipsis = true;
-            this.lblPuestoDepartamento.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.lblPuestoDepartamento.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.lblPuestoDepartamento.Location = new System.Drawing.Point(528, 25);
-            this.lblPuestoDepartamento.Name = "lblPuestoDepartamento";
-            this.lblPuestoDepartamento.Size = new System.Drawing.Size(150, 25);
-            this.lblPuestoDepartamento.TabIndex = 11;
-            this.lblPuestoDepartamento.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.LblPuestoDepartamento.AutoEllipsis = true;
+            this.LblPuestoDepartamento.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.LblPuestoDepartamento.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.LblPuestoDepartamento.Location = new System.Drawing.Point(528, 25);
+            this.LblPuestoDepartamento.Name = "LblPuestoDepartamento";
+            this.LblPuestoDepartamento.Size = new System.Drawing.Size(150, 25);
+            this.LblPuestoDepartamento.TabIndex = 11;
+            this.LblPuestoDepartamento.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
-            // lblSalarioDiarioTitulo
+            // LblSalarioDiarioTitulo
             // 
-            this.lblSalarioDiarioTitulo.Anchor = System.Windows.Forms.AnchorStyles.Left;
-            this.lblSalarioDiarioTitulo.AutoSize = true;
-            this.lblSalarioDiarioTitulo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
-            this.lblSalarioDiarioTitulo.Location = new System.Drawing.Point(3, 56);
-            this.lblSalarioDiarioTitulo.Name = "lblSalarioDiarioTitulo";
-            this.lblSalarioDiarioTitulo.Size = new System.Drawing.Size(67, 15);
-            this.lblSalarioDiarioTitulo.TabIndex = 12;
-            this.lblSalarioDiarioTitulo.Text = "Salario (SD)";
+            this.LblSalarioDiarioTitulo.Anchor = System.Windows.Forms.AnchorStyles.Left;
+            this.LblSalarioDiarioTitulo.AutoSize = true;
+            this.LblSalarioDiarioTitulo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
+            this.LblSalarioDiarioTitulo.Location = new System.Drawing.Point(3, 56);
+            this.LblSalarioDiarioTitulo.Name = "LblSalarioDiarioTitulo";
+            this.LblSalarioDiarioTitulo.Size = new System.Drawing.Size(67, 15);
+            this.LblSalarioDiarioTitulo.TabIndex = 12;
+            this.LblSalarioDiarioTitulo.Text = "Salario (SD)";
             // 
-            // lblSalarioDiario
+            // LblSalarioDiario
             // 
-            this.lblSalarioDiario.AutoEllipsis = true;
-            this.lblSalarioDiario.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.lblSalarioDiario.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.lblSalarioDiario.Location = new System.Drawing.Point(76, 50);
-            this.lblSalarioDiario.Name = "lblSalarioDiario";
-            this.lblSalarioDiario.Size = new System.Drawing.Size(166, 28);
-            this.lblSalarioDiario.TabIndex = 13;
-            this.lblSalarioDiario.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.LblSalarioDiario.AutoEllipsis = true;
+            this.LblSalarioDiario.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.LblSalarioDiario.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.LblSalarioDiario.Location = new System.Drawing.Point(76, 50);
+            this.LblSalarioDiario.Name = "LblSalarioDiario";
+            this.LblSalarioDiario.Size = new System.Drawing.Size(166, 28);
+            this.LblSalarioDiario.TabIndex = 13;
+            this.LblSalarioDiario.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
-            // lblSBCTitulo
+            // LblSBCTitulo
             // 
-            this.lblSBCTitulo.Anchor = System.Windows.Forms.AnchorStyles.Left;
-            this.lblSBCTitulo.AutoSize = true;
-            this.lblSBCTitulo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
-            this.lblSBCTitulo.Location = new System.Drawing.Point(248, 56);
-            this.lblSBCTitulo.Name = "lblSBCTitulo";
-            this.lblSBCTitulo.Size = new System.Drawing.Size(28, 15);
-            this.lblSBCTitulo.TabIndex = 14;
-            this.lblSBCTitulo.Text = "SBC";
+            this.LblSBCTitulo.Anchor = System.Windows.Forms.AnchorStyles.Left;
+            this.LblSBCTitulo.AutoSize = true;
+            this.LblSBCTitulo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
+            this.LblSBCTitulo.Location = new System.Drawing.Point(248, 56);
+            this.LblSBCTitulo.Name = "LblSBCTitulo";
+            this.LblSBCTitulo.Size = new System.Drawing.Size(28, 15);
+            this.LblSBCTitulo.TabIndex = 14;
+            this.LblSBCTitulo.Text = "SBC";
             // 
-            // lblSBC
+            // LblSBC
             // 
-            this.lblSBC.AutoEllipsis = true;
-            this.lblSBC.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.lblSBC.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.lblSBC.Location = new System.Drawing.Point(336, 50);
-            this.lblSBC.Name = "lblSBC";
-            this.lblSBC.Size = new System.Drawing.Size(97, 28);
-            this.lblSBC.TabIndex = 15;
-            this.lblSBC.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.LblSBC.AutoEllipsis = true;
+            this.LblSBC.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.LblSBC.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.LblSBC.Location = new System.Drawing.Point(336, 50);
+            this.LblSBC.Name = "LblSBC";
+            this.LblSBC.Size = new System.Drawing.Size(97, 28);
+            this.LblSBC.TabIndex = 15;
+            this.LblSBC.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
-            // lblDiasPagadosTitulo
+            // LblDiasPagadosTitulo
             // 
-            this.lblDiasPagadosTitulo.Anchor = System.Windows.Forms.AnchorStyles.Left;
-            this.lblDiasPagadosTitulo.AutoSize = true;
-            this.lblDiasPagadosTitulo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
-            this.lblDiasPagadosTitulo.Location = new System.Drawing.Point(439, 56);
-            this.lblDiasPagadosTitulo.Name = "lblDiasPagadosTitulo";
-            this.lblDiasPagadosTitulo.Size = new System.Drawing.Size(77, 15);
-            this.lblDiasPagadosTitulo.TabIndex = 16;
-            this.lblDiasPagadosTitulo.Text = "Días pagados";
+            this.LblDiasPagadosTitulo.Anchor = System.Windows.Forms.AnchorStyles.Left;
+            this.LblDiasPagadosTitulo.AutoSize = true;
+            this.LblDiasPagadosTitulo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
+            this.LblDiasPagadosTitulo.Location = new System.Drawing.Point(439, 56);
+            this.LblDiasPagadosTitulo.Name = "LblDiasPagadosTitulo";
+            this.LblDiasPagadosTitulo.Size = new System.Drawing.Size(77, 15);
+            this.LblDiasPagadosTitulo.TabIndex = 16;
+            this.LblDiasPagadosTitulo.Text = "Días pagados";
             // 
-            // lblDiasPagados
+            // LblDiasPagados
             // 
-            this.lblDiasPagados.AutoEllipsis = true;
-            this.lblDiasPagados.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.lblDiasPagados.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.lblDiasPagados.Location = new System.Drawing.Point(528, 50);
-            this.lblDiasPagados.Name = "lblDiasPagados";
-            this.lblDiasPagados.Size = new System.Drawing.Size(150, 28);
-            this.lblDiasPagados.TabIndex = 17;
-            this.lblDiasPagados.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.LblDiasPagados.AutoEllipsis = true;
+            this.LblDiasPagados.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.LblDiasPagados.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.LblDiasPagados.Location = new System.Drawing.Point(528, 50);
+            this.LblDiasPagados.Name = "LblDiasPagados";
+            this.LblDiasPagados.Size = new System.Drawing.Size(150, 28);
+            this.LblDiasPagados.TabIndex = 17;
+            this.LblDiasPagados.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
             // tlpCuerpo
             // 
             this.tlpCuerpo.ColumnCount = 2;
             this.tlpCuerpo.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
             this.tlpCuerpo.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
-            this.tlpCuerpo.Controls.Add(this.grpPercepciones, 0, 0);
-            this.tlpCuerpo.Controls.Add(this.grpDeducciones, 1, 0);
+            this.tlpCuerpo.Controls.Add(this.GrpPercepciones, 0, 0);
+            this.tlpCuerpo.Controls.Add(this.GrpDeducciones, 1, 0);
             this.tlpCuerpo.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tlpCuerpo.Location = new System.Drawing.Point(9, 115);
             this.tlpCuerpo.Name = "tlpCuerpo";
@@ -1186,31 +1241,33 @@ namespace NomiMex.Presentacion.Formularios
             this.tlpCuerpo.Size = new System.Drawing.Size(693, 380);
             this.tlpCuerpo.TabIndex = 2;
             // 
-            // grpPercepciones
+            // GrpPercepciones
             // 
-            this.grpPercepciones.Controls.Add(this.dgvPercepciones);
-            this.grpPercepciones.Controls.Add(this.btnAgregarPercepcion);
-            this.grpPercepciones.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.grpPercepciones.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.grpPercepciones.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
-            this.grpPercepciones.Location = new System.Drawing.Point(3, 3);
-            this.grpPercepciones.Margin = new System.Windows.Forms.Padding(3, 3, 4, 3);
-            this.grpPercepciones.Name = "grpPercepciones";
-            this.grpPercepciones.Padding = new System.Windows.Forms.Padding(4, 2, 4, 4);
-            this.grpPercepciones.Size = new System.Drawing.Size(339, 374);
-            this.grpPercepciones.TabIndex = 0;
-            this.grpPercepciones.TabStop = false;
-            this.grpPercepciones.Text = "PERCEPCIONES";
+            this.GrpPercepciones.Controls.Add(this.DgvPercepciones);
+            this.GrpPercepciones.Controls.Add(this.BtnAgregarPercepcion);
+            this.GrpPercepciones.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.GrpPercepciones.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.GrpPercepciones.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.GrpPercepciones.Location = new System.Drawing.Point(3, 3);
+            this.GrpPercepciones.Margin = new System.Windows.Forms.Padding(3, 3, 4, 3);
+            this.GrpPercepciones.Name = "GrpPercepciones";
+            this.GrpPercepciones.Padding = new System.Windows.Forms.Padding(4, 2, 4, 4);
+            this.GrpPercepciones.Size = new System.Drawing.Size(339, 374);
+            this.GrpPercepciones.TabIndex = 0;
+            this.GrpPercepciones.TabStop = false;
+            this.GrpPercepciones.Text = "PERCEPCIONES";
             // 
-            // dgvPercepciones
+            // DgvPercepciones
             // 
-            this.dgvPercepciones.AllowUserToAddRows = false;
-            this.dgvPercepciones.AllowUserToDeleteRows = false;
-            this.dgvPercepciones.AllowUserToResizeRows = false;
-            this.dgvPercepciones.AutoGenerateColumns = false;
-            this.dgvPercepciones.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
-            this.dgvPercepciones.AutoSizeRowsMode = System.Windows.Forms.DataGridViewAutoSizeRowsMode.AllCells;
-            this.dgvPercepciones.BackgroundColor = System.Drawing.Color.White;
+            this.DgvPercepciones.AllowUserToAddRows = false;
+            this.DgvPercepciones.AllowUserToDeleteRows = false;
+            this.DgvPercepciones.AllowUserToResizeRows = false;
+            this.DgvPercepciones.AutoGenerateColumns = false;
+            this.DgvPercepciones.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.DgvPercepciones.AutoSizeRowsMode = System.Windows.Forms.DataGridViewAutoSizeRowsMode.AllCells;
+            this.DgvPercepciones.BackgroundColor = System.Drawing.Color.White;
+            this.DgvPercepciones.BorderStyle = System.Windows.Forms.BorderStyle.Fixed3D;
+            this.DgvPercepciones.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.Sunken;
             dataGridViewCellStyle9.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
             dataGridViewCellStyle9.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(226)))), ((int)(((byte)(232)))), ((int)(((byte)(240)))));
             dataGridViewCellStyle9.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
@@ -1218,18 +1275,12 @@ namespace NomiMex.Presentacion.Formularios
             dataGridViewCellStyle9.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(226)))), ((int)(((byte)(232)))), ((int)(((byte)(240)))));
             dataGridViewCellStyle9.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
             dataGridViewCellStyle9.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.dgvPercepciones.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle9;
-            this.dgvPercepciones.ColumnHeadersHeight = 28;
-            this.dgvPercepciones.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            this.dgvPercepciones.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
-            this.colPercClave,
-            this.colPercConcepto,
-            this.colPercCantidad,
-            this.colPercGravado,
-            this.colPercExento,
-            this.colPercTotal,
-            this.colPercAlcance});
-            this.dgvPercepciones.ContextMenuStrip = this.cmsMenuRecibo;
+            this.DgvPercepciones.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle9;
+            this.DgvPercepciones.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            this.DgvPercepciones.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
+            this.colPercClave, this.colPercConcepto, this.colPercCantidad, this.colPercGravado,
+            this.colPercExento, this.colPercTotal, this.colPercAlcance});
+            this.DgvPercepciones.ContextMenuStrip = this.CmsMenuRecibo;
             dataGridViewCellStyle10.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
             dataGridViewCellStyle10.BackColor = System.Drawing.Color.White;
             dataGridViewCellStyle10.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
@@ -1237,159 +1288,98 @@ namespace NomiMex.Presentacion.Formularios
             dataGridViewCellStyle10.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(219)))), ((int)(((byte)(234)))), ((int)(((byte)(254)))));
             dataGridViewCellStyle10.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
             dataGridViewCellStyle10.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.dgvPercepciones.DefaultCellStyle = dataGridViewCellStyle10;
-            this.dgvPercepciones.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.dgvPercepciones.EnableHeadersVisualStyles = false;
-            this.dgvPercepciones.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(203)))), ((int)(((byte)(213)))), ((int)(((byte)(225)))));
-            this.dgvPercepciones.Location = new System.Drawing.Point(4, 50);
-            this.dgvPercepciones.MultiSelect = false;
-            this.dgvPercepciones.Name = "dgvPercepciones";
-            this.dgvPercepciones.ReadOnly = true;
-            this.dgvPercepciones.RowHeadersVisible = false;
-            this.dgvPercepciones.RowTemplate.Height = 24;
-            this.dgvPercepciones.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvPercepciones.Size = new System.Drawing.Size(331, 320);
-            this.dgvPercepciones.TabIndex = 0;
-            this.dgvPercepciones.CellMouseDown += new System.Windows.Forms.DataGridViewCellMouseEventHandler(this.dgvRecibo_CellMouseDown);
-            //
-            // colPercClave
-            //
-            this.colPercClave.DataPropertyName = "Clave";
-            this.colPercClave.HeaderText = "Clave";
-            this.colPercClave.Name = "colPercClave";
-            this.colPercClave.MinimumWidth = 70;
-            this.colPercClave.FillWeight = 70F;
-            this.colPercClave.ReadOnly = true;
-            //
-            // colPercConcepto
-            //
-            this.colPercConcepto.DataPropertyName = "Descripcion";
-            this.colPercConcepto.HeaderText = "Concepto";
-            this.colPercConcepto.Name = "colPercConcepto";
-            this.colPercConcepto.MinimumWidth = 180;
-            this.colPercConcepto.FillWeight = 180F;
-            this.colPercConcepto.ReadOnly = true;
-            //
-            // colPercCantidad
-            //
-            this.colPercCantidad.DataPropertyName = "CantidadTexto";
-            this.colPercCantidad.HeaderText = "Cantidad";
-            this.colPercCantidad.Name = "colPercCantidad";
-            this.colPercCantidad.MinimumWidth = 85;
-            this.colPercCantidad.FillWeight = 85F;
-            this.colPercCantidad.ReadOnly = true;
-            //
-            // colPercGravado
-            //
-            this.colPercGravado.DataPropertyName = "ImporteGravado";
-            this.colPercGravado.DefaultCellStyle.Format = "N2";
-            this.colPercGravado.DefaultCellStyle.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleRight;
-            this.colPercGravado.DefaultCellStyle.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
-            this.colPercGravado.HeaderText = "Gravado";
-            this.colPercGravado.Name = "colPercGravado";
-            this.colPercGravado.MinimumWidth = 90;
-            this.colPercGravado.FillWeight = 90F;
-            this.colPercGravado.ReadOnly = true;
-            //
-            // colPercExento
-            //
-            this.colPercExento.DataPropertyName = "ImporteExento";
-            this.colPercExento.DefaultCellStyle.Format = "N2";
-            this.colPercExento.DefaultCellStyle.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleRight;
-            this.colPercExento.DefaultCellStyle.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
-            this.colPercExento.HeaderText = "Exento";
-            this.colPercExento.Name = "colPercExento";
-            this.colPercExento.MinimumWidth = 90;
-            this.colPercExento.FillWeight = 90F;
-            this.colPercExento.ReadOnly = true;
-            //
-            // colPercTotal
-            //
-            this.colPercTotal.DataPropertyName = "Total";
-            this.colPercTotal.DefaultCellStyle.Format = "N2";
-            this.colPercTotal.DefaultCellStyle.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleRight;
-            this.colPercTotal.DefaultCellStyle.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
-            this.colPercTotal.HeaderText = "Total";
-            this.colPercTotal.Name = "colPercTotal";
-            this.colPercTotal.MinimumWidth = 90;
-            this.colPercTotal.FillWeight = 90F;
-            this.colPercTotal.ReadOnly = true;
-            //
-            // colPercAlcance
-            //
-            this.colPercAlcance.DataPropertyName = "AlcanceTexto";
-            this.colPercAlcance.HeaderText = "Alcance";
-            this.colPercAlcance.Name = "colPercAlcance";
-            this.colPercAlcance.MinimumWidth = 100;
-            this.colPercAlcance.FillWeight = 100F;
-            this.colPercAlcance.ReadOnly = true;
+            this.DgvPercepciones.DefaultCellStyle = dataGridViewCellStyle10;
+            this.DgvPercepciones.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.DgvPercepciones.EnableHeadersVisualStyles = false;
+            this.DgvPercepciones.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(203)))), ((int)(((byte)(213)))), ((int)(((byte)(225)))));
+            this.DgvPercepciones.Location = new System.Drawing.Point(4, 50);
+            this.DgvPercepciones.MultiSelect = false;
+            this.DgvPercepciones.Name = "DgvPercepciones";
+            this.DgvPercepciones.ReadOnly = true;
+            this.DgvPercepciones.RowHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.Sunken;
+            this.DgvPercepciones.RowHeadersVisible = false;
+            this.DgvPercepciones.RowTemplate.Height = 24;
+            this.DgvPercepciones.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+            this.DgvPercepciones.Size = new System.Drawing.Size(331, 320);
+            this.DgvPercepciones.TabIndex = 0;
+            this.DgvPercepciones.CellMouseDown += new System.Windows.Forms.DataGridViewCellMouseEventHandler(this.DgvRecibo_CellMouseDown);
             // 
-            // cmsMenuRecibo
+            // CmsMenuRecibo
             // 
-            this.cmsMenuRecibo.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            this.CmsMenuRecibo.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.mnuAgregarIncidencia,
             this.mnuEditarDiasSemana,
-            this.mnuQuitarConcepto});
-            this.cmsMenuRecibo.Name = "cmsMenuRecibo";
-            this.cmsMenuRecibo.Size = new System.Drawing.Size(309, 70);
-            this.cmsMenuRecibo.Opening += new System.ComponentModel.CancelEventHandler(this.cmsMenuRecibo_Opening);
+            this.mnuQuitarConcepto,
+            this.mnuRestaurarBase});
+            this.CmsMenuRecibo.Name = "cmsMenuRecibo";
+            this.CmsMenuRecibo.Size = new System.Drawing.Size(348, 92);
+            this.CmsMenuRecibo.Opening += new System.ComponentModel.CancelEventHandler(this.cmsMenuRecibo_Opening);
             // 
             // mnuAgregarIncidencia
             // 
             this.mnuAgregarIncidencia.Name = "mnuAgregarIncidencia";
-            this.mnuAgregarIncidencia.Size = new System.Drawing.Size(308, 22);
+            this.mnuAgregarIncidencia.Size = new System.Drawing.Size(347, 22);
             this.mnuAgregarIncidencia.Text = "Agregar Incidencia / Concepto...";
             this.mnuAgregarIncidencia.Click += new System.EventHandler(this.mnuAgregarIncidencia_Click);
             // 
             // mnuEditarDiasSemana
             // 
             this.mnuEditarDiasSemana.Name = "mnuEditarDiasSemana";
-            this.mnuEditarDiasSemana.Size = new System.Drawing.Size(308, 22);
+            this.mnuEditarDiasSemana.Size = new System.Drawing.Size(347, 22);
             this.mnuEditarDiasSemana.Text = "Editar días laborados por semana (jornada)...";
             this.mnuEditarDiasSemana.Click += new System.EventHandler(this.mnuEditarDiasSemana_Click);
             // 
             // mnuQuitarConcepto
             // 
             this.mnuQuitarConcepto.Name = "mnuQuitarConcepto";
-            this.mnuQuitarConcepto.Size = new System.Drawing.Size(308, 22);
+            this.mnuQuitarConcepto.Size = new System.Drawing.Size(347, 22);
             this.mnuQuitarConcepto.Text = "Quitar Concepto Seleccionado";
             this.mnuQuitarConcepto.Click += new System.EventHandler(this.mnuQuitarConcepto_Click);
             // 
-            // btnAgregarPercepcion
+            // mnuRestaurarBase
             // 
-            this.btnAgregarPercepcion.Dock = System.Windows.Forms.DockStyle.Top;
-            this.btnAgregarPercepcion.Location = new System.Drawing.Point(4, 18);
-            this.btnAgregarPercepcion.Name = "btnAgregarPercepcion";
-            this.btnAgregarPercepcion.Size = new System.Drawing.Size(331, 32);
-            this.btnAgregarPercepcion.TabIndex = 0;
-            this.btnAgregarPercepcion.Text = "+ Agregar Percepción";
-            this.btnAgregarPercepcion.Click += new System.EventHandler(this.btnAgregarPercepcion_Click);
+            this.mnuRestaurarBase.Name = "mnuRestaurarBase";
+            this.mnuRestaurarBase.Size = new System.Drawing.Size(347, 22);
+            this.mnuRestaurarBase.Text = "Restaurar IMSS/ISR/subsidio quitados (este periodo)";
+            this.mnuRestaurarBase.Click += new System.EventHandler(this.mnuRestaurarBase_Click);
             // 
-            // grpDeducciones
+            // BtnAgregarPercepcion
             // 
-            this.grpDeducciones.Controls.Add(this.dgvDeducciones);
-            this.grpDeducciones.Controls.Add(this.btnAgregarDeduccion);
-            this.grpDeducciones.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.grpDeducciones.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.grpDeducciones.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
-            this.grpDeducciones.Location = new System.Drawing.Point(350, 3);
-            this.grpDeducciones.Margin = new System.Windows.Forms.Padding(4, 3, 3, 3);
-            this.grpDeducciones.Name = "grpDeducciones";
-            this.grpDeducciones.Padding = new System.Windows.Forms.Padding(4, 2, 4, 4);
-            this.grpDeducciones.Size = new System.Drawing.Size(340, 374);
-            this.grpDeducciones.TabIndex = 1;
-            this.grpDeducciones.TabStop = false;
-            this.grpDeducciones.Text = "DEDUCCIONES";
+            this.BtnAgregarPercepcion.Dock = System.Windows.Forms.DockStyle.Top;
+            this.BtnAgregarPercepcion.Location = new System.Drawing.Point(4, 18);
+            this.BtnAgregarPercepcion.Name = "BtnAgregarPercepcion";
+            this.BtnAgregarPercepcion.Size = new System.Drawing.Size(331, 32);
+            this.BtnAgregarPercepcion.TabIndex = 0;
+            this.BtnAgregarPercepcion.Text = "+ Agregar Percepción";
+            this.BtnAgregarPercepcion.Click += new System.EventHandler(this.BtnAgregarPercepcion_Click);
             // 
-            // dgvDeducciones
+            // GrpDeducciones
             // 
-            this.dgvDeducciones.AllowUserToAddRows = false;
-            this.dgvDeducciones.AllowUserToDeleteRows = false;
-            this.dgvDeducciones.AllowUserToResizeRows = false;
-            this.dgvDeducciones.AutoGenerateColumns = false;
-            this.dgvDeducciones.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
-            this.dgvDeducciones.AutoSizeRowsMode = System.Windows.Forms.DataGridViewAutoSizeRowsMode.AllCells;
-            this.dgvDeducciones.BackgroundColor = System.Drawing.Color.White;
+            this.GrpDeducciones.Controls.Add(this.DgvDeducciones);
+            this.GrpDeducciones.Controls.Add(this.BtnAgregarDeduccion);
+            this.GrpDeducciones.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.GrpDeducciones.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.GrpDeducciones.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.GrpDeducciones.Location = new System.Drawing.Point(350, 3);
+            this.GrpDeducciones.Margin = new System.Windows.Forms.Padding(4, 3, 3, 3);
+            this.GrpDeducciones.Name = "GrpDeducciones";
+            this.GrpDeducciones.Padding = new System.Windows.Forms.Padding(4, 2, 4, 4);
+            this.GrpDeducciones.Size = new System.Drawing.Size(340, 374);
+            this.GrpDeducciones.TabIndex = 1;
+            this.GrpDeducciones.TabStop = false;
+            this.GrpDeducciones.Text = "DEDUCCIONES";
+            // 
+            // DgvDeducciones
+            // 
+            this.DgvDeducciones.AllowUserToAddRows = false;
+            this.DgvDeducciones.AllowUserToDeleteRows = false;
+            this.DgvDeducciones.AllowUserToResizeRows = false;
+            this.DgvDeducciones.AutoGenerateColumns = false;
+            this.DgvDeducciones.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.DgvDeducciones.AutoSizeRowsMode = System.Windows.Forms.DataGridViewAutoSizeRowsMode.AllCells;
+            this.DgvDeducciones.BackgroundColor = System.Drawing.Color.White;
+            this.DgvDeducciones.BorderStyle = System.Windows.Forms.BorderStyle.Fixed3D;
+            this.DgvDeducciones.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.Sunken;
             dataGridViewCellStyle11.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
             dataGridViewCellStyle11.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(226)))), ((int)(((byte)(232)))), ((int)(((byte)(240)))));
             dataGridViewCellStyle11.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
@@ -1397,18 +1387,12 @@ namespace NomiMex.Presentacion.Formularios
             dataGridViewCellStyle11.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(226)))), ((int)(((byte)(232)))), ((int)(((byte)(240)))));
             dataGridViewCellStyle11.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
             dataGridViewCellStyle11.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.dgvDeducciones.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle11;
-            this.dgvDeducciones.ColumnHeadersHeight = 28;
-            this.dgvDeducciones.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            this.dgvDeducciones.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
-            this.colDedClave,
-            this.colDedConcepto,
-            this.colDedCantidad,
-            this.colDedGravado,
-            this.colDedExento,
-            this.colDedTotal,
-            this.colDedAlcance});
-            this.dgvDeducciones.ContextMenuStrip = this.cmsMenuRecibo;
+            this.DgvDeducciones.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle11;
+            this.DgvDeducciones.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            this.DgvDeducciones.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
+            this.colDedClave, this.colDedConcepto, this.colDedCantidad, this.colDedGravado,
+            this.colDedExento, this.colDedTotal, this.colDedAlcance});
+            this.DgvDeducciones.ContextMenuStrip = this.CmsMenuRecibo;
             dataGridViewCellStyle12.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
             dataGridViewCellStyle12.BackColor = System.Drawing.Color.White;
             dataGridViewCellStyle12.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
@@ -1416,109 +1400,38 @@ namespace NomiMex.Presentacion.Formularios
             dataGridViewCellStyle12.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(219)))), ((int)(((byte)(234)))), ((int)(((byte)(254)))));
             dataGridViewCellStyle12.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
             dataGridViewCellStyle12.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.dgvDeducciones.DefaultCellStyle = dataGridViewCellStyle12;
-            this.dgvDeducciones.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.dgvDeducciones.EnableHeadersVisualStyles = false;
-            this.dgvDeducciones.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(203)))), ((int)(((byte)(213)))), ((int)(((byte)(225)))));
-            this.dgvDeducciones.Location = new System.Drawing.Point(4, 50);
-            this.dgvDeducciones.MultiSelect = false;
-            this.dgvDeducciones.Name = "dgvDeducciones";
-            this.dgvDeducciones.ReadOnly = true;
-            this.dgvDeducciones.RowHeadersVisible = false;
-            this.dgvDeducciones.RowTemplate.Height = 24;
-            this.dgvDeducciones.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvDeducciones.Size = new System.Drawing.Size(332, 320);
-            this.dgvDeducciones.TabIndex = 0;
-            this.dgvDeducciones.CellMouseDown += new System.Windows.Forms.DataGridViewCellMouseEventHandler(this.dgvRecibo_CellMouseDown);
-            //
-            // colDedClave
-            //
-            this.colDedClave.DataPropertyName = "Clave";
-            this.colDedClave.HeaderText = "Clave";
-            this.colDedClave.Name = "colDedClave";
-            this.colDedClave.MinimumWidth = 70;
-            this.colDedClave.FillWeight = 70F;
-            this.colDedClave.ReadOnly = true;
-            //
-            // colDedConcepto
-            //
-            this.colDedConcepto.DataPropertyName = "Descripcion";
-            this.colDedConcepto.HeaderText = "Concepto";
-            this.colDedConcepto.Name = "colDedConcepto";
-            this.colDedConcepto.MinimumWidth = 180;
-            this.colDedConcepto.FillWeight = 180F;
-            this.colDedConcepto.ReadOnly = true;
-            //
-            // colDedCantidad
-            //
-            this.colDedCantidad.DataPropertyName = "CantidadTexto";
-            this.colDedCantidad.HeaderText = "Cantidad";
-            this.colDedCantidad.Name = "colDedCantidad";
-            this.colDedCantidad.MinimumWidth = 85;
-            this.colDedCantidad.FillWeight = 85F;
-            this.colDedCantidad.ReadOnly = true;
-            //
-            // colDedGravado
-            //
-            this.colDedGravado.DataPropertyName = "ImporteGravado";
-            this.colDedGravado.DefaultCellStyle.Format = "N2";
-            this.colDedGravado.DefaultCellStyle.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleRight;
-            this.colDedGravado.DefaultCellStyle.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
-            this.colDedGravado.HeaderText = "Gravado";
-            this.colDedGravado.Name = "colDedGravado";
-            this.colDedGravado.MinimumWidth = 90;
-            this.colDedGravado.FillWeight = 90F;
-            this.colDedGravado.ReadOnly = true;
-            //
-            // colDedExento
-            //
-            this.colDedExento.DataPropertyName = "ImporteExento";
-            this.colDedExento.DefaultCellStyle.Format = "N2";
-            this.colDedExento.DefaultCellStyle.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleRight;
-            this.colDedExento.DefaultCellStyle.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
-            this.colDedExento.HeaderText = "Exento";
-            this.colDedExento.Name = "colDedExento";
-            this.colDedExento.MinimumWidth = 90;
-            this.colDedExento.FillWeight = 90F;
-            this.colDedExento.ReadOnly = true;
-            //
-            // colDedTotal
-            //
-            this.colDedTotal.DataPropertyName = "Total";
-            this.colDedTotal.DefaultCellStyle.Format = "N2";
-            this.colDedTotal.DefaultCellStyle.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleRight;
-            this.colDedTotal.DefaultCellStyle.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
-            this.colDedTotal.HeaderText = "Total";
-            this.colDedTotal.Name = "colDedTotal";
-            this.colDedTotal.MinimumWidth = 90;
-            this.colDedTotal.FillWeight = 90F;
-            this.colDedTotal.ReadOnly = true;
-            //
-            // colDedAlcance
-            //
-            this.colDedAlcance.DataPropertyName = "AlcanceTexto";
-            this.colDedAlcance.HeaderText = "Alcance";
-            this.colDedAlcance.Name = "colDedAlcance";
-            this.colDedAlcance.MinimumWidth = 100;
-            this.colDedAlcance.FillWeight = 100F;
-            this.colDedAlcance.ReadOnly = true;
+            this.DgvDeducciones.DefaultCellStyle = dataGridViewCellStyle12;
+            this.DgvDeducciones.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.DgvDeducciones.EnableHeadersVisualStyles = false;
+            this.DgvDeducciones.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(203)))), ((int)(((byte)(213)))), ((int)(((byte)(225)))));
+            this.DgvDeducciones.Location = new System.Drawing.Point(4, 50);
+            this.DgvDeducciones.MultiSelect = false;
+            this.DgvDeducciones.Name = "DgvDeducciones";
+            this.DgvDeducciones.ReadOnly = true;
+            this.DgvDeducciones.RowHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.Sunken;
+            this.DgvDeducciones.RowHeadersVisible = false;
+            this.DgvDeducciones.RowTemplate.Height = 24;
+            this.DgvDeducciones.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+            this.DgvDeducciones.Size = new System.Drawing.Size(332, 320);
+            this.DgvDeducciones.TabIndex = 0;
+            this.DgvDeducciones.CellMouseDown += new System.Windows.Forms.DataGridViewCellMouseEventHandler(this.DgvRecibo_CellMouseDown);
             // 
-            // btnAgregarDeduccion
+            // BtnAgregarDeduccion
             // 
-            this.btnAgregarDeduccion.Dock = System.Windows.Forms.DockStyle.Top;
-            this.btnAgregarDeduccion.Location = new System.Drawing.Point(4, 18);
-            this.btnAgregarDeduccion.Name = "btnAgregarDeduccion";
-            this.btnAgregarDeduccion.Size = new System.Drawing.Size(332, 32);
-            this.btnAgregarDeduccion.TabIndex = 0;
-            this.btnAgregarDeduccion.Text = "+ Agregar Deducción";
-            this.btnAgregarDeduccion.Click += new System.EventHandler(this.btnAgregarDeduccion_Click);
+            this.BtnAgregarDeduccion.Dock = System.Windows.Forms.DockStyle.Top;
+            this.BtnAgregarDeduccion.Location = new System.Drawing.Point(4, 18);
+            this.BtnAgregarDeduccion.Name = "BtnAgregarDeduccion";
+            this.BtnAgregarDeduccion.Size = new System.Drawing.Size(332, 32);
+            this.BtnAgregarDeduccion.TabIndex = 0;
+            this.BtnAgregarDeduccion.Text = "+ Agregar Deducción";
+            this.BtnAgregarDeduccion.Click += new System.EventHandler(this.BtnAgregarDeduccion_Click);
             // 
             // tlpPie
             // 
             this.tlpPie.ColumnCount = 2;
             this.tlpPie.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 56F));
             this.tlpPie.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 44F));
-            this.tlpPie.Controls.Add(this.pnlNotas, 0, 0);
+            this.tlpPie.Controls.Add(this.PnlNotas, 0, 0);
             this.tlpPie.Controls.Add(this.tlpTotales, 1, 0);
             this.tlpPie.Controls.Add(this.tlpAcciones, 0, 1);
             this.tlpPie.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -1530,51 +1443,51 @@ namespace NomiMex.Presentacion.Formularios
             this.tlpPie.Size = new System.Drawing.Size(693, 200);
             this.tlpPie.TabIndex = 3;
             // 
-            // pnlNotas
+            // PnlNotas
             // 
-            this.pnlNotas.Controls.Add(this.txtNotasRecibo);
-            this.pnlNotas.Controls.Add(this.lblNotasRecibo);
-            this.pnlNotas.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.pnlNotas.Location = new System.Drawing.Point(3, 3);
-            this.pnlNotas.Name = "pnlNotas";
-            this.pnlNotas.Size = new System.Drawing.Size(382, 146);
-            this.pnlNotas.TabIndex = 0;
+            this.PnlNotas.Controls.Add(this.TxtNotasRecibo);
+            this.PnlNotas.Controls.Add(this.LblNotasRecibo);
+            this.PnlNotas.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.PnlNotas.Location = new System.Drawing.Point(3, 3);
+            this.PnlNotas.Name = "PnlNotas";
+            this.PnlNotas.Size = new System.Drawing.Size(382, 146);
+            this.PnlNotas.TabIndex = 0;
             // 
-            // txtNotasRecibo
+            // TxtNotasRecibo
             // 
-            this.txtNotasRecibo.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.txtNotasRecibo.Location = new System.Drawing.Point(0, 34);
-            this.txtNotasRecibo.MaxLength = 500;
-            this.txtNotasRecibo.Multiline = true;
-            this.txtNotasRecibo.Name = "txtNotasRecibo";
-            this.txtNotasRecibo.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
-            this.txtNotasRecibo.Size = new System.Drawing.Size(382, 112);
-            this.txtNotasRecibo.TabIndex = 1;
-            this.txtNotasRecibo.TextChanged += new System.EventHandler(this.txtNotasRecibo_TextChanged);
+            this.TxtNotasRecibo.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.TxtNotasRecibo.Location = new System.Drawing.Point(0, 34);
+            this.TxtNotasRecibo.MaxLength = 500;
+            this.TxtNotasRecibo.Multiline = true;
+            this.TxtNotasRecibo.Name = "TxtNotasRecibo";
+            this.TxtNotasRecibo.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
+            this.TxtNotasRecibo.Size = new System.Drawing.Size(382, 112);
+            this.TxtNotasRecibo.TabIndex = 1;
+            this.TxtNotasRecibo.TextChanged += new System.EventHandler(this.TxtNotasRecibo_TextChanged);
             // 
-            // lblNotasRecibo
+            // LblNotasRecibo
             // 
-            this.lblNotasRecibo.Dock = System.Windows.Forms.DockStyle.Top;
-            this.lblNotasRecibo.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
-            this.lblNotasRecibo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
-            this.lblNotasRecibo.Location = new System.Drawing.Point(0, 0);
-            this.lblNotasRecibo.Name = "lblNotasRecibo";
-            this.lblNotasRecibo.Size = new System.Drawing.Size(382, 34);
-            this.lblNotasRecibo.TabIndex = 0;
-            this.lblNotasRecibo.Text = "Notas para el recibo (se imprimirá en el recibo únicamente si contiene texto)";
-            this.lblNotasRecibo.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.LblNotasRecibo.Dock = System.Windows.Forms.DockStyle.Top;
+            this.LblNotasRecibo.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
+            this.LblNotasRecibo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.LblNotasRecibo.Location = new System.Drawing.Point(0, 0);
+            this.LblNotasRecibo.Name = "LblNotasRecibo";
+            this.LblNotasRecibo.Size = new System.Drawing.Size(382, 34);
+            this.LblNotasRecibo.TabIndex = 0;
+            this.LblNotasRecibo.Text = "Notas para el recibo (se imprimirá en el recibo únicamente si contiene texto)";
+            this.LblNotasRecibo.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
             // tlpTotales
             // 
             this.tlpTotales.ColumnCount = 2;
             this.tlpTotales.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 52F));
             this.tlpTotales.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 48F));
-            this.tlpTotales.Controls.Add(this.lblTotalPercepcionesTitulo, 0, 0);
-            this.tlpTotales.Controls.Add(this.lblTotalPercepciones, 1, 0);
-            this.tlpTotales.Controls.Add(this.lblTotalDeduccionesTitulo, 0, 1);
-            this.tlpTotales.Controls.Add(this.lblTotalDeducciones, 1, 1);
-            this.tlpTotales.Controls.Add(this.lblTotalPagarTitulo, 0, 2);
-            this.tlpTotales.Controls.Add(this.lblTotalPagar, 1, 2);
+            this.tlpTotales.Controls.Add(this.LblTotalPercepcionesTitulo, 0, 0);
+            this.tlpTotales.Controls.Add(this.LblTotalPercepciones, 1, 0);
+            this.tlpTotales.Controls.Add(this.LblTotalDeduccionesTitulo, 0, 1);
+            this.tlpTotales.Controls.Add(this.LblTotalDeducciones, 1, 1);
+            this.tlpTotales.Controls.Add(this.LblTotalPagarTitulo, 0, 2);
+            this.tlpTotales.Controls.Add(this.LblTotalPagar, 1, 2);
             this.tlpTotales.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tlpTotales.Location = new System.Drawing.Point(391, 3);
             this.tlpTotales.Name = "tlpTotales";
@@ -1585,81 +1498,85 @@ namespace NomiMex.Presentacion.Formularios
             this.tlpTotales.Size = new System.Drawing.Size(299, 146);
             this.tlpTotales.TabIndex = 1;
             // 
-            // lblTotalPercepcionesTitulo
+            // LblTotalPercepcionesTitulo
             // 
-            this.lblTotalPercepcionesTitulo.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.lblTotalPercepcionesTitulo.Location = new System.Drawing.Point(3, 0);
-            this.lblTotalPercepcionesTitulo.Name = "lblTotalPercepcionesTitulo";
-            this.lblTotalPercepcionesTitulo.Size = new System.Drawing.Size(149, 39);
-            this.lblTotalPercepcionesTitulo.TabIndex = 0;
-            this.lblTotalPercepcionesTitulo.Text = "Total Percepciones";
-            this.lblTotalPercepcionesTitulo.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.LblTotalPercepcionesTitulo.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.LblTotalPercepcionesTitulo.Location = new System.Drawing.Point(3, 0);
+            this.LblTotalPercepcionesTitulo.Name = "LblTotalPercepcionesTitulo";
+            this.LblTotalPercepcionesTitulo.Size = new System.Drawing.Size(149, 39);
+            this.LblTotalPercepcionesTitulo.TabIndex = 0;
+            this.LblTotalPercepcionesTitulo.Text = "Total Percepciones";
+            this.LblTotalPercepcionesTitulo.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
-            // lblTotalPercepciones
+            // LblTotalPercepciones
             // 
-            this.lblTotalPercepciones.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.lblTotalPercepciones.Font = new System.Drawing.Font("Segoe UI", 10.5F);
-            this.lblTotalPercepciones.Location = new System.Drawing.Point(158, 0);
-            this.lblTotalPercepciones.Name = "lblTotalPercepciones";
-            this.lblTotalPercepciones.Size = new System.Drawing.Size(138, 39);
-            this.lblTotalPercepciones.TabIndex = 1;
-            this.lblTotalPercepciones.Text = "$0.00";
-            this.lblTotalPercepciones.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.LblTotalPercepciones.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.LblTotalPercepciones.Font = new System.Drawing.Font("Segoe UI", 10.5F);
+            this.LblTotalPercepciones.Location = new System.Drawing.Point(158, 0);
+            this.LblTotalPercepciones.Name = "LblTotalPercepciones";
+            this.LblTotalPercepciones.Size = new System.Drawing.Size(138, 39);
+            this.LblTotalPercepciones.TabIndex = 1;
+            this.LblTotalPercepciones.Text = "$0.00";
+            this.LblTotalPercepciones.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
             // 
-            // lblTotalDeduccionesTitulo
+            // LblTotalDeduccionesTitulo
             // 
-            this.lblTotalDeduccionesTitulo.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.lblTotalDeduccionesTitulo.Location = new System.Drawing.Point(3, 39);
-            this.lblTotalDeduccionesTitulo.Name = "lblTotalDeduccionesTitulo";
-            this.lblTotalDeduccionesTitulo.Size = new System.Drawing.Size(149, 39);
-            this.lblTotalDeduccionesTitulo.TabIndex = 2;
-            this.lblTotalDeduccionesTitulo.Text = "Total Deducciones";
-            this.lblTotalDeduccionesTitulo.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.LblTotalDeduccionesTitulo.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.LblTotalDeduccionesTitulo.Location = new System.Drawing.Point(3, 39);
+            this.LblTotalDeduccionesTitulo.Name = "LblTotalDeduccionesTitulo";
+            this.LblTotalDeduccionesTitulo.Size = new System.Drawing.Size(149, 39);
+            this.LblTotalDeduccionesTitulo.TabIndex = 2;
+            this.LblTotalDeduccionesTitulo.Text = "Total Deducciones";
+            this.LblTotalDeduccionesTitulo.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
-            // lblTotalDeducciones
+            // LblTotalDeducciones
             // 
-            this.lblTotalDeducciones.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.lblTotalDeducciones.Font = new System.Drawing.Font("Segoe UI", 10.5F);
-            this.lblTotalDeducciones.Location = new System.Drawing.Point(158, 39);
-            this.lblTotalDeducciones.Name = "lblTotalDeducciones";
-            this.lblTotalDeducciones.Size = new System.Drawing.Size(138, 39);
-            this.lblTotalDeducciones.TabIndex = 3;
-            this.lblTotalDeducciones.Text = "$0.00";
-            this.lblTotalDeducciones.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.LblTotalDeducciones.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.LblTotalDeducciones.Font = new System.Drawing.Font("Segoe UI", 10.5F);
+            this.LblTotalDeducciones.Location = new System.Drawing.Point(158, 39);
+            this.LblTotalDeducciones.Name = "LblTotalDeducciones";
+            this.LblTotalDeducciones.Size = new System.Drawing.Size(138, 39);
+            this.LblTotalDeducciones.TabIndex = 3;
+            this.LblTotalDeducciones.Text = "$0.00";
+            this.LblTotalDeducciones.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
             // 
-            // lblTotalPagarTitulo
+            // LblTotalPagarTitulo
             // 
-            this.lblTotalPagarTitulo.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.lblTotalPagarTitulo.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Bold);
-            this.lblTotalPagarTitulo.Location = new System.Drawing.Point(3, 78);
-            this.lblTotalPagarTitulo.Name = "lblTotalPagarTitulo";
-            this.lblTotalPagarTitulo.Size = new System.Drawing.Size(149, 68);
-            this.lblTotalPagarTitulo.TabIndex = 4;
-            this.lblTotalPagarTitulo.Text = "Total a Pagar";
-            this.lblTotalPagarTitulo.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.LblTotalPagarTitulo.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.LblTotalPagarTitulo.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Bold);
+            this.LblTotalPagarTitulo.Location = new System.Drawing.Point(3, 78);
+            this.LblTotalPagarTitulo.Name = "LblTotalPagarTitulo";
+            this.LblTotalPagarTitulo.Size = new System.Drawing.Size(149, 68);
+            this.LblTotalPagarTitulo.TabIndex = 4;
+            this.LblTotalPagarTitulo.Text = "Total a Pagar";
+            this.LblTotalPagarTitulo.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
-            // lblTotalPagar
+            // LblTotalPagar
             // 
-            this.lblTotalPagar.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.lblTotalPagar.Font = new System.Drawing.Font("Segoe UI", 16F, System.Drawing.FontStyle.Bold);
-            this.lblTotalPagar.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(101)))), ((int)(((byte)(52)))));
-            this.lblTotalPagar.Location = new System.Drawing.Point(158, 78);
-            this.lblTotalPagar.Name = "lblTotalPagar";
-            this.lblTotalPagar.Size = new System.Drawing.Size(138, 68);
-            this.lblTotalPagar.TabIndex = 5;
-            this.lblTotalPagar.Text = "$0.00";
-            this.lblTotalPagar.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.LblTotalPagar.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.LblTotalPagar.Font = new System.Drawing.Font("Segoe UI", 16F, System.Drawing.FontStyle.Bold);
+            this.LblTotalPagar.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(101)))), ((int)(((byte)(52)))));
+            this.LblTotalPagar.Location = new System.Drawing.Point(158, 78);
+            this.LblTotalPagar.Name = "LblTotalPagar";
+            this.LblTotalPagar.Size = new System.Drawing.Size(138, 68);
+            this.LblTotalPagar.TabIndex = 5;
+            this.LblTotalPagar.Text = "$0.00";
+            this.LblTotalPagar.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
             // 
             // tlpAcciones
             // 
-            this.tlpAcciones.ColumnCount = 3;
+            this.tlpAcciones.ColumnCount = 5;
             this.tlpPie.SetColumnSpan(this.tlpAcciones, 2);
-            this.tlpAcciones.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 30F));
-            this.tlpAcciones.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 24F));
-            this.tlpAcciones.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 46F));
-            this.tlpAcciones.Controls.Add(this.btnGuardarPreRecibo, 0, 0);
-            this.tlpAcciones.Controls.Add(this.btnVistaPrevia, 1, 0);
-            this.tlpAcciones.Controls.Add(this.btnCerrarNomina, 2, 0);
+            this.tlpAcciones.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 19F));
+            this.tlpAcciones.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 21F));
+            this.tlpAcciones.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 16F));
+            this.tlpAcciones.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 18F));
+            this.tlpAcciones.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 26F));
+            this.tlpAcciones.Controls.Add(this.BtnRecalcularPeriodo, 0, 0);
+            this.tlpAcciones.Controls.Add(this.BtnGuardarPreRecibos, 1, 0);
+            this.tlpAcciones.Controls.Add(this.BtnVistaPrevia, 2, 0);
+            this.tlpAcciones.Controls.Add(this.BtnImprimirTodos, 3, 0);
+            this.tlpAcciones.Controls.Add(this.BtnCerrarNomina, 4, 0);
             this.tlpAcciones.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tlpAcciones.Location = new System.Drawing.Point(3, 155);
             this.tlpAcciones.Name = "tlpAcciones";
@@ -1668,71 +1585,278 @@ namespace NomiMex.Presentacion.Formularios
             this.tlpAcciones.Size = new System.Drawing.Size(687, 42);
             this.tlpAcciones.TabIndex = 2;
             // 
-            // btnGuardarPreRecibo
+            // BtnRecalcularPeriodo
             // 
-            this.btnGuardarPreRecibo.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(37)))), ((int)(((byte)(99)))), ((int)(((byte)(235)))));
-            this.btnGuardarPreRecibo.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnGuardarPreRecibo.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.btnGuardarPreRecibo.FlatAppearance.BorderSize = 0;
-            this.btnGuardarPreRecibo.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnGuardarPreRecibo.ForeColor = System.Drawing.Color.White;
-            this.btnGuardarPreRecibo.Location = new System.Drawing.Point(3, 3);
-            this.btnGuardarPreRecibo.Name = "btnGuardarPreRecibo";
-            this.btnGuardarPreRecibo.Size = new System.Drawing.Size(200, 36);
-            this.btnGuardarPreRecibo.TabIndex = 0;
-            this.btnGuardarPreRecibo.Text = "Guardar Cambios Pre-recibo";
-            this.btnGuardarPreRecibo.UseVisualStyleBackColor = false;
-            this.btnGuardarPreRecibo.Click += new System.EventHandler(this.btnGuardarPreRecibo_Click);
+            this.BtnRecalcularPeriodo.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(217)))), ((int)(((byte)(119)))), ((int)(((byte)(6)))));
+            this.BtnRecalcularPeriodo.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.BtnRecalcularPeriodo.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.BtnRecalcularPeriodo.FlatAppearance.BorderSize = 0;
+            this.BtnRecalcularPeriodo.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.BtnRecalcularPeriodo.ForeColor = System.Drawing.Color.White;
+            this.BtnRecalcularPeriodo.Location = new System.Drawing.Point(3, 3);
+            this.BtnRecalcularPeriodo.Name = "BtnRecalcularPeriodo";
+            this.BtnRecalcularPeriodo.Size = new System.Drawing.Size(124, 36);
+            this.BtnRecalcularPeriodo.TabIndex = 0;
+            this.BtnRecalcularPeriodo.Text = "Recalcular Periodo";
+            this.BtnRecalcularPeriodo.UseVisualStyleBackColor = false;
+            this.BtnRecalcularPeriodo.Click += new System.EventHandler(this.BtnRecalcularPeriodo_Click);
             // 
-            // btnVistaPrevia
+            // BtnGuardarPreRecibos
             // 
-            this.btnVistaPrevia.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(71)))), ((int)(((byte)(85)))), ((int)(((byte)(105)))));
-            this.btnVistaPrevia.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnVistaPrevia.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.btnVistaPrevia.FlatAppearance.BorderSize = 0;
-            this.btnVistaPrevia.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnVistaPrevia.ForeColor = System.Drawing.Color.White;
-            this.btnVistaPrevia.Location = new System.Drawing.Point(209, 3);
-            this.btnVistaPrevia.Name = "btnVistaPrevia";
-            this.btnVistaPrevia.Size = new System.Drawing.Size(158, 36);
-            this.btnVistaPrevia.TabIndex = 1;
-            this.btnVistaPrevia.Text = "Vista Previa Recibo";
-            this.btnVistaPrevia.UseVisualStyleBackColor = false;
-            this.btnVistaPrevia.Click += new System.EventHandler(this.btnVistaPrevia_Click);
+            this.BtnGuardarPreRecibos.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(37)))), ((int)(((byte)(99)))), ((int)(((byte)(235)))));
+            this.BtnGuardarPreRecibos.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.BtnGuardarPreRecibos.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.BtnGuardarPreRecibos.FlatAppearance.BorderSize = 0;
+            this.BtnGuardarPreRecibos.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.BtnGuardarPreRecibos.ForeColor = System.Drawing.Color.White;
+            this.BtnGuardarPreRecibos.Location = new System.Drawing.Point(133, 3);
+            this.BtnGuardarPreRecibos.Name = "BtnGuardarPreRecibos";
+            this.BtnGuardarPreRecibos.Size = new System.Drawing.Size(138, 36);
+            this.BtnGuardarPreRecibos.TabIndex = 1;
+            this.BtnGuardarPreRecibos.Text = "Guardar Pre-recibos";
+            this.BtnGuardarPreRecibos.UseVisualStyleBackColor = false;
+            this.BtnGuardarPreRecibos.Click += new System.EventHandler(this.BtnGuardarPreRecibos_Click);
             // 
-            // btnCerrarNomina
+            // BtnVistaPrevia
             // 
-            this.btnCerrarNomina.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(163)))), ((int)(((byte)(74)))));
-            this.btnCerrarNomina.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnCerrarNomina.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.btnCerrarNomina.FlatAppearance.BorderSize = 0;
-            this.btnCerrarNomina.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnCerrarNomina.ForeColor = System.Drawing.Color.White;
-            this.btnCerrarNomina.Location = new System.Drawing.Point(373, 3);
-            this.btnCerrarNomina.Name = "btnCerrarNomina";
-            this.btnCerrarNomina.Size = new System.Drawing.Size(311, 36);
-            this.btnCerrarNomina.TabIndex = 2;
-            this.btnCerrarNomina.Text = "Timbrar / Cerrar Nómina del Periodo";
-            this.btnCerrarNomina.UseVisualStyleBackColor = false;
-            this.btnCerrarNomina.Click += new System.EventHandler(this.btnCerrarNomina_Click);
+            this.BtnVistaPrevia.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(71)))), ((int)(((byte)(85)))), ((int)(((byte)(105)))));
+            this.BtnVistaPrevia.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.BtnVistaPrevia.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.BtnVistaPrevia.FlatAppearance.BorderSize = 0;
+            this.BtnVistaPrevia.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.BtnVistaPrevia.ForeColor = System.Drawing.Color.White;
+            this.BtnVistaPrevia.Location = new System.Drawing.Point(277, 3);
+            this.BtnVistaPrevia.Name = "BtnVistaPrevia";
+            this.BtnVistaPrevia.Size = new System.Drawing.Size(103, 36);
+            this.BtnVistaPrevia.TabIndex = 2;
+            this.BtnVistaPrevia.Text = "Vista Previa";
+            this.BtnVistaPrevia.UseVisualStyleBackColor = false;
+            this.BtnVistaPrevia.Click += new System.EventHandler(this.BtnVistaPrevia_Click);
             // 
-            // printDocRecibo
+            // BtnImprimirTodos
             // 
-            this.printDocRecibo.DocumentName = "Pre-recibo de nómina";
-            this.printDocRecibo.PrintPage += new System.Drawing.Printing.PrintPageEventHandler(this.printDocRecibo_PrintPage);
+            this.BtnImprimirTodos.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(118)))), ((int)(((byte)(110)))));
+            this.BtnImprimirTodos.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.BtnImprimirTodos.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.BtnImprimirTodos.FlatAppearance.BorderSize = 0;
+            this.BtnImprimirTodos.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.BtnImprimirTodos.ForeColor = System.Drawing.Color.White;
+            this.BtnImprimirTodos.Location = new System.Drawing.Point(386, 3);
+            this.BtnImprimirTodos.Name = "BtnImprimirTodos";
+            this.BtnImprimirTodos.Size = new System.Drawing.Size(117, 36);
+            this.BtnImprimirTodos.TabIndex = 3;
+            this.BtnImprimirTodos.Text = "Imprimir Todos";
+            this.BtnImprimirTodos.UseVisualStyleBackColor = false;
+            this.BtnImprimirTodos.Click += new System.EventHandler(this.BtnImprimirTodos_Click);
             // 
-            // ppdRecibo
+            // BtnCerrarNomina
             // 
-            this.ppdRecibo.AutoScrollMargin = new System.Drawing.Size(0, 0);
-            this.ppdRecibo.AutoScrollMinSize = new System.Drawing.Size(0, 0);
-            this.ppdRecibo.ClientSize = new System.Drawing.Size(900, 700);
-            this.ppdRecibo.Document = this.printDocRecibo;
-            this.ppdRecibo.Enabled = true;
-            this.ppdRecibo.Icon = ((System.Drawing.Icon)(resources.GetObject("ppdRecibo.Icon")));
-            this.ppdRecibo.Name = "ppdRecibo";
-            this.ppdRecibo.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
-            this.ppdRecibo.Text = "Vista previa del recibo de nómina";
-            this.ppdRecibo.Visible = false;
+            this.BtnCerrarNomina.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(163)))), ((int)(((byte)(74)))));
+            this.BtnCerrarNomina.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.BtnCerrarNomina.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.BtnCerrarNomina.FlatAppearance.BorderSize = 0;
+            this.BtnCerrarNomina.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.BtnCerrarNomina.ForeColor = System.Drawing.Color.White;
+            this.BtnCerrarNomina.Location = new System.Drawing.Point(509, 3);
+            this.BtnCerrarNomina.Name = "BtnCerrarNomina";
+            this.BtnCerrarNomina.Size = new System.Drawing.Size(175, 36);
+            this.BtnCerrarNomina.TabIndex = 4;
+            this.BtnCerrarNomina.Text = "Cerrar nómina";
+            this.BtnCerrarNomina.UseVisualStyleBackColor = false;
+            this.BtnCerrarNomina.Click += new System.EventHandler(this.BtnCerrarNomina_Click);
+            // 
+            // colPercClave
+            // 
+            this.colPercClave.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
+            this.colPercClave.DataPropertyName = "Clave";
+            this.colPercClave.DefaultCellStyle.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
+            this.colPercClave.FillWeight = 14F;
+            this.colPercClave.HeaderText = "Clave";
+            this.colPercClave.MinimumWidth = 60;
+            this.colPercClave.Name = "colPercClave";
+            this.colPercClave.ReadOnly = true;
+            this.colPercClave.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
+            // 
+            // colPercConcepto
+            // 
+            this.colPercConcepto.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
+            this.colPercConcepto.DataPropertyName = "Descripcion";
+            this.colPercConcepto.DefaultCellStyle.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            this.colPercConcepto.FillWeight = 50F;
+            this.colPercConcepto.HeaderText = "Concepto";
+            this.colPercConcepto.MinimumWidth = 110;
+            this.colPercConcepto.Name = "colPercConcepto";
+            this.colPercConcepto.ReadOnly = true;
+            this.colPercConcepto.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
+            // 
+            // colPercCantidad
+            // 
+            this.colPercCantidad.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
+            this.colPercCantidad.DataPropertyName = "CantidadTexto";
+            this.colPercCantidad.DefaultCellStyle.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleRight;
+            this.colPercCantidad.FillWeight = 20F;
+            this.colPercCantidad.HeaderText = "Cantidad";
+            this.colPercCantidad.MinimumWidth = 80;
+            this.colPercCantidad.Name = "colPercCantidad";
+            this.colPercCantidad.ReadOnly = true;
+            this.colPercCantidad.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
+            // 
+            // colPercGravado
+            // 
+            this.colPercGravado.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
+            this.colPercGravado.DataPropertyName = "ImporteGravado";
+            this.colPercGravado.DefaultCellStyle.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleRight;
+            this.colPercGravado.DefaultCellStyle.Format = "C2";
+            this.colPercGravado.FillWeight = 22F;
+            this.colPercGravado.HeaderText = "Gravado";
+            this.colPercGravado.MinimumWidth = 80;
+            this.colPercGravado.Name = "colPercGravado";
+            this.colPercGravado.ReadOnly = true;
+            this.colPercGravado.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
+            // 
+            // colPercExento
+            // 
+            this.colPercExento.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
+            this.colPercExento.DataPropertyName = "ImporteExento";
+            this.colPercExento.DefaultCellStyle.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleRight;
+            this.colPercExento.DefaultCellStyle.Format = "C2";
+            this.colPercExento.FillWeight = 22F;
+            this.colPercExento.HeaderText = "Exento";
+            this.colPercExento.MinimumWidth = 70;
+            this.colPercExento.Name = "colPercExento";
+            this.colPercExento.ReadOnly = true;
+            this.colPercExento.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
+            // 
+            // colPercTotal
+            // 
+            this.colPercTotal.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
+            this.colPercTotal.DataPropertyName = "Total";
+            this.colPercTotal.DefaultCellStyle.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleRight;
+            this.colPercTotal.DefaultCellStyle.Format = "C2";
+            this.colPercTotal.FillWeight = 24F;
+            this.colPercTotal.HeaderText = "Total";
+            this.colPercTotal.MinimumWidth = 75;
+            this.colPercTotal.Name = "colPercTotal";
+            this.colPercTotal.ReadOnly = true;
+            this.colPercTotal.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
+            // 
+            // colPercAlcance
+            // 
+            this.colPercAlcance.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
+            this.colPercAlcance.DataPropertyName = "AlcanceTexto";
+            this.colPercAlcance.DefaultCellStyle.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            this.colPercAlcance.FillWeight = 26F;
+            this.colPercAlcance.HeaderText = "Alcance";
+            this.colPercAlcance.MinimumWidth = 80;
+            this.colPercAlcance.Name = "colPercAlcance";
+            this.colPercAlcance.ReadOnly = true;
+            this.colPercAlcance.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
+            // 
+            // colDedClave
+            // 
+            this.colDedClave.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
+            this.colDedClave.DataPropertyName = "Clave";
+            this.colDedClave.DefaultCellStyle.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
+            this.colDedClave.FillWeight = 14F;
+            this.colDedClave.HeaderText = "Clave";
+            this.colDedClave.MinimumWidth = 60;
+            this.colDedClave.Name = "colDedClave";
+            this.colDedClave.ReadOnly = true;
+            this.colDedClave.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
+            // 
+            // colDedConcepto
+            // 
+            this.colDedConcepto.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
+            this.colDedConcepto.DataPropertyName = "Descripcion";
+            this.colDedConcepto.DefaultCellStyle.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            this.colDedConcepto.FillWeight = 50F;
+            this.colDedConcepto.HeaderText = "Concepto";
+            this.colDedConcepto.MinimumWidth = 110;
+            this.colDedConcepto.Name = "colDedConcepto";
+            this.colDedConcepto.ReadOnly = true;
+            this.colDedConcepto.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
+            // 
+            // colDedCantidad
+            // 
+            this.colDedCantidad.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
+            this.colDedCantidad.DataPropertyName = "CantidadTexto";
+            this.colDedCantidad.DefaultCellStyle.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleRight;
+            this.colDedCantidad.FillWeight = 20F;
+            this.colDedCantidad.HeaderText = "Cantidad";
+            this.colDedCantidad.MinimumWidth = 80;
+            this.colDedCantidad.Name = "colDedCantidad";
+            this.colDedCantidad.ReadOnly = true;
+            this.colDedCantidad.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
+            // 
+            // colDedGravado
+            // 
+            this.colDedGravado.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
+            this.colDedGravado.DataPropertyName = "ImporteGravado";
+            this.colDedGravado.DefaultCellStyle.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleRight;
+            this.colDedGravado.DefaultCellStyle.Format = "C2";
+            this.colDedGravado.FillWeight = 22F;
+            this.colDedGravado.HeaderText = "Gravado";
+            this.colDedGravado.MinimumWidth = 80;
+            this.colDedGravado.Name = "colDedGravado";
+            this.colDedGravado.ReadOnly = true;
+            this.colDedGravado.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
+            // 
+            // colDedExento
+            // 
+            this.colDedExento.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
+            this.colDedExento.DataPropertyName = "ImporteExento";
+            this.colDedExento.DefaultCellStyle.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleRight;
+            this.colDedExento.DefaultCellStyle.Format = "C2";
+            this.colDedExento.FillWeight = 22F;
+            this.colDedExento.HeaderText = "Exento";
+            this.colDedExento.MinimumWidth = 70;
+            this.colDedExento.Name = "colDedExento";
+            this.colDedExento.ReadOnly = true;
+            this.colDedExento.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
+            // 
+            // colDedTotal
+            // 
+            this.colDedTotal.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
+            this.colDedTotal.DataPropertyName = "Total";
+            this.colDedTotal.DefaultCellStyle.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleRight;
+            this.colDedTotal.DefaultCellStyle.Format = "C2";
+            this.colDedTotal.FillWeight = 24F;
+            this.colDedTotal.HeaderText = "Total";
+            this.colDedTotal.MinimumWidth = 75;
+            this.colDedTotal.Name = "colDedTotal";
+            this.colDedTotal.ReadOnly = true;
+            this.colDedTotal.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
+            // 
+            // colDedAlcance
+            // 
+            this.colDedAlcance.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
+            this.colDedAlcance.DataPropertyName = "AlcanceTexto";
+            this.colDedAlcance.DefaultCellStyle.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            this.colDedAlcance.FillWeight = 26F;
+            this.colDedAlcance.HeaderText = "Alcance";
+            this.colDedAlcance.MinimumWidth = 80;
+            this.colDedAlcance.Name = "colDedAlcance";
+            this.colDedAlcance.ReadOnly = true;
+            this.colDedAlcance.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
+            // 
+            // PrintDocRecibo
+            // 
+            this.PrintDocRecibo.DocumentName = "Pre-recibo de nómina";
+            this.PrintDocRecibo.BeginPrint += new System.Drawing.Printing.PrintEventHandler(this.PrintDocRecibo_BeginPrint);
+            this.PrintDocRecibo.PrintPage += new System.Drawing.Printing.PrintPageEventHandler(this.PrintDocRecibo_PrintPage);
+            // 
+            // PpdRecibo
+            // 
+            this.PpdRecibo.AutoScrollMargin = new System.Drawing.Size(0, 0);
+            this.PpdRecibo.AutoScrollMinSize = new System.Drawing.Size(0, 0);
+            this.PpdRecibo.ClientSize = new System.Drawing.Size(900, 700);
+            this.PpdRecibo.Document = this.PrintDocRecibo;
+            this.PpdRecibo.Enabled = true;
+            this.PpdRecibo.Icon = ((System.Drawing.Icon)(resources.GetObject("PpdRecibo.Icon")));
+            this.PpdRecibo.Name = "ppdRecibo";
+            this.PpdRecibo.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
+            this.PpdRecibo.Text = "Vista previa del recibo de nómina";
+            this.PpdRecibo.Visible = false;
             // 
             // FrmProcNomina
             // 
@@ -1741,14 +1865,14 @@ namespace NomiMex.Presentacion.Formularios
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(241)))), ((int)(((byte)(245)))), ((int)(((byte)(249)))));
             this.ClientSize = new System.Drawing.Size(1366, 768);
             this.Controls.Add(this.splitPrincipal);
-            this.Controls.Add(this.pnlEncabezado);
+            this.Controls.Add(this.PnlEncabezado);
             this.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None;
             this.Name = "FrmProcNomina";
             this.Text = "Proceso de nómina";
             this.Load += new System.EventHandler(this.FrmProcNomina_Load);
-            this.pnlEncabezado.ResumeLayout(false);
-            this.pnlEncabezado.PerformLayout();
+            this.PnlEncabezado.ResumeLayout(false);
+            this.PnlEncabezado.PerformLayout();
             this.splitPrincipal.Panel1.ResumeLayout(false);
             this.splitPrincipal.Panel2.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.splitPrincipal)).EndInit();
@@ -1759,30 +1883,30 @@ namespace NomiMex.Presentacion.Formularios
             this.splitIzquierdo.ResumeLayout(false);
             this.tlpParteA.ResumeLayout(false);
             this.tlpIzquierdaA.ResumeLayout(false);
-            this.grpEmpresa.ResumeLayout(false);
+            this.GrpEmpresa.ResumeLayout(false);
             this.tlpEmpresa.ResumeLayout(false);
             this.tlpEmpresa.PerformLayout();
-            this.grpPeriodoCalculo.ResumeLayout(false);
+            this.GrpPeriodoCalculo.ResumeLayout(false);
             this.tlpPeriodoCalculo.ResumeLayout(false);
             this.tlpPeriodoCalculo.PerformLayout();
-            this.grpPeriodosFiscal.ResumeLayout(false);
-            ((System.ComponentModel.ISupportInitialize)(this.dgvPeriodosFiscal)).EndInit();
-            this.grpTrabajadores.ResumeLayout(false);
-            ((System.ComponentModel.ISupportInitialize)(this.dgvEmpleadosPeriodo)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.bsEmpleadosPeriodo)).EndInit();
+            this.GrpPeriodosFiscal.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.DgvPeriodosFiscal)).EndInit();
+            this.GrpTrabajadores.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.DgvEmpleadosPeriodo)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.BsEmpleadosPeriodo)).EndInit();
             this.tlpRecibo.ResumeLayout(false);
-            this.grpTrabajador.ResumeLayout(false);
+            this.GrpTrabajador.ResumeLayout(false);
             this.tlpTrabajador.ResumeLayout(false);
             this.tlpTrabajador.PerformLayout();
             this.tlpCuerpo.ResumeLayout(false);
-            this.grpPercepciones.ResumeLayout(false);
-            ((System.ComponentModel.ISupportInitialize)(this.dgvPercepciones)).EndInit();
-            this.cmsMenuRecibo.ResumeLayout(false);
-            this.grpDeducciones.ResumeLayout(false);
-            ((System.ComponentModel.ISupportInitialize)(this.dgvDeducciones)).EndInit();
+            this.GrpPercepciones.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.DgvPercepciones)).EndInit();
+            this.CmsMenuRecibo.ResumeLayout(false);
+            this.GrpDeducciones.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.DgvDeducciones)).EndInit();
             this.tlpPie.ResumeLayout(false);
-            this.pnlNotas.ResumeLayout(false);
-            this.pnlNotas.PerformLayout();
+            this.PnlNotas.ResumeLayout(false);
+            this.PnlNotas.PerformLayout();
             this.tlpTotales.ResumeLayout(false);
             this.tlpAcciones.ResumeLayout(false);
             this.ResumeLayout(false);
@@ -1791,51 +1915,52 @@ namespace NomiMex.Presentacion.Formularios
 
         #endregion
 
-        private System.Windows.Forms.Panel pnlEncabezado;
-        private System.Windows.Forms.Label lblSubtitulo;
-        private System.Windows.Forms.Label lblTitulo;
+        private System.Windows.Forms.Panel PnlEncabezado;
+        private System.Windows.Forms.CheckBox ChkVerImpuestos;
+        private System.Windows.Forms.Label LblSubtitulo;
+        private System.Windows.Forms.Label LblTitulo;
         private System.Windows.Forms.SplitContainer splitPrincipal;
         private System.Windows.Forms.SplitContainer splitIzquierdo;
         private System.Windows.Forms.TableLayoutPanel tlpParteA;
         private System.Windows.Forms.TableLayoutPanel tlpIzquierdaA;
-        private System.Windows.Forms.GroupBox grpEmpresa;
+        private System.Windows.Forms.GroupBox GrpEmpresa;
         private System.Windows.Forms.TableLayoutPanel tlpEmpresa;
-        private System.Windows.Forms.Label lblEmpresa;
-        private System.Windows.Forms.ComboBox cmbEmpresa;
-        private System.Windows.Forms.Label lblRFCTitulo;
-        private System.Windows.Forms.Label lblRFC;
-        private System.Windows.Forms.Label lblRegistroPatronalTitulo;
-        private System.Windows.Forms.Label lblRegistroPatronal;
-        private System.Windows.Forms.Label lblPeriodicidad;
-        private System.Windows.Forms.ComboBox cmbPeriodicidad;
-        private System.Windows.Forms.GroupBox grpPeriodoCalculo;
+        private System.Windows.Forms.Label LblEmpresa;
+        private System.Windows.Forms.Label LblEmpresaActual;
+        private System.Windows.Forms.Label LblRFCTitulo;
+        private System.Windows.Forms.Label LblRFC;
+        private System.Windows.Forms.Label LblRegistroPatronalTitulo;
+        private System.Windows.Forms.Label LblRegistroPatronal;
+        private System.Windows.Forms.Label LblPeriodicidad;
+        private System.Windows.Forms.ComboBox CmbPeriodicidad;
+        private System.Windows.Forms.GroupBox GrpPeriodoCalculo;
         private System.Windows.Forms.TableLayoutPanel tlpPeriodoCalculo;
-        private System.Windows.Forms.Label lblNumeroPeriodo;
-        private System.Windows.Forms.TextBox txtNumeroPeriodo;
-        private System.Windows.Forms.Label lblEjercicio;
-        private System.Windows.Forms.TextBox txtEjercicio;
-        private System.Windows.Forms.Label lblFechaInicio;
-        private System.Windows.Forms.TextBox txtFechaInicio;
-        private System.Windows.Forms.Label lblFechaFin;
-        private System.Windows.Forms.TextBox txtFechaFin;
-        private System.Windows.Forms.Label lblFechaPago;
-        private System.Windows.Forms.TextBox txtFechaPago;
-        private System.Windows.Forms.Label lblEstatusPeriodo;
-        private System.Windows.Forms.TextBox txtEstatusPeriodo;
-        private System.Windows.Forms.Label lblDiaDescanso;
-        private System.Windows.Forms.TextBox txtDiaDescanso;
-        private System.Windows.Forms.CheckBox chkCalculaSeptimo;
-        private System.Windows.Forms.Label lblFestivos;
-        private System.Windows.Forms.TextBox txtFestivos;
-        private System.Windows.Forms.GroupBox grpPeriodosFiscal;
-        private System.Windows.Forms.DataGridView dgvPeriodosFiscal;
+        private System.Windows.Forms.Label LblNumeroPeriodo;
+        private System.Windows.Forms.TextBox TxtNumeroPeriodo;
+        private System.Windows.Forms.Label LblEjercicio;
+        private System.Windows.Forms.TextBox TxtEjercicio;
+        private System.Windows.Forms.Label LblFechaInicio;
+        private System.Windows.Forms.TextBox TxtFechaInicio;
+        private System.Windows.Forms.Label LblFechaFin;
+        private System.Windows.Forms.TextBox TxtFechaFin;
+        private System.Windows.Forms.Label LblFechaPago;
+        private System.Windows.Forms.TextBox TxtFechaPago;
+        private System.Windows.Forms.Label LblEstatusPeriodo;
+        private System.Windows.Forms.TextBox TxtEstatusPeriodo;
+        private System.Windows.Forms.Label LblDiaDescanso;
+        private System.Windows.Forms.TextBox TxtDiaDescanso;
+        private System.Windows.Forms.CheckBox ChkCalculaSeptimo;
+        private System.Windows.Forms.Label LblFestivos;
+        private System.Windows.Forms.TextBox TxtFestivos;
+        private System.Windows.Forms.GroupBox GrpPeriodosFiscal;
+        private System.Windows.Forms.DataGridView DgvPeriodosFiscal;
         private System.Windows.Forms.DataGridViewTextBoxColumn colPeriodoNumero;
         private System.Windows.Forms.DataGridViewTextBoxColumn colPeriodoInicio;
         private System.Windows.Forms.DataGridViewTextBoxColumn colPeriodoFin;
         private System.Windows.Forms.DataGridViewTextBoxColumn colPeriodoEstatus;
-        private System.Windows.Forms.Label lblAvisoPeriodo;
-        private System.Windows.Forms.GroupBox grpTrabajadores;
-        private System.Windows.Forms.DataGridView dgvEmpleadosPeriodo;
+        private System.Windows.Forms.Label LblAvisoPeriodo;
+        private System.Windows.Forms.GroupBox GrpTrabajadores;
+        private System.Windows.Forms.DataGridView DgvEmpleadosPeriodo;
         private System.Windows.Forms.DataGridViewTextBoxColumn colEmpNumero;
         private System.Windows.Forms.DataGridViewTextBoxColumn colEmpNombre;
         private System.Windows.Forms.DataGridViewTextBoxColumn colEmpPuesto;
@@ -1844,37 +1969,38 @@ namespace NomiMex.Presentacion.Formularios
         private System.Windows.Forms.DataGridViewTextBoxColumn colEmpDeducciones;
         private System.Windows.Forms.DataGridViewTextBoxColumn colEmpNeto;
         private System.Windows.Forms.DataGridViewTextBoxColumn colEmpEstatus;
-        private System.Windows.Forms.BindingSource bsEmpleadosPeriodo;
+        private System.Windows.Forms.BindingSource BsEmpleadosPeriodo;
         private System.Windows.Forms.TableLayoutPanel tlpRecibo;
-        private System.Windows.Forms.GroupBox grpTrabajador;
+        private System.Windows.Forms.GroupBox GrpTrabajador;
         private System.Windows.Forms.TableLayoutPanel tlpTrabajador;
-        private System.Windows.Forms.Label lblNombreTitulo;
-        private System.Windows.Forms.Label lblNombreTrabajador;
-        private System.Windows.Forms.Label lblNumeroEmpleadoTitulo;
-        private System.Windows.Forms.Label lblNumeroEmpleado;
-        private System.Windows.Forms.Label lblRFCTrabajadorTitulo;
-        private System.Windows.Forms.Label lblRFCTrabajador;
-        private System.Windows.Forms.Label lblCURPTitulo;
-        private System.Windows.Forms.Label lblCURP;
-        private System.Windows.Forms.Label lblNSSTitulo;
-        private System.Windows.Forms.Label lblNSS;
-        private System.Windows.Forms.Label lblPuestoTitulo;
-        private System.Windows.Forms.Label lblPuestoDepartamento;
-        private System.Windows.Forms.Label lblSalarioDiarioTitulo;
-        private System.Windows.Forms.Label lblSalarioDiario;
-        private System.Windows.Forms.Label lblSBCTitulo;
-        private System.Windows.Forms.Label lblSBC;
-        private System.Windows.Forms.Label lblDiasPagadosTitulo;
-        private System.Windows.Forms.Label lblDiasPagados;
-        private System.Windows.Forms.Button btnAgregarPercepcion;
-        private System.Windows.Forms.Button btnAgregarDeduccion;
-        private System.Windows.Forms.ContextMenuStrip cmsMenuRecibo;
+        private System.Windows.Forms.Label LblNombreTitulo;
+        private System.Windows.Forms.Label LblNombreTrabajador;
+        private System.Windows.Forms.Label LblNumeroEmpleadoTitulo;
+        private System.Windows.Forms.Label LblNumeroEmpleado;
+        private System.Windows.Forms.Label LblRFCTrabajadorTitulo;
+        private System.Windows.Forms.Label LblRFCTrabajador;
+        private System.Windows.Forms.Label LblCURPTitulo;
+        private System.Windows.Forms.Label LblCURP;
+        private System.Windows.Forms.Label LblNSSTitulo;
+        private System.Windows.Forms.Label LblNSS;
+        private System.Windows.Forms.Label LblPuestoTitulo;
+        private System.Windows.Forms.Label LblPuestoDepartamento;
+        private System.Windows.Forms.Label LblSalarioDiarioTitulo;
+        private System.Windows.Forms.Label LblSalarioDiario;
+        private System.Windows.Forms.Label LblSBCTitulo;
+        private System.Windows.Forms.Label LblSBC;
+        private System.Windows.Forms.Label LblDiasPagadosTitulo;
+        private System.Windows.Forms.Label LblDiasPagados;
+        private System.Windows.Forms.Button BtnAgregarPercepcion;
+        private System.Windows.Forms.Button BtnAgregarDeduccion;
+        private System.Windows.Forms.ContextMenuStrip CmsMenuRecibo;
         private System.Windows.Forms.ToolStripMenuItem mnuAgregarIncidencia;
         private System.Windows.Forms.ToolStripMenuItem mnuQuitarConcepto;
+        private System.Windows.Forms.ToolStripMenuItem mnuRestaurarBase;
         private System.Windows.Forms.ToolStripMenuItem mnuEditarDiasSemana;
         private System.Windows.Forms.TableLayoutPanel tlpCuerpo;
-        private System.Windows.Forms.GroupBox grpPercepciones;
-        private System.Windows.Forms.DataGridView dgvPercepciones;
+        private System.Windows.Forms.GroupBox GrpPercepciones;
+        private System.Windows.Forms.DataGridView DgvPercepciones;
         private System.Windows.Forms.DataGridViewTextBoxColumn colPercClave;
         private System.Windows.Forms.DataGridViewTextBoxColumn colPercConcepto;
         private System.Windows.Forms.DataGridViewTextBoxColumn colPercCantidad;
@@ -1882,8 +2008,8 @@ namespace NomiMex.Presentacion.Formularios
         private System.Windows.Forms.DataGridViewTextBoxColumn colPercExento;
         private System.Windows.Forms.DataGridViewTextBoxColumn colPercTotal;
         private System.Windows.Forms.DataGridViewTextBoxColumn colPercAlcance;
-        private System.Windows.Forms.GroupBox grpDeducciones;
-        private System.Windows.Forms.DataGridView dgvDeducciones;
+        private System.Windows.Forms.GroupBox GrpDeducciones;
+        private System.Windows.Forms.DataGridView DgvDeducciones;
         private System.Windows.Forms.DataGridViewTextBoxColumn colDedClave;
         private System.Windows.Forms.DataGridViewTextBoxColumn colDedConcepto;
         private System.Windows.Forms.DataGridViewTextBoxColumn colDedCantidad;
@@ -1892,21 +2018,27 @@ namespace NomiMex.Presentacion.Formularios
         private System.Windows.Forms.DataGridViewTextBoxColumn colDedTotal;
         private System.Windows.Forms.DataGridViewTextBoxColumn colDedAlcance;
         private System.Windows.Forms.TableLayoutPanel tlpPie;
-        private System.Windows.Forms.Panel pnlNotas;
-        private System.Windows.Forms.TextBox txtNotasRecibo;
-        private System.Windows.Forms.Label lblNotasRecibo;
+        private System.Windows.Forms.Panel PnlNotas;
+        private System.Windows.Forms.TextBox TxtNotasRecibo;
+        private System.Windows.Forms.Label LblNotasRecibo;
         private System.Windows.Forms.TableLayoutPanel tlpTotales;
-        private System.Windows.Forms.Label lblTotalPercepcionesTitulo;
-        private System.Windows.Forms.Label lblTotalPercepciones;
-        private System.Windows.Forms.Label lblTotalDeduccionesTitulo;
-        private System.Windows.Forms.Label lblTotalDeducciones;
-        private System.Windows.Forms.Label lblTotalPagarTitulo;
-        private System.Windows.Forms.Label lblTotalPagar;
+        private System.Windows.Forms.Label LblTotalPercepcionesTitulo;
+        private System.Windows.Forms.Label LblTotalPercepciones;
+        private System.Windows.Forms.Label LblTotalDeduccionesTitulo;
+        private System.Windows.Forms.Label LblTotalDeducciones;
+        private System.Windows.Forms.Label LblTotalPagarTitulo;
+        private System.Windows.Forms.Label LblTotalPagar;
         private System.Windows.Forms.TableLayoutPanel tlpAcciones;
-        private System.Windows.Forms.Button btnGuardarPreRecibo;
-        private System.Windows.Forms.Button btnVistaPrevia;
-        private System.Windows.Forms.Button btnCerrarNomina;
-        private System.Drawing.Printing.PrintDocument printDocRecibo;
-        private System.Windows.Forms.PrintPreviewDialog ppdRecibo;
+        private System.Windows.Forms.Button BtnRecalcularPeriodo;
+        private System.Windows.Forms.Button BtnGuardarPreRecibos;
+        private System.Windows.Forms.Button BtnVistaPrevia;
+        private System.Windows.Forms.Button BtnImprimirTodos;
+        private System.Windows.Forms.Button BtnCerrarNomina;
+        private System.Drawing.Printing.PrintDocument PrintDocRecibo;
+        private System.Windows.Forms.PrintPreviewDialog PpdRecibo;
+        private System.Windows.Forms.Button BtnAgregarPeriodo;
+        private System.Windows.Forms.Button BtnAgregarEmpleadoPeriodo;
+
     }
 }
+

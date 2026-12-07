@@ -1,10 +1,10 @@
+using NomiMex.Entidades.Constantes;
+using NomiMex.Entidades.Vistas;
+using NomiMex.Negocio;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows.Forms;
-using NomiMex.Entidades.Constantes;
-using NomiMex.Entidades.Vistas;
-using NomiMex.Negocio;
 
 namespace NomiMex.Presentacion.Formularios
 {
@@ -22,10 +22,11 @@ namespace NomiMex.Presentacion.Formularios
         public FrmJornadas()
         {
             InitializeComponent();
-            _colDias.DataSource = OpcionesDias();
+            Icon = Marca.Icono;
+            colDias.DataSource = OpcionesDias();
             bool puedeEscribir = ControlAcceso.Puede(ModuloSistema.Empleados, AccionSistema.Escribir);
-            _colDias.ReadOnly = !puedeEscribir;
-            btnGuardar.Enabled = puedeEscribir;
+            colDias.ReadOnly = !puedeEscribir;
+            BtnGuardar.Enabled = puedeEscribir;
         }
 
         private static List<ItemCatalogo> OpcionesDias()
@@ -54,7 +55,7 @@ namespace NomiMex.Presentacion.Formularios
             {
                 _jornadas = _bll.ListarJornadasConDias();
                 _originales = _jornadas.ToDictionary(j => j.TipoJornadaId, j => j.DiasSemana);
-                _grid.DataSource = _jornadas;
+                dgvJornadas.DataSource = _jornadas;
             }
             catch (Exception ex)
             {
@@ -66,7 +67,7 @@ namespace NomiMex.Presentacion.Formularios
         {
             try
             {
-                _grid.EndEdit();
+                dgvJornadas.EndEdit();
                 List<JornadaDias> cambios = _jornadas.Where(j => _originales[j.TipoJornadaId] != j.DiasSemana).ToList();
                 foreach (JornadaDias j in cambios)
                 {

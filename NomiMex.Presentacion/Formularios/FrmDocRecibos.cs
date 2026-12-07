@@ -1,11 +1,11 @@
+using NomiMex.Entidades.Documentos;
+using NomiMex.Entidades.Vistas;
+using NomiMex.Negocio;
 using System;
 using System.Collections.Generic;
 using System.Drawing.Printing;
 using System.Linq;
 using System.Windows.Forms;
-using NomiMex.Entidades.Documentos;
-using NomiMex.Entidades.Vistas;
-using NomiMex.Negocio;
 
 namespace NomiMex.Presentacion.Formularios
 {
@@ -17,29 +17,26 @@ namespace NomiMex.Presentacion.Formularios
         private List<ReciboListado> _recibos = new List<ReciboListado>();
         private ReciboImpresion _reciboImpresion;
         private bool _cargando;
+        private int _empresaId;
 
         public FrmDocRecibos()
         {
             InitializeComponent();
+            Icon = Marca.Icono;
         }
 
         private void FrmDocRecibos_Load(object sender, EventArgs e)
         {
             try
             {
-                new PrerrequisitosNomina().ExigirEmpresaRegistrada();
+                _empresaId = SesionActual.ExigirEmpresaSeleccionada();
+                new PrerrequisitosNomina().ExigirEmpresaActiva(_empresaId);
+                LblEmpresaActual.Text = SesionActual.NombreEmpresa;
 
                 _cargando = true;
-                AyudaCombos.CargarCatalogo(cmbEmpresa, _empresaBll.Listar(true)
-                    .Select(x => new ItemCatalogo { Id = x.EmpresaId, Clave = x.RFC, Descripcion = x.RazonSocial }));
-                AyudaCombos.CargarCatalogo(cmbTipoPeriodo, new List<ItemCatalogo>());
+                AyudaCombos.CargarCatalogo(CmbTipoPeriodo, new List<ItemCatalogo>());
                 _cargando = false;
 
-                List<ItemCatalogo> empresas = cmbEmpresa.DataSource as List<ItemCatalogo>;
-                if (empresas != null && empresas.Count > 1)
-                {
-                    cmbEmpresa.SelectedIndex = 1;
-                }
                 CargarPeriodicidades();
                 CargarPeriodos();
             }
@@ -54,22 +51,23 @@ namespace NomiMex.Presentacion.Formularios
         // Solo se ofrecen las periodicidades asignadas a la empresa (sin selección = todas)
         private void CargarPeriodicidades()
         {
-            int empresaId = AyudaCombos.Id(cmbEmpresa) ?? 0;
+            int empresaId = _empresaId;
             _cargando = true;
-            AyudaCombos.CargarCatalogo(cmbTipoPeriodo, _empresaBll.ListarPeriodicidadesItems(empresaId));
+            AyudaCombos.CargarCatalogo(CmbTipoPeriodo, _empresaBll.ListarPeriodicidadesItems(empresaId));
             _cargando = false;
         }
 
         private void CargarPeriodos()
         {
-            int empresaId = AyudaCombos.Id(cmbEmpresa) ?? 0;
-            List<PeriodoResumen> periodos = _reciboBll.ListarPeriodosConRecibos(empresaId, AyudaCombos.Id(cmbTipoPeriodo));
+            int empresaId = _empresaId;
+            SesionActual.ExigirEmpresa(empresaId);
+            List<PeriodoResumen> periodos = _reciboBll.ListarPeriodosConRecibos(empresaId, AyudaCombos.Id(CmbTipoPeriodo));
 
             _cargando = true;
-            cmbPeriodo.DisplayMember = "Descripcion";
-            cmbPeriodo.ValueMember = "PeriodoId";
-            cmbPeriodo.DataSource = periodos;
-            cmbPeriodo.SelectedIndex = periodos.Count > 0 ? 0 : -1;
+            CmbPeriodo.DisplayMember = "Descripcion";
+            CmbPeriodo.ValueMember = "PeriodoId";
+            CmbPeriodo.DataSource = periodos;
+            CmbPeriodo.SelectedIndex = periodos.Count > 0 ? 0 : -1;
             _cargando = false;
 
             CargarRecibos();
@@ -77,20 +75,21 @@ namespace NomiMex.Presentacion.Formularios
 
         private void CargarRecibos()
         {
-            PeriodoResumen periodo = cmbPeriodo.SelectedItem as PeriodoResumen;
+            PeriodoResumen periodo = CmbPeriodo.SelectedItem as PeriodoResumen;
+            if (periodo != null) SesionActual.ExigirEmpresa(periodo.EmpresaId);
             _recibos = periodo == null ? new List<ReciboListado>() : _reciboBll.ListarPorPeriodo(periodo.PeriodoId);
             AplicarFiltro();
         }
 
         private void AplicarFiltro()
         {
-            List<ReciboListado> filtrados = _reciboBll.Filtrar(_recibos, txtBuscar.Text);
-            dgvRecibos.DataSource = filtrados;
-            dgvRecibos.ClearSelection();
-            dgvDetalle.DataSource = new List<DocReciboDetalle>();
-            lblDatosRecibo.Text = "Seleccione un recibo para ver su detalle.";
+            List<ReciboListado> filtrados = _reciboBll.Filtrar(_recibos, TxtBuscar.Text);
+            DgvRecibos.DataSource = filtrados;
+            DgvRecibos.ClearSelection();
+            DgvDetalle.DataSource = new List<DocReciboDetalle>();
+            LblDatosRecibo.Text = "Seleccione un recibo para ver su detalle.";
 
-            lblTotales.Text = string.Format("{0} recibo(s)   Percepciones: {1:C2}   Deducciones: {2:C2}   Neto: {3:C2}",
+            LblTotales.Text = string.Format("{0} recibo(s)   Percepciones: {1:C2}   Deducciones: {2:C2}   Neto: {3:C2}",
                 filtrados.Count, filtrados.Sum(r => r.TotalPercepciones), filtrados.Sum(r => r.TotalDeducciones), filtrados.Sum(r => r.NetoPagar));
             ActualizarBotones();
         }
@@ -98,38 +97,20 @@ namespace NomiMex.Presentacion.Formularios
         private void ActualizarBotones()
         {
             bool haySeleccion = ReciboSeleccionado() != null;
-            btnVistaPrevia.Enabled = haySeleccion;
-            btnImprimir.Enabled = haySeleccion;
+            BtnVistaPrevia.Enabled = haySeleccion;
+            BtnImprimir.Enabled = haySeleccion;
         }
 
         private ReciboListado ReciboSeleccionado()
         {
-            if (dgvRecibos.CurrentRow == null || !dgvRecibos.CurrentRow.Selected)
+            if (DgvRecibos.CurrentRow == null || !DgvRecibos.CurrentRow.Selected)
             {
                 return null;
             }
-            return dgvRecibos.CurrentRow.DataBoundItem as ReciboListado;
+            return DgvRecibos.CurrentRow.DataBoundItem as ReciboListado;
         }
 
-        private void cmbEmpresa_SelectedIndexChanged(object sender, EventArgs e)
-        {
-            if (_cargando)
-            {
-                return;
-            }
-
-            try
-            {
-                CargarPeriodicidades();
-                CargarPeriodos();
-            }
-            catch (Exception ex)
-            {
-                Mensajes.Mostrar(ex, "Recibos de nómina");
-            }
-        }
-
-        private void cmbTipoPeriodo_SelectedIndexChanged(object sender, EventArgs e)
+        private void CmbTipoPeriodo_SelectedIndexChanged(object sender, EventArgs e)
         {
             if (_cargando)
             {
@@ -146,7 +127,7 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void cmbPeriodo_SelectedIndexChanged(object sender, EventArgs e)
+        private void CmbPeriodo_SelectedIndexChanged(object sender, EventArgs e)
         {
             if (_cargando)
             {
@@ -163,7 +144,7 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void txtBuscar_TextChanged(object sender, EventArgs e)
+        private void TxtBuscar_TextChanged(object sender, EventArgs e)
         {
             try
             {
@@ -175,7 +156,7 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void dgvRecibos_SelectionChanged(object sender, EventArgs e)
+        private void DgvRecibos_SelectionChanged(object sender, EventArgs e)
         {
             try
             {
@@ -186,8 +167,8 @@ namespace NomiMex.Presentacion.Formularios
                     return;
                 }
 
-                dgvDetalle.DataSource = _reciboBll.ListarDetalle(recibo.ReciboId);
-                lblDatosRecibo.Text = string.Format("{0} - {1}{2}{3} / {4}{2}Percepciones {5:C2}  Deducciones {6:C2}{2}Neto a pagar {7:C2}",
+                DgvDetalle.DataSource = _reciboBll.ListarDetalle(recibo.ReciboId);
+                LblDatosRecibo.Text = string.Format("{0} - {1}{2}{3} / {4}{2}Percepciones {5:C2}  Deducciones {6:C2}{2}Neto a pagar {7:C2}",
                     recibo.NumeroEmpleado, recibo.NombreEmpleado, Environment.NewLine, recibo.Puesto, recibo.Departamento,
                     recibo.TotalPercepciones, recibo.TotalDeducciones, recibo.NetoPagar);
             }
@@ -197,7 +178,7 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void btnVistaPrevia_Click(object sender, EventArgs e)
+        private void BtnVistaPrevia_Click(object sender, EventArgs e)
         {
             try
             {
@@ -213,7 +194,7 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void btnImprimir_Click(object sender, EventArgs e)
+        private void BtnImprimir_Click(object sender, EventArgs e)
         {
             try
             {

@@ -1,6 +1,6 @@
+using NomiMex.Presentacion.Formularios;
 using System;
 using System.Windows.Forms;
-using NomiMex.Presentacion.Formularios;
 
 namespace NomiMex.Presentacion
 {
@@ -12,7 +12,7 @@ namespace NomiMex.Presentacion
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
-            Application.ThreadException += delegate(object sender, System.Threading.ThreadExceptionEventArgs e)
+            Application.ThreadException += delegate (object sender, System.Threading.ThreadExceptionEventArgs e)
             {
                 Mensajes.Mostrar(e.Exception, "NomiMex");
             };

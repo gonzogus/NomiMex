@@ -3,7 +3,8 @@ namespace NomiMex.Entidades.Catalogos
     /// <summary>
     /// Tabla dbo.CatConcepto: catálogo oficial de Ingresos y Deducciones (SAT). Es la única fuente de conceptos de
     /// incidencia. Los conceptos marcados con <see cref="EsIncidencia"/> se pueden capturar manualmente como percepción
-    /// o deducción del periodo y llevan la regla de cálculo (<see cref="FormaCalculo"/> y <see cref="FactorMultiplicador"/>).
+    /// o deducción del periodo; su importe lo da la fórmula vinculada (<see cref="FormulaId"/>, dbo.CatFormulaCalculo), que
+    /// recibe la cantidad capturada en la unidad de <see cref="FormaCalculo"/> y el <see cref="FactorMultiplicador"/>.
     /// </summary>
     public class CatConcepto
     {
@@ -20,6 +21,15 @@ namespace NomiMex.Entidades.Catalogos
         public string FormaCalculo { get; set; }
 
         public decimal FactorMultiplicador { get; set; }
+
+        /// <summary>Fórmula de dbo.CatFormulaCalculo que calcula el importe de la incidencia (columna CatConcepto.FormulaId).</summary>
+        public int? FormulaId { get; set; }
+
+        /// <summary>Nombre de la fórmula del importe; nulo si no tiene fórmula activa vinculada.</summary>
+        public string FormulaNombre { get; set; }
+
+        /// <summary>Expresión de la fórmula del importe; nula si no tiene fórmula activa vinculada.</summary>
+        public string FormulaExpresion { get; set; }
 
         /// <summary>Verdadero cuando el concepto SAT se ofrece para capturar incidencias de percepción o deducción.</summary>
         public bool EsIncidencia { get; set; }
@@ -38,7 +48,7 @@ namespace NomiMex.Entidades.Catalogos
         /// <summary>Estado para listados del catálogo: habilitado para capturarse o pendiente de definir su regla.</summary>
         public string EstadoTexto
         {
-            get { return EsIncidencia ? "Habilitado" : "Sin regla de cálculo"; }
+            get { return !EsIncidencia ? "Sin regla de cálculo" : string.IsNullOrWhiteSpace(FormulaExpresion) ? "Sin fórmula vinculada" : "Habilitado"; }
         }
     }
 }

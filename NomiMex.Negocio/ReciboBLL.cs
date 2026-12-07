@@ -1,8 +1,8 @@
-using System.Collections.Generic;
-using System.Linq;
 using NomiMex.Datos;
 using NomiMex.Entidades.Documentos;
 using NomiMex.Entidades.Vistas;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace NomiMex.Negocio
 {

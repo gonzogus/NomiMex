@@ -1,9 +1,12 @@
+using NomiMex.Entidades.Configuracion;
 using System;
 using System.Configuration;
+using System.Data;
 using System.Data.SqlClient;
 using System.Globalization;
 using System.IO;
-using NomiMex.Entidades.Configuracion;
+using System.Text;
+using System.Text.RegularExpressions;
 
 namespace NomiMex.Datos
 {
@@ -41,10 +44,110 @@ namespace NomiMex.Datos
         private const string KeyInicioVerificar = "Inicio.VerificarConexion";
         private const string KeyRespaldosRuta = "Respaldos.RutaLocal";
 
+
+        /// <summary>
+        /// Verifica si la base de datos especificada existe en la instancia de SQL Server.
+        /// </summary>
+        public bool ExisteBaseDatos(AppConfiguracion config)
+        {
+            if (config == null)
+            {
+                throw new ExcepcionDatos("No se recibieron los datos de conexión.");
+            }
+
+            string cadena = ConstruirCadenaConexionSinBaseDatos(config);
+            const string sql = "SELECT CASE WHEN DB_ID(@NombreBD) IS NOT NULL THEN 1 ELSE 0 END;";
+
+            try
+            {
+                using (SqlConnection cn = new SqlConnection(cadena))
+                using (SqlCommand cmd = new SqlCommand(sql, cn))
+                {
+                    cmd.Parameters.AddWithValue("@NombreBD", Texto(config.NombreBaseDatos));
+                    cn.Open();
+                    return Convert.ToInt32(cmd.ExecuteScalar()) == 1;
+                }
+            }
+            catch (SqlException ex)
+            {
+                throw new ExcepcionDatos(
+                    "No fue posible verificar la existencia de la base de datos en el servidor. (" + ex.Message + ")",
+                    ex.Number, false, ex);
+            }
+        }
+
+        /// <summary>
+        /// Ejecuta un archivo .sql dividiéndolo por lotes (GO) y reportando el progreso por lote.
+        /// </summary>
+        public void EjecutarScriptSql(AppConfiguracion config, string rutaArchivo, bool usarBaseDatos, Action<string> reportarProgreso = null)
+        {
+            if (!File.Exists(rutaArchivo))
+            {
+                throw new ExcepcionDatos("No se encontró el archivo de script: " + rutaArchivo);
+            }
+
+            string contenido = File.ReadAllText(rutaArchivo, Encoding.UTF8);
+
+            // Limpiar directivas exclusivas de sqlcmd que T-SQL nativo no reconoce
+            contenido = Regex.Replace(contenido, @"^\s*:ON\s+ERROR\s+EXIT\s*$", string.Empty,
+                RegexOptions.Multiline | RegexOptions.IgnoreCase);
+            contenido = contenido.Replace("$(CargarDatosDemostracion)", "0");
+            contenido = contenido.Replace("$(BaseDatos)", Texto(config.NombreBaseDatos));
+
+            // Dividir el script en lotes separados por 'GO' en línea independiente
+            string[] lotes = Regex.Split(contenido, @"^\s*GO\s*$", RegexOptions.Multiline | RegexOptions.IgnoreCase);
+
+            string cadena = usarBaseDatos
+                ? ConstruirCadenaConexion(config)
+                : ConstruirCadenaConexionSinBaseDatos(config);
+
+            string nombreArchivo = Path.GetFileName(rutaArchivo);
+            reportarProgreso?.Invoke($"Ejecutando {nombreArchivo} ({lotes.Length} lotes)...");
+
+            try
+            {
+                using (SqlConnection cn = new SqlConnection(cadena))
+                {
+                    cn.InfoMessage += (s, e) =>
+                    {
+                        if (!string.IsNullOrWhiteSpace(e.Message))
+                        {
+                            reportarProgreso?.Invoke(e.Message);
+                        }
+                    };
+
+                    cn.Open();
+
+                    for (int i = 0; i < lotes.Length; i++)
+                    {
+                        string lote = lotes[i].Trim();
+                        if (string.IsNullOrWhiteSpace(lote))
+                        {
+                            continue;
+                        }
+
+                        using (SqlCommand cmd = new SqlCommand(lote, cn))
+                        {
+                            cmd.CommandTimeout = 300; // 5 minutos por lote para creación de esquema y catálogos
+                            cmd.ExecuteNonQuery();
+                        }
+                    }
+                }
+
+                reportarProgreso?.Invoke($"✔ {nombreArchivo} finalizado correctamente.");
+            }
+            catch (SqlException ex)
+            {
+                throw new ExcepcionDatos(
+                    $"Error SQL al ejecutar '{nombreArchivo}' (Línea {ex.LineNumber}): {ex.Message}",
+                    ex.Number, false, ex);
+            }
+        }
+
         /// <summary>Lee la configuración técnica actual del archivo de configuración local.</summary>
         public AppConfiguracion Cargar()
         {
-            AppConfiguracion config = new AppConfiguracion();
+            AppConfiguracion config = new();
 
             ConnectionStringSettings cadena = ConfigurationManager.ConnectionStrings[NombreCadena];
             if (cadena != null && !string.IsNullOrWhiteSpace(cadena.ConnectionString))
@@ -186,6 +289,74 @@ namespace NomiMex.Datos
             }
         }
 
+        /// <summary>Crea un respaldo independiente y comprueba su integridad sin restaurarlo.</summary>
+        public string CrearRespaldo(AppConfiguracion config)
+        {
+            string nombreArchivo = Regex.Replace(config.NombreBaseDatos.Trim(), @"[^A-Za-z0-9_-]", "_") + "_" +
+                DateTime.Now.ToString("yyyyMMdd_HHmmss", CultureInfo.InvariantCulture) + "_" + Guid.NewGuid().ToString("N") + ".bak";
+            string ruta = Path.Combine(config.RutaRespaldosLocal.Trim(), nombreArchivo);
+            bool creado = false;
+
+            try
+            {
+                using (SqlConnection cn = new SqlConnection(ConstruirCadenaConexion(config)))
+                {
+                    cn.Open();
+                    using (SqlCommand cmd = new SqlCommand("BACKUP DATABASE @BaseDatos TO DISK = @Ruta WITH COPY_ONLY, CHECKSUM, NOINIT", cn))
+                    {
+                        cmd.CommandTimeout = 0;
+                        cmd.Parameters.Add("@BaseDatos", SqlDbType.NVarChar, 128).Value = config.NombreBaseDatos.Trim();
+                        cmd.Parameters.Add("@Ruta", SqlDbType.NVarChar, 4000).Value = ruta;
+                        cmd.ExecuteNonQuery();
+                    }
+                    creado = true;
+                    using (SqlCommand cmd = new SqlCommand("RESTORE VERIFYONLY FROM DISK = @Ruta WITH CHECKSUM", cn))
+                    {
+                        cmd.CommandTimeout = 0;
+                        cmd.Parameters.Add("@Ruta", SqlDbType.NVarChar, 4000).Value = ruta;
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+                return ruta;
+            }
+            catch (SqlException ex)
+            {
+                string mensaje = creado
+                    ? "El respaldo se creó en '" + ruta + "', pero no pudo verificarse"
+                    : "No se pudo crear el respaldo en '" + ruta + "'";
+                throw new ExcepcionDatos(mensaje + ". Verifique permisos y que la ruta sea accesible para SQL Server. (" + ex.Message + ")",
+                    ex.Number, false, ex);
+            }
+        }
+
+        //Probar la conexion sin Base de Datos, para validar que el servidor y credenciales sean correctos
+        public void ProbarConexionSinBaseDatos(AppConfiguracion config)
+        {
+            if (config == null)
+            {
+                throw new ExcepcionDatos("No se recibieron los datos de conexión a probar.");
+            }
+            string cadena = ConstruirCadenaConexionSinBaseDatos(config);
+            try
+            {
+                using (SqlConnection cn = new SqlConnection(cadena))
+                {
+                    cn.Open();
+                }
+            }
+            catch (SqlException ex)
+            {
+                throw new ExcepcionDatos(
+                    "No fue posible conectar con el servidor de base de datos. Verifique el servidor y las credenciales. (" + ex.Message + ")", ex.Number, false, ex);
+            }
+            catch (InvalidOperationException ex)
+            {
+                throw new ExcepcionDatos(
+                    "Los datos de conexión no son válidos. (" + ex.Message + ")", 0, false, ex);
+            }
+        }
+
+
         /// <summary>
         /// Escribe físicamente una línea en el archivo de bitácora del día dentro de la carpeta indicada,
         /// creándola si no existe. Respeta el nivel configurado.
@@ -256,6 +427,30 @@ namespace NomiMex.Datos
 
             return b.ConnectionString;
         }
+
+        private static string ConstruirCadenaConexionSinBaseDatos(AppConfiguracion config)
+        {
+            SqlConnectionStringBuilder b = new SqlConnectionStringBuilder
+            {
+                DataSource = Texto(config.ServidorBaseDatos),
+                ConnectTimeout = config.TiempoEsperaConexion > 0 ? config.TiempoEsperaConexion : 15,
+                ApplicationName = "NomiMex",
+                Encrypt = false,
+                TrustServerCertificate = true
+            };
+            if (config.EsAutenticacionWindows)
+            {
+                b.IntegratedSecurity = true;
+            }
+            else
+            {
+                b.IntegratedSecurity = false;
+                b.UserID = Texto(config.UsuarioBaseDatos);
+                b.Password = Texto(config.PasswordBaseDatos);
+            }
+            return b.ConnectionString;
+        }
+
 
         private static void LeerCadenaConexion(string cadena, AppConfiguracion config)
         {

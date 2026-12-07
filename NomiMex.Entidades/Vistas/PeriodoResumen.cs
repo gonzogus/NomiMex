@@ -1,8 +1,8 @@
+using NomiMex.Entidades.Catalogos;
+using NomiMex.Entidades.Constantes;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using NomiMex.Entidades.Catalogos;
-using NomiMex.Entidades.Constantes;
 
 namespace NomiMex.Entidades.Vistas
 {
@@ -57,6 +57,14 @@ namespace NomiMex.Entidades.Vistas
         }
 
         /// <summary>Verdadero mientras el periodo admite captura de incidencias y cálculo (aún no procesado).</summary>
+        /// <summary>
+        /// Periodo especial o extraordinario (periodicidad SAT 99): sus trabajadores no salen del contrato, se asignan al periodo.
+        /// </summary>
+        public bool EsEspecial
+        {
+            get { return PeriodicidadClave == ClavePeriodicidad.Otra; }
+        }
+
         public bool EstaAbierto
         {
             get { return Estatus == EstatusPeriodo.Creado || Estatus == EstatusPeriodo.Prenomina; }

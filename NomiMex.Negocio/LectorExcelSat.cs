@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Globalization;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
@@ -10,26 +11,31 @@ namespace NomiMex.Negocio
 {
     /// <summary>
     /// Lector mínimo de archivos .xlsx (Office Open XML) sin dependencias externas: abre el libro como paquete ZIP,
-    /// resuelve la tabla de cadenas compartidas y devuelve la primera hoja como un DataTable de texto, usando el
-    /// primer renglón como encabezados. Pensado para los catálogos oficiales que publica el SAT.
+    /// resuelve la tabla de cadenas compartidas y lee la hoja y el encabezado del catálogo solicitado.
     /// </summary>
     internal static class LectorExcelSat
     {
         private const string NsMain = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
 
-        public static DataTable LeerPrimeraHoja(string ruta)
+        public static DataTable LeerHoja(string ruta, string nombreHoja)
+        {
+            return LeerHoja(ruta, nombreHoja, nombreHoja);
+        }
+
+        public static DataTable LeerHoja(string ruta, string nombreHoja, string encabezado)
         {
             using (FileStream fs = new FileStream(ruta, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
             using (ZipArchive zip = new ZipArchive(fs, ZipArchiveMode.Read))
             {
                 string[] cadenas = LeerCadenasCompartidas(zip);
-                string rutaHoja = ResolverPrimeraHoja(zip);
+                Dictionary<int, string> formatos = LeerFormatosEnteros(zip);
+                string rutaHoja = ResolverHoja(zip, nombreHoja);
                 ZipArchiveEntry hoja = zip.GetEntry(rutaHoja);
                 if (hoja == null)
                 {
                     throw new ExcepcionNegocio("El archivo de Excel no contiene hojas de datos.");
                 }
-                return LeerHoja(hoja, cadenas);
+                return LeerHoja(hoja, cadenas, formatos, encabezado);
             }
         }
 
@@ -59,38 +65,66 @@ namespace NomiMex.Negocio
             return string.Concat(elemento.Descendants(XName.Get("t", NsMain)).Select(t => t.Value));
         }
 
-        private static string ResolverPrimeraHoja(ZipArchive zip)
+        private static Dictionary<int, string> LeerFormatosEnteros(ZipArchive zip)
+        {
+            var resultado = new Dictionary<int, string>();
+            ZipArchiveEntry estilos = zip.GetEntry("xl/styles.xml");
+            if (estilos == null) return resultado;
+            using (Stream s = estilos.Open())
+            {
+                XDocument doc = XDocument.Load(s);
+                var formatos = doc.Descendants(XName.Get("numFmt", NsMain))
+                    .Where(e => e.Attribute("numFmtId") != null && e.Attribute("formatCode") != null)
+                    .ToDictionary(e => (int)e.Attribute("numFmtId"), e => (string)e.Attribute("formatCode"));
+                XElement estilosCelda = doc.Root.Element(XName.Get("cellXfs", NsMain));
+                if (estilosCelda == null) return resultado;
+                int indice = 0;
+                foreach (XElement estilo in estilosCelda.Elements(XName.Get("xf", NsMain)))
+                {
+                    int id;
+                    string formato;
+                    if (int.TryParse((string)estilo.Attribute("numFmtId"), out id) &&
+                        formatos.TryGetValue(id, out formato) && formato.Length > 0 && formato.All(c => c == '0'))
+                        resultado[indice] = formato;
+                    indice++;
+                }
+            }
+            return resultado;
+        }
+
+        private static string ResolverHoja(ZipArchive zip, string nombreHoja)
         {
             ZipArchiveEntry libro = zip.GetEntry("xl/workbook.xml");
             ZipArchiveEntry relaciones = zip.GetEntry("xl/_rels/workbook.xml.rels");
-            if (libro != null && relaciones != null)
+            if (libro == null || relaciones == null)
             {
-                string idRelacion = PrimerIdDeHoja(libro);
-                if (idRelacion != null)
-                {
-                    string destino = DestinoDeRelacion(relaciones, idRelacion);
-                    if (destino != null)
-                    {
-                        return "xl/" + destino.TrimStart('/').Replace("//", "/");
-                    }
-                }
+                throw new ExcepcionNegocio("El libro de Excel no contiene sus hojas o relaciones.");
             }
-            return "xl/worksheets/sheet1.xml";
-        }
 
-        private static string PrimerIdDeHoja(ZipArchiveEntry libro)
-        {
+            string idRelacion;
             using (Stream s = libro.Open())
             {
                 XDocument doc = XDocument.Load(s);
-                XElement hoja = doc.Descendants(XName.Get("sheet", NsMain)).FirstOrDefault();
-                if (hoja == null)
-                {
-                    return null;
-                }
-                XAttribute id = hoja.Attributes().FirstOrDefault(a => a.Name.LocalName == "id");
-                return id == null ? null : id.Value;
+                XElement propiedades = doc.Root.Element(XName.Get("workbookPr", NsMain));
+                string sistemaFechas = propiedades == null ? null : (string)propiedades.Attribute("date1904");
+                if (sistemaFechas == "1" || string.Equals(sistemaFechas, "true", StringComparison.OrdinalIgnoreCase))
+                    throw new ExcepcionNegocio("El sistema de fechas 1904 del libro no es compatible con esta importación.");
+                XElement hoja = doc.Descendants(XName.Get("sheet", NsMain))
+                    .FirstOrDefault(h => string.Equals((string)h.Attribute("name"), nombreHoja, StringComparison.OrdinalIgnoreCase));
+                XAttribute id = hoja == null ? null : hoja.Attributes().FirstOrDefault(a => a.Name.LocalName == "id");
+                idRelacion = id == null ? null : id.Value;
             }
+            if (idRelacion == null)
+            {
+                throw new ExcepcionNegocio("El archivo no contiene la hoja " + nombreHoja + " del catálogo seleccionado.");
+            }
+
+            string destino = DestinoDeRelacion(relaciones, idRelacion);
+            if (string.IsNullOrWhiteSpace(destino))
+                throw new ExcepcionNegocio("La hoja " + nombreHoja + " no tiene una relación válida en el libro.");
+            return destino.StartsWith("/", StringComparison.Ordinal)
+                ? destino.TrimStart('/')
+                : "xl/" + destino;
         }
 
         private static string DestinoDeRelacion(ZipArchiveEntry relaciones, string idRelacion)
@@ -100,32 +134,38 @@ namespace NomiMex.Negocio
                 XDocument doc = XDocument.Load(s);
                 XElement relacion = doc.Root.Elements()
                     .FirstOrDefault(e => (string)e.Attribute("Id") == idRelacion);
-                return relacion == null ? null : (string)relacion.Attribute("Target");
+                return relacion == null || string.Equals((string)relacion.Attribute("TargetMode"), "External", StringComparison.OrdinalIgnoreCase)
+                    ? null : (string)relacion.Attribute("Target");
             }
         }
 
-        private static DataTable LeerHoja(ZipArchiveEntry hoja, string[] cadenas)
+        private static DataTable LeerHoja(ZipArchiveEntry hoja, string[] cadenas, Dictionary<int, string> formatos, string nombreHoja)
         {
             DataTable tabla = new DataTable();
             using (Stream s = hoja.Open())
             {
                 XDocument doc = XDocument.Load(s);
                 List<XElement> renglones = doc.Descendants(XName.Get("row", NsMain)).ToList();
-                if (renglones.Count == 0)
-                {
-                    return tabla;
-                }
+                int indiceEncabezado = renglones.FindIndex(r =>
+                    ValoresDeRenglon(r, cadenas, formatos).Any(v => string.Equals(v.Trim(), nombreHoja, StringComparison.OrdinalIgnoreCase)));
+                if (indiceEncabezado < 0)
+                    throw new ExcepcionNegocio("No se encontró el encabezado " + nombreHoja + " en la hoja seleccionada.");
 
-                string[] encabezados = ValoresDeRenglon(renglones[0], cadenas);
+                string[] encabezados = ValoresDeRenglon(renglones[indiceEncabezado], cadenas, formatos);
                 for (int i = 0; i < encabezados.Length; i++)
                 {
                     string nombre = string.IsNullOrWhiteSpace(encabezados[i]) ? "Columna" + (i + 1) : encabezados[i].Trim();
                     tabla.Columns.Add(NombreUnico(tabla, nombre));
                 }
 
-                for (int r = 1; r < renglones.Count; r++)
+                for (int r = 1; r <= indiceEncabezado; r++)
+                    RegistrarVigenciaGlobal(tabla,
+                        ValoresDeRenglon(renglones[r - 1], cadenas, formatos),
+                        ValoresDeRenglon(renglones[r], cadenas, formatos));
+
+                for (int r = indiceEncabezado + 1; r < renglones.Count; r++)
                 {
-                    string[] valores = ValoresDeRenglon(renglones[r], cadenas);
+                    string[] valores = ValoresDeRenglon(renglones[r], cadenas, formatos);
                     if (valores.All(string.IsNullOrWhiteSpace))
                     {
                         continue;
@@ -141,6 +181,21 @@ namespace NomiMex.Negocio
             return tabla;
         }
 
+        internal static void RegistrarVigenciaGlobal(DataTable tabla, string[] encabezados, string[] valores)
+        {
+            for (int i = 0; i < encabezados.Length && i < valores.Length; i++)
+            {
+                string nombre = encabezados[i].Trim();
+                if (!nombre.StartsWith("Fecha", StringComparison.OrdinalIgnoreCase) ||
+                    nombre.IndexOf("vigencia", StringComparison.OrdinalIgnoreCase) < 0)
+                    continue;
+                if (nombre.IndexOf("inicio", StringComparison.OrdinalIgnoreCase) >= 0)
+                    tabla.ExtendedProperties["InicioVigenciaGlobal"] = valores[i];
+                else if (nombre.IndexOf("fin", StringComparison.OrdinalIgnoreCase) >= 0)
+                    tabla.ExtendedProperties["FinVigenciaGlobal"] = valores[i];
+            }
+        }
+
         private static string NombreUnico(DataTable tabla, string nombre)
         {
             string candidato = nombre;
@@ -153,7 +208,7 @@ namespace NomiMex.Negocio
         }
 
         // Expande las celdas de un renglón respetando su referencia (A, B, C...) para no perder columnas vacías.
-        private static string[] ValoresDeRenglon(XElement renglon, string[] cadenas)
+        private static string[] ValoresDeRenglon(XElement renglon, string[] cadenas, Dictionary<int, string> formatos)
         {
             Dictionary<int, string> porColumna = new Dictionary<int, string>();
             int maxima = -1;
@@ -164,7 +219,7 @@ namespace NomiMex.Negocio
                 {
                     continue;
                 }
-                porColumna[indice] = ValorDeCelda(celda, cadenas);
+                porColumna[indice] = ValorDeCelda(celda, cadenas, formatos);
                 if (indice > maxima)
                 {
                     maxima = indice;
@@ -180,7 +235,7 @@ namespace NomiMex.Negocio
             return valores;
         }
 
-        private static string ValorDeCelda(XElement celda, string[] cadenas)
+        private static string ValorDeCelda(XElement celda, string[] cadenas, Dictionary<int, string> formatos)
         {
             string tipo = (string)celda.Attribute("t");
             if (tipo == "inlineStr")
@@ -202,6 +257,14 @@ namespace NomiMex.Negocio
                 }
                 return string.Empty;
             }
+            int estilo;
+            string formato;
+            decimal numero;
+            if ((tipo == null || tipo == "n") && int.TryParse((string)celda.Attribute("s"), out estilo) &&
+                formatos.TryGetValue(estilo, out formato) &&
+                decimal.TryParse(valor.Value, NumberStyles.Number, CultureInfo.InvariantCulture, out numero) &&
+                numero >= 0 && decimal.Truncate(numero) == numero)
+                return numero.ToString(formato, CultureInfo.InvariantCulture);
             return valor.Value;
         }
 

@@ -1,11 +1,11 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using NomiMex.Datos;
 using NomiMex.Entidades.Catalogos;
 using NomiMex.Entidades.Constantes;
 using NomiMex.Entidades.Documentos;
 using NomiMex.Entidades.Vistas;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace NomiMex.Negocio
 {
@@ -29,7 +29,6 @@ namespace NomiMex.Negocio
         private readonly ConceptoIncidenciaBLL _conceptoBll = new ConceptoIncidenciaBLL();
         private readonly ConceptoIncidenciaDAL _conceptoDal = new ConceptoIncidenciaDAL();
         private readonly PrerrequisitosNomina _prerrequisitos = new PrerrequisitosNomina();
-        private readonly AsignacionPaqueteBLL _asignacionBll = new AsignacionPaqueteBLL();
 
         #region Consulta
 
@@ -51,7 +50,7 @@ namespace NomiMex.Negocio
                 return LeerRecibosProcesados(periodo, null);
             }
 
-            _prerrequisitos.ExigirEmpleadosActivos(periodo.EmpresaId, periodo.PeriodicidadPagoId);
+            _prerrequisitos.ExigirEmpleadosDelPeriodo(periodo);
             return CalcularPeriodoAbierto(periodo, null, null);
         }
 
@@ -113,11 +112,14 @@ namespace NomiMex.Negocio
         public PreReciboDTO QuitarConcepto(int periodoId, int empleadoId, PreReciboConceptoDTO concepto, string notas, bool tambienPermanente = false)
         {
             ControlAcceso.Exigir(ModuloSistema.Nomina, AccionSistema.Escribir);
+            int empresaId = SesionActual.ExigirEmpresaSeleccionada();
             if (concepto == null) throw new ExcepcionNegocio("Seleccione un concepto.");
+            if (!concepto.IdIncidenciaConcepto.HasValue && concepto.TipoConcepto == "P" && concepto.Clave == CodigoIncidencia.HorasExtra)
+                throw new ExcepcionNegocio("Las horas extra pueden alimentar más de un renglón. Cancele la incidencia individual desde el diálogo de captura.");
             if (concepto.IdIncidenciaConcepto.HasValue)
                 _conceptoBll.Quitar(periodoId, empleadoId, concepto.IdIncidenciaConcepto.Value, tambienPermanente);
             else if (concepto.IdsIncidenciasLegales != null && concepto.IdsIncidenciasLegales.Count > 0)
-                Ejecutar(() => _incidenciaDal.CancelarGrupo(periodoId, empleadoId, concepto.IdsIncidenciasLegales));
+                Ejecutar(() => _incidenciaDal.CancelarGrupo(empresaId, periodoId, empleadoId, concepto.IdsIncidenciasLegales));
             else
                 throw new ExcepcionNegocio("No se puede quitar un concepto automático base.");
             return ObtenerPreRecibo(periodoId, empleadoId, notas);
@@ -136,6 +138,10 @@ namespace NomiMex.Negocio
         {
             ControlAcceso.Exigir(ModuloSistema.Nomina, AccionSistema.Escribir);
             Validador.SeleccionRequerida(incidenciaId, "Concepto");
+            Validador.SeleccionRequerida(empleadoId, "Empleado");
+            PeriodoResumen periodo = ObtenerPeriodo(periodoId);
+            if (!periodo.EstaAbierto)
+                throw new ExcepcionNegocio("El periodo ya no admite cambios en sus incidencias.");
 
             bool pertenece = Ejecutar(() => _incidenciaDal.ListarActivasPorEmpleado(periodoId, empleadoId))
                 .Any(i => i.IncidenciaId == incidenciaId);
@@ -144,7 +150,7 @@ namespace NomiMex.Negocio
                 throw new ExcepcionNegocio("El concepto ya no está activo para este trabajador.");
             }
 
-            Ejecutar(() => _incidenciaDal.CancelarGrupo(periodoId, empleadoId, new[] { incidenciaId }));
+            Ejecutar(() => _incidenciaDal.CancelarGrupo(periodo.EmpresaId, periodoId, empleadoId, new[] { incidenciaId }));
             return ObtenerPreRecibo(periodoId, empleadoId, notasEnEdicion);
         }
 
@@ -244,12 +250,46 @@ namespace NomiMex.Negocio
                 throw new ExcepcionNegocio("El periodo tiene estatus " + periodo.Estatus + " y no puede cerrarse.");
             }
 
-            _prerrequisitos.ExigirEmpleadosActivos(periodo.EmpresaId, periodo.PeriodicidadPagoId);
+            List<PreReciboDTO> recibos = PrepararRecibosDefinitivos(periodo, notasPorEmpleado);
+            Ejecutar(() => _dal.CerrarNomina(periodoId, recibos, usuarioId, comentario));
+            return ResultadoDe(periodoId, ObtenerPeriodo(periodoId).Estatus, recibos);
+        }
+
+        /// <summary>
+        /// Calcula con las fórmulas del recibo y emite los recibos definitivos de un periodo abierto sin autorizarlo ni cerrarlo:
+        /// el periodo queda CALCULADO.
+        /// </summary>
+        public void EmitirRecibos(int periodoId)
+        {
+            ControlAcceso.Exigir(ModuloSistema.Nomina, AccionSistema.Calcular);
+            PeriodoResumen periodo = ObtenerPeriodo(periodoId);
+            if (!periodo.EstaAbierto)
+            {
+                throw new ExcepcionNegocio("El periodo tiene estatus " + periodo.Estatus + " y no puede calcularse.");
+            }
+
+            List<PreReciboDTO> recibos = PrepararRecibosDefinitivos(periodo, null);
+            Ejecutar(() => _dal.EmitirNomina(periodoId, recibos));
+        }
+
+        // Recibos de un periodo abierto listos para emitirse: calculados, con sus notas y validados
+        private List<PreReciboDTO> PrepararRecibosDefinitivos(PeriodoResumen periodo, IDictionary<int, string> notasPorEmpleado)
+        {
+            _prerrequisitos.ExigirEmpleadosDelPeriodo(periodo);
             List<PreReciboDTO> recibos = CalcularPeriodoAbierto(periodo, null, null);
             if (recibos.Count == 0)
             {
-                throw new ExcepcionNegocio("No hay empleados activos con datos IMSS y contrato vigente de la periodicidad '" +
-                                           periodo.TipoPeriodo + "' en la empresa del periodo.");
+                throw new ExcepcionNegocio(PrerrequisitosNomina.MensajeSinElegibles(periodo));
+            }
+            if (periodo.EsEspecial)
+            {
+                // Un periodo especial solo paga lo capturado: quien no tiene conceptos no recibe recibo
+                recibos = recibos.Where(r => r.Percepciones.Count > 0 || r.Deducciones.Count > 0).ToList();
+                if (recibos.Count == 0)
+                {
+                    throw new ExcepcionNegocio("Ningún trabajador de este periodo especial tiene conceptos por pagar. Capture al menos " +
+                                               "una percepción (o envíela desde Vacaciones o Aguinaldo) antes de cerrar.");
+                }
             }
 
             foreach (PreReciboDTO pre in recibos)
@@ -265,12 +305,11 @@ namespace NomiMex.Negocio
                 }
             }
 
-            ValidarRecibosParaCierre(periodo, recibos);
-            Ejecutar(() => _dal.CerrarNomina(periodoId, recibos, usuarioId, comentario));
-            return ResultadoDe(periodoId, ObtenerPeriodo(periodoId).Estatus, recibos);
+            ValidarRecibosParaCierre(recibos);
+            return recibos;
         }
 
-        private void ValidarRecibosParaCierre(PeriodoResumen periodo, List<PreReciboDTO> recibos)
+        private void ValidarRecibosParaCierre(List<PreReciboDTO> recibos)
         {
             List<string> problemas = new List<string>();
 
@@ -287,26 +326,9 @@ namespace NomiMex.Negocio
 
             if (problemas.Count == 0)
             {
-                ParametrosCalculoNomina par = Ejecutar(() => _dal.ObtenerParametros(periodo.EmpresaId, periodo.EjercicioId, periodo.Anio, periodo.FechaFin));
-                Dictionary<int, IncidenciasEmpleado> incidencias = Ejecutar(() => _nominaDal.ObtenerIncidenciasPorEmpleado(periodo.PeriodoId));
-                var conceptos = Ejecutar(() => _conceptoDal.ListarPeriodo(periodo.PeriodoId));
-                bool sueldoOmitido = _asignacionBll.ListarOmitidos(periodo.PeriodoId)
-                    .Any(c => c.EsBase && c.Llave == CalculadoraPreRecibo.LlaveSueldo);
                 foreach (PreReciboDTO pre in recibos)
                 {
-                    IncidenciasEmpleado inc;
-                    incidencias.TryGetValue(pre.EmpleadoId, out inc);
-                    ContextoConciliacion contexto = new ContextoConciliacion
-                    {
-                        Periodo = periodo,
-                        Incidencias = inc,
-                        DiasLaboradosSemana = pre.DiasSemana,
-                        SueldoOmitido = sueldoOmitido,
-                        FactorFestivo = par.FactorDiaFestivoLaborado,
-                        PorcentajePrimaDominical = _nominaDal.ResolverPorcentajePrimaDominical(periodo.EmpresaId, periodo.PeriodoId, pre.EmpleadoId) ?? par.PorcentajePrimaDominical,
-                        ConceptosIncidencia = conceptos.Where(i => i.IdEmpleado == pre.EmpleadoId).ToList()
-                    };
-                    foreach (string problema in CalculadoraNomina.ConciliarRecibo(ConstruirCabecera(pre, EstatusRecibo.Calculado), ConstruirDetalles(pre), contexto))
+                    foreach (string problema in CalculadoraNomina.ConciliarRecibo(ConstruirCabecera(pre, EstatusRecibo.Calculado), ConstruirDetalles(pre)))
                     {
                         problemas.Add(pre.NumeroEmpleado + " " + pre.NombreCompleto + ": " + problema);
                     }
@@ -339,12 +361,14 @@ namespace NomiMex.Negocio
 
         private List<PreReciboDTO> CalcularPeriodoAbierto(PeriodoResumen periodo, int? empleadoId, string notasEnEdicion)
         {
+            CalculadoraPreRecibo.ExigirPeriodoFiscal(periodo);
+            ParametrosCalculoNomina par = Ejecutar(() => _dal.ObtenerParametros(periodo.EmpresaId, periodo.EjercicioId, periodo.FechaFin, periodo.FechaPago, periodo.PeriodoId));
+            CalculadoraPreRecibo.ExigirDatosFiscales(par, periodo.Anio, periodo.FechaPago);
             _conceptoBll.Inicializar(periodo.PeriodoId);
             var conceptos = Ejecutar(() => _conceptoDal.ListarPeriodo(periodo.PeriodoId));
-            ParametrosCalculoNomina par = Ejecutar(() => _dal.ObtenerParametros(periodo.EmpresaId, periodo.EjercicioId, periodo.Anio, periodo.FechaFin));
-            List<DatosEmpleadoCalculo> empleados = Ejecutar(() => _dal.ListarEmpleadosCalculo(periodo.EmpresaId, periodo.PeriodicidadPagoId, periodo.PeriodoId, periodo.FechaFin, empleadoId));
+            List<DatosEmpleadoCalculo> empleados = Ejecutar(() => _dal.ListarEmpleadosCalculo(periodo.EmpresaId, periodo.PeriodoId, periodo.FechaFin, empleadoId));
             Dictionary<int, IncidenciasEmpleado> incidencias = Ejecutar(() => _nominaDal.ObtenerIncidenciasPorEmpleado(periodo.PeriodoId, empleadoId));
-            List<ConceptoPeriodoPaquete> omitidos = _asignacionBll.ListarOmitidos(periodo.PeriodoId);
+            Dictionary<int, HashSet<string>> exclusiones = _conceptoBll.ListarExclusionesBasePeriodo(periodo.PeriodoId);
             Dictionary<int, DocReciboNomina> borradores = Ejecutar(() => _reciboDal.ListarCabecerasPorPeriodo(periodo.PeriodoId))
                 .ToDictionary(r => r.EmpleadoId);
 
@@ -354,15 +378,19 @@ namespace NomiMex.Negocio
             {
                 IncidenciasEmpleado inc;
                 incidencias.TryGetValue(empleado.EmpleadoId, out inc);
+                HashSet<string> excl;
+                exclusiones.TryGetValue(empleado.EmpleadoId, out excl);
                 PreReciboDTO pre = CalculadoraPreRecibo.Calcular(periodo, par, empleado, inc,
-                    conceptos.Where(i => i.IdEmpleado == empleado.EmpleadoId), omitidos);
+                    conceptos.Where(i => i.IdEmpleado == empleado.EmpleadoId), excl);
 
                 DocReciboNomina guardado;
                 borradores.TryGetValue(empleado.EmpleadoId, out guardado);
                 pre.EsEditable = puedeEditar;
                 pre.ReciboId = guardado != null ? guardado.ReciboId : (int?)null;
                 pre.Notas = notasEnEdicion ?? (guardado != null ? guardado.Notas : null);
-                pre.Estatus = DeterminarEstatus(pre, guardado);
+                // En un periodo especial, un trabajador asignado al que aún no se le captura nada sigue pendiente
+                bool sinConceptos = periodo.EsEspecial && pre.Percepciones.Count == 0 && pre.Deducciones.Count == 0;
+                pre.Estatus = sinConceptos ? EstatusTrabajadorNomina.Pendiente : DeterminarEstatus(pre, guardado);
                 resultado.Add(pre);
             }
             return resultado;
@@ -496,11 +524,13 @@ namespace NomiMex.Negocio
             {
                 throw new ExcepcionNegocio("Seleccione un periodo de nómina.");
             }
+            SesionActual.ExigirEmpresaSeleccionada();
             PeriodoResumen periodo = Ejecutar(() => _periodoDal.ObtenerPorId(periodoId));
             if (periodo == null)
             {
                 throw new ExcepcionNegocio("El periodo seleccionado ya no existe.");
             }
+            SesionActual.ExigirEmpresa(periodo.EmpresaId);
             return periodo;
         }
 

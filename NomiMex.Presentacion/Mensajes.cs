@@ -1,6 +1,6 @@
+using NomiMex.Negocio;
 using System;
 using System.Windows.Forms;
-using NomiMex.Negocio;
 
 namespace NomiMex.Presentacion
 {
@@ -38,6 +38,11 @@ namespace NomiMex.Presentacion
         {
             return MessageBox.Show(mensaje, titulo, MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2)
                    == DialogResult.Yes;
+        }
+
+        public static DialogResult Pregunta(string mensaje, string titulo)
+        {
+            return MessageBox.Show(mensaje, titulo, MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
         }
     }
 }

@@ -45,12 +45,6 @@ INSERT dbo.RelEmpleadoIncidencia(IdEmpleado,IdConceptoSAT,CantidadOValor,EsPerma
 SELECT @Empleado, c.ConceptoId, v.Cantidad, 1, 1
 FROM (VALUES ('036','P',100.0000),('038','P',200.0000)) v(ClaveSAT,Tipo,Cantidad)
 JOIN dbo.CatConcepto c ON c.ClaveSAT=v.ClaveSAT AND c.TipoConcepto=v.Tipo AND c.EsIncidencia=1;
--- Paquete base de su periodicidad (sueldo, IMSS, ISR y subsidio): se muestran en la ficha pero no se precargan al periodo.
-INSERT dbo.RelEmpleadoIncidencia(IdEmpleado,IdConceptoSAT,CantidadOValor,EsPermanente,Activo)
-SELECT @Empleado, rp.IdConceptoSAT, rp.CantidadOValor, rp.EsPermanente, 1
-FROM dbo.CatPaqueteIncidencia p
-JOIN dbo.RelPaqueteConcepto rp ON rp.IdPaquete=p.IdPaquete AND rp.Activo=1
-WHERE p.EsDefault=1 AND p.EmpresaId IS NULL AND p.PeriodicidadPagoId=@Periodicidad;
 COMMIT;
 GO
 EXEC dbo.sp_CargarDatosFiscales @Anio=2026;

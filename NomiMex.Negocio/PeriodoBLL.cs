@@ -1,9 +1,10 @@
-using System;
-using System.Collections.Generic;
 using NomiMex.Datos;
 using NomiMex.Entidades.Constantes;
 using NomiMex.Entidades.Procesos;
 using NomiMex.Entidades.Vistas;
+using System;
+using System.Collections.Generic;
+using System.Data;
 
 namespace NomiMex.Negocio
 {
@@ -23,6 +24,7 @@ namespace NomiMex.Negocio
             {
                 return new List<PeriodoResumen>();
             }
+            SesionActual.ExigirEmpresa(empresaId);
             return Ejecutar(() => _dal.ListarPorEmpresa(empresaId));
         }
 
@@ -32,21 +34,25 @@ namespace NomiMex.Negocio
             {
                 return new List<PeriodoResumen>();
             }
+            SesionActual.ExigirEmpresa(empresaId);
             return Ejecutar(() => _dal.ListarPorEmpresaTipo(empresaId, tipoPeriodoId, anio));
         }
 
         public PeriodoResumen ObtenerPorId(int periodoId)
         {
+            SesionActual.ExigirEmpresaSeleccionada();
             PeriodoResumen periodo = Ejecutar(() => _dal.ObtenerPorId(periodoId));
             if (periodo == null)
             {
                 throw new ExcepcionNegocio("El periodo seleccionado ya no existe.");
             }
+            SesionActual.ExigirEmpresa(periodo.EmpresaId);
             return periodo;
         }
 
         public EmpresaPeriodicidad ObtenerConfiguracion(int empresaId, int tipoPeriodoId)
         {
+            SesionActual.ExigirEmpresa(empresaId);
             return _prerrequisitos.ExigirPeriodicidadDeEmpresa(empresaId, tipoPeriodoId);
         }
 
@@ -54,6 +60,8 @@ namespace NomiMex.Negocio
         public void GuardarConfiguracion(EmpresaPeriodicidad config)
         {
             ControlAcceso.Exigir(ModuloSistema.Periodos, AccionSistema.Escribir);
+            if (config == null) throw new ExcepcionNegocio("Falta la configuración de la periodicidad.");
+            SesionActual.ExigirEmpresa(config.EmpresaId);
             EmpresaPeriodicidad vigente = _prerrequisitos.ExigirPeriodicidadDeEmpresa(config.EmpresaId, config.PeriodicidadPagoId);
 
             bool porSemana = GeneradorPeriodos.EsPorSemana(vigente.PeriodicidadClave);
@@ -88,12 +96,12 @@ namespace NomiMex.Negocio
         }
 
         /// <summary>
-        /// Genera (o actualiza los periodos aún abiertos de) todo el ejercicio fiscal para la empresa y periodicidad indicadas,
-        /// con las reglas guardadas en su configuración, y vincula los días festivos que caen en cada periodo.
+        /// Genera el ejercicio y actualiza los periodos creados sin capturas con la configuración y los días festivos vigentes.
         /// </summary>
         public ResultadoGeneracionPeriodos GenerarEjercicio(int empresaId, int tipoPeriodoId, int anio)
         {
             ControlAcceso.Exigir(ModuloSistema.Periodos, AccionSistema.Escribir);
+            SesionActual.ExigirEmpresa(empresaId);
             EmpresaPeriodicidad config = _prerrequisitos.ExigirPeriodicidadDeEmpresa(empresaId, tipoPeriodoId);
 
             DateTime? ancla = null;
@@ -113,6 +121,7 @@ namespace NomiMex.Negocio
         /// </summary>
         public DeteccionPeriodo DetectarPeriodo(int empresaId, int tipoPeriodoId, DateTime fecha)
         {
+            SesionActual.ExigirEmpresa(empresaId);
             _prerrequisitos.ExigirPeriodicidadDeEmpresa(empresaId, tipoPeriodoId);
             DeteccionPeriodo deteccion = new DeteccionPeriodo();
             deteccion.AnterioresPendientes = Ejecutar(() => _dal.ContarAbiertosAnteriores(empresaId, tipoPeriodoId, fecha));
@@ -189,5 +198,142 @@ namespace NomiMex.Negocio
         {
             return estatus == EstatusPeriodo.Autorizado;
         }
+
+
+        public int ObtenerSiguienteNumeroPeriodo99(int empresaId, int anio)
+        {
+            SesionActual.ExigirEmpresa(empresaId);
+            if (anio <= 0) throw new ExcepcionNegocio("Seleccione un ejercicio fiscal válido.");
+            int ejercicioId = Ejecutar(() => _dal.ObtenerEjercicioIdPorAnio(anio));
+            return Ejecutar(() => _dal.ObtenerSiguienteNumeroPeriodo99(empresaId, ejercicioId));
+        }
+
+        public int CrearPeriodoEspecial(
+            int empresaId,
+            int periodicidadPagoId,
+            int anio,
+            int numeroPeriodo,
+            DateTime fechaInicio,
+            DateTime fechaFin,
+            DateTime fechaPago,
+            decimal diasPeriodo,
+            byte? diaDescanso = null,
+            bool calculaSeptimoDia = false)
+        {
+            ControlAcceso.Exigir(ModuloSistema.Periodos, AccionSistema.Escribir);
+
+            if (empresaId <= 0)
+            {
+                throw new ExcepcionNegocio("Seleccione una empresa válida.");
+            }
+            SesionActual.ExigirEmpresa(empresaId);
+            if (periodicidadPagoId <= 0)
+            {
+                throw new ExcepcionNegocio("Seleccione la periodicidad SAT 99 (Otra periodicidad).");
+            }
+            if (numeroPeriodo <= 0)
+            {
+                throw new ExcepcionNegocio("El número de periodo debe ser mayor a cero.");
+            }
+            if (fechaFin.Date < fechaInicio.Date)
+            {
+                throw new ExcepcionNegocio("La fecha fin no puede ser menor que la fecha de inicio.");
+            }
+            if (fechaPago.Date < fechaFin.Date)
+            {
+                throw new ExcepcionNegocio("La fecha de pago no puede ser menor que la fecha de fin.");
+            }
+            if (fechaPago.Year != anio)
+            {
+                throw new ExcepcionNegocio("La fecha de pago debe pertenecer al ejercicio fiscal del periodo.");
+            }
+            if (diasPeriodo <= 0 || diasPeriodo > 999.99m || Math.Round(diasPeriodo, 2) != diasPeriodo)
+            {
+                throw new ExcepcionNegocio("Los días del periodo deben ser positivos, no exceder 999.99 y tener máximo dos decimales.");
+            }
+            if (diaDescanso.HasValue && (diaDescanso.Value < 1 || diaDescanso.Value > 7))
+            {
+                throw new ExcepcionNegocio("El día de descanso debe estar entre lunes (1) y domingo (7).");
+            }
+            if (calculaSeptimoDia && !diaDescanso.HasValue)
+            {
+                throw new ExcepcionNegocio("Para calcular el séptimo día seleccione el día de descanso.");
+            }
+
+            EmpresaPeriodicidad periodicidad = _prerrequisitos.ExigirPeriodicidadDeEmpresa(empresaId, periodicidadPagoId);
+            ExigirPeriodicidadEspecial(periodicidad.PeriodicidadClave);
+
+            return Ejecutar(() => _dal.CrearPeriodoEspecial(
+                empresaId,
+                periodicidadPagoId,
+                anio,
+                numeroPeriodo,
+                fechaInicio,
+                fechaFin,
+                fechaPago,
+                diasPeriodo,
+                diaDescanso,
+                calculaSeptimoDia));
+        }
+
+        private static void ExigirPeriodicidadEspecial(string clave)
+        {
+            if (clave != ClavePeriodicidad.Otra)
+                throw new ExcepcionNegocio("Un periodo especial requiere la periodicidad SAT 99 (Otra periodicidad).");
+        }
+
+        /// <summary>
+        /// Crea un periodo extraordinario (periodicidad SAT 99) para pagar conceptos fuera de la nómina ordinaria, como el
+        /// aguinaldo. No paga sueldo ni séptimo día: solo lo que se capture o se le envíe.
+        /// </summary>
+        public int CrearPeriodoExtraordinario(int empresaId, int anio, int numeroPeriodo, DateTime fechaInicio, DateTime fechaFin,
+                                              DateTime fechaPago, decimal diasPeriodo)
+        {
+            ControlAcceso.Exigir(ModuloSistema.Periodos, AccionSistema.Escribir);
+            SesionActual.ExigirEmpresa(empresaId);
+            int periodicidadId = Ejecutar(() => _dal.ObtenerPeriodicidadEspecialId());
+            return CrearPeriodoEspecial(empresaId, periodicidadId, anio, numeroPeriodo, fechaInicio, fechaFin, fechaPago, diasPeriodo);
+        }
+
+        public DataTable ListarEmpleadosParaPeriodoEspecial(int empresaId, int periodoId)
+        {
+            SesionActual.ExigirEmpresa(empresaId);
+            Validador.SeleccionRequerida(periodoId, "Periodo");
+            PeriodoResumen periodo = ObtenerPorId(periodoId);
+            SesionActual.ExigirEmpresa(periodo.EmpresaId);
+            if (!periodo.EsEspecial)
+                throw new ExcepcionNegocio("Solo los periodos especiales (periodicidad 99) admiten asignar trabajadores.");
+            return Ejecutar(() => _dal.ListarEmpleadosParaPeriodoEspecial(empresaId, periodoId));
+        }
+
+        public int AsignarEmpleadosAPeriodoEspecial(int periodoId, IList<int> empleadoIds)
+        {
+            ControlAcceso.Exigir(ModuloSistema.Periodos, AccionSistema.Escribir);
+
+            if (periodoId <= 0)
+            {
+                throw new ExcepcionNegocio("Seleccione un periodo válido.");
+            }
+            if (empleadoIds == null || empleadoIds.Count == 0)
+            {
+                throw new ExcepcionNegocio("Seleccione al menos un empleado para asignar al periodo.");
+            }
+
+            PeriodoResumen periodo = Ejecutar(() => _dal.ObtenerPorId(periodoId));
+            if (periodo == null)
+            {
+                throw new ExcepcionNegocio("El periodo seleccionado no existe.");
+            }
+            SesionActual.ExigirEmpresa(periodo.EmpresaId);
+            if (!periodo.EsEspecial)
+            {
+                throw new ExcepcionNegocio("Solo los periodos especiales (periodicidad 99) admiten asignar trabajadores. En el periodo " +
+                                           "de '" + periodo.TipoPeriodo + "' participan quienes tienen contrato vigente de esa periodicidad.");
+            }
+
+            return Ejecutar(() => _dal.AsignarEmpleadosAPeriodoEspecial(periodoId, periodo.EmpresaId, empleadoIds));
+        }
+
+
     }
 }

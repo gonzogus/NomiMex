@@ -1,10 +1,10 @@
-using System;
-using System.Collections.Generic;
-using NomiMex.Datos;
+﻿using NomiMex.Datos;
+using NomiMex.Entidades.Catalogos;
 using NomiMex.Entidades.Constantes;
 using NomiMex.Entidades.Documentos;
-using NomiMex.Entidades.Catalogos;
 using NomiMex.Entidades.Vistas;
+using System;
+using System.Collections.Generic;
 
 namespace NomiMex.Negocio
 {
@@ -17,6 +17,7 @@ namespace NomiMex.Negocio
 
         public List<EmpleadoListado> Listar(int? empresaId, bool soloActivos)
         {
+            SesionActual.ExigirEmpresa(empresaId ?? 0);
             return Ejecutar(() => _dal.Listar(empresaId, soloActivos));
         }
 
@@ -27,6 +28,7 @@ namespace NomiMex.Negocio
             {
                 return new List<EmpleadoListado>();
             }
+            SesionActual.ExigirEmpresa(empresaId);
             return Ejecutar(() => _dal.ListarElegibles(empresaId, tipoPeriodoId, fechaFinPeriodo));
         }
 
@@ -38,37 +40,59 @@ namespace NomiMex.Negocio
 
         public EmpleadoExpediente ObtenerExpediente(int empleadoId)
         {
+            SesionActual.ExigirEmpresaSeleccionada();
             EmpleadoExpediente expediente = Ejecutar(() => _dal.ObtenerExpediente(empleadoId));
             if (expediente == null)
             {
                 throw new ExcepcionNegocio("El empleado seleccionado ya no existe.");
             }
+            SesionActual.ExigirEmpresa(expediente.Empleado.EmpresaId);
             return expediente;
         }
 
-        /// <summary>Calcula factor de integración, SDI y SBC (tope 25 UMA) con la política vigente de la empresa.</summary>
+        /// <summary>
+        /// Calcula factor de integración, SDI y SBC con las fórmulas INTEGRACION_* del catálogo y la política empresarial
+        /// vigente hoy (días de aguinaldo y prima vacacional), los días de vacaciones de la antigüedad y la UMA vigente.
+        /// </summary>
         public IntegracionSalarial CalcularIntegracion(int empresaId, DateTime fechaIngreso, decimal salarioDiario)
         {
             if (empresaId <= 0)
             {
                 throw new ExcepcionNegocio("Seleccione la empresa del empleado para integrar el salario.");
             }
+            SesionActual.ExigirEmpresa(empresaId);
             if (salarioDiario <= 0m)
             {
                 throw new ExcepcionNegocio("El salario diario debe ser mayor a cero.");
             }
 
-            int aniosServicio = Math.Max(1, AniosCumplidos(fechaIngreso, DateTime.Today));
-            ParametrosIntegracion p = Ejecutar(() => _catalogoDal.ObtenerParametrosIntegracion(empresaId, aniosServicio));
+            DateTime fecha = DateTime.Today;
+            int aniosServicio = Math.Max(1, AniosCumplidos(fechaIngreso, fecha));
+            ParametrosIntegracion p = Ejecutar(() => _catalogoDal.ObtenerParametrosIntegracion(empresaId, aniosServicio, fecha));
+            if (p.UMADiaria <= 0m)
+            {
+                throw new ExcepcionNegocio("No hay UMA vigente al " + fecha.ToString("dd/MM/yyyy") + " para topar el SBC.");
+            }
 
-            decimal factor = CalculadoraNomina.CalcularFactorIntegracion(p.DiasAguinaldo, p.PrimaVacacionalPorcentaje, p.DiasVacaciones);
-            decimal sdi = CalculadoraNomina.CalcularSDI(salarioDiario, factor);
+            var parametros = new ParametrosCalculoNomina();
+            Ejecutar(() => new FormulaDAL().Cargar(parametros, empresaId, null));
+            var datos = new Dictionary<string, decimal>(StringComparer.OrdinalIgnoreCase)
+            {
+                { "SD", salarioDiario },
+                { "UMA", p.UMADiaria },
+                { "DIAS_AGUINALDO_POLITICA", p.DiasAguinaldo },
+                { "PORCENTAJE_PRIMA_VACACIONAL_POLITICA", p.PrimaVacacionalPorcentaje },
+                { "DIAS_VACACIONES_ANIO", p.DiasVacaciones }
+            };
+            MotorFormulas.Sesion formulas = CalculadoraPreRecibo.CrearSesion(parametros,
+                nombre => datos.TryGetValue(nombre, out decimal valor) ? valor : (decimal?)null, empresaId, null, 0);
+
             return new IntegracionSalarial
             {
                 SalarioDiario = salarioDiario,
-                FactorIntegracion = factor,
-                SDI = sdi,
-                SBC = CalculadoraNomina.CalcularSBC(sdi, p.UMADiaria),
+                FactorIntegracion = formulas.Valor("INTEGRACION_FACTOR"),
+                SDI = formulas.Valor("INTEGRACION_SDI"),
+                SBC = formulas.Valor("INTEGRACION_SBC"),
                 UMADiaria = p.UMADiaria
             };
         }
@@ -76,6 +100,10 @@ namespace NomiMex.Negocio
         public int Guardar(EmpleadoExpediente x)
         {
             ControlAcceso.Exigir(ModuloSistema.Empleados, AccionSistema.Escribir);
+            if (x == null || x.Empleado == null || x.Fiscales == null || x.IMSS == null || x.Contrato == null)
+            {
+                throw new ExcepcionNegocio("El expediente del empleado está incompleto.");
+            }
 
             CatEmpleado e = x.Empleado;
             CatEmpleadoDatosFiscales f = x.Fiscales;
@@ -85,6 +113,7 @@ namespace NomiMex.Negocio
 
             // Datos generales
             e.EmpresaId = Validador.SeleccionRequerida(e.EmpresaId, "Empresa");
+            SesionActual.ExigirEmpresa(e.EmpresaId);
             e.NumeroEmpleado = Validador.Requerido(e.NumeroEmpleado, "No. de empleado", 15).ToUpperInvariant();
             if (e.NumeroEmpleado.IndexOf('|') >= 0)
             {
@@ -175,6 +204,10 @@ namespace NomiMex.Negocio
                     throw new ExcepcionNegocio("Seleccione el banco de la cuenta CLABE.");
                 }
             }
+            else if (cuenta != null && (cuenta.BancoId.HasValue || !string.IsNullOrWhiteSpace(cuenta.ClaveFormaPago)))
+            {
+                throw new ExcepcionNegocio("Capture la CLABE o quite el banco y la forma de pago.");
+            }
 
             if (Ejecutar(() => _dal.ExisteNumeroEmpleado(e.EmpresaId, e.NumeroEmpleado, e.EmpleadoId)))
             {
@@ -187,25 +220,8 @@ namespace NomiMex.Negocio
             i.SBC = integracion.SBC;
 
             int? usuarioId = SesionActual.HaySesion ? SesionActual.Usuario.UsuarioId : (int?)null;
-            bool esAlta = e.EmpleadoId <= 0;
             int idGuardado = Ejecutar(() => _dal.Guardar(x, usuarioId, integracion.FactorIntegracion));
-
-            // Al dar de alta un trabajador se precarga el paquete de incidencias por defecto de su periodicidad.
-            if (esAlta && e.Estatus != EstatusEmpleado.Baja)
-            {
-                new ConceptoIncidenciaBLL().AsignarPaqueteDefault(idGuardado, e.EmpresaId, c.PeriodicidadPagoId);
-            }
             return idGuardado;
-        }
-
-        public void DarDeBaja(int empleadoId)
-        {
-            ControlAcceso.Exigir(ModuloSistema.Empleados, AccionSistema.Escribir);
-            if (empleadoId <= 0)
-            {
-                throw new ExcepcionNegocio("Seleccione un empleado.");
-            }
-            Ejecutar(() => _dal.DarDeBajaLogica(empleadoId));
         }
 
         private static int AniosCumplidos(DateTime desde, DateTime hasta)

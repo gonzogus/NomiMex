@@ -1,8 +1,8 @@
+using NomiMex.Entidades.Relaciones;
+using NomiMex.Entidades.Vistas;
 using System;
 using System.Collections.Generic;
 using System.Data;
-using NomiMex.Entidades.Relaciones;
-using NomiMex.Entidades.Vistas;
 
 namespace NomiMex.Datos
 {
@@ -12,8 +12,9 @@ namespace NomiMex.Datos
         private const string SelectPeriodicidad =
             "SELECT r.EmpresaPeriodicidadId, r.EmpresaId, r.PeriodicidadPagoId, r.Descripcion, r.CalculaSeptimoDia, r.DiaInicio, r.DiaFin, " +
             "r.DiaPago, r.DiaDescanso, r.TrabajaDomingo, r.PorcentajePrimaDominical, r.Activo, " +
-            "pp.Clave AS PeriodicidadClave, pp.Descripcion AS PeriodicidadDescripcion, pp.DiasBase " +
-            "FROM dbo.RelEmpresaPeriodicidad r INNER JOIN dbo.CatPeriodicidadPago pp ON pp.PeriodicidadPagoId = r.PeriodicidadPagoId ";
+            "pp.Clave AS PeriodicidadClave, pp.Descripcion AS PeriodicidadDescripcion, rp.DiasBase " +
+            "FROM dbo.RelEmpresaPeriodicidad r INNER JOIN dbo.CatSatPeriodicidadPago pp ON pp.PeriodicidadPagoId = r.PeriodicidadPagoId " +
+            "LEFT JOIN dbo.CatReglaPeriodicidadPago rp ON rp.PeriodicidadPagoId = r.PeriodicidadPagoId ";
 
         public List<EmpresaPeriodicidad> ListarPorEmpresa(int empresaId, bool soloActivas)
         {

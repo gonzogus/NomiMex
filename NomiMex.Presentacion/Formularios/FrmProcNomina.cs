@@ -1,18 +1,17 @@
-using System;
-using System.Collections.Generic;
-using System.Drawing;
-using System.Drawing.Printing;
-using System.Linq;
-using System.Windows.Forms;
 using NomiMex.Entidades.Constantes;
-using NomiMex.Entidades.Catalogos;
 using NomiMex.Entidades.Vistas;
 using NomiMex.Negocio;
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Drawing;
+using System.Linq;
+using System.Windows.Forms;
 
 namespace NomiMex.Presentacion.Formularios
 {
     /// <summary>
-    /// Proceso de nómina por trabajador. Izquierda: empresa, periodicidad, periodos del ejercicio, datos del periodo en cálculo
+    /// Proceso de nómina por trabajador. Izquierda: empresa activa, periodicidad, periodos del ejercicio, datos del periodo en cálculo
     /// y trabajadores del periodo. Derecha: pre-recibo tradicional del trabajador seleccionado con captura de incidencias,
     /// notas de impresión y totales. Todo cálculo y acceso a datos vive en NomiMex.Negocio.
     /// </summary>
@@ -23,21 +22,27 @@ namespace NomiMex.Presentacion.Formularios
         private readonly EmpresaBLL _empresaBll = new EmpresaBLL();
         private readonly PeriodoBLL _periodoBll = new PeriodoBLL();
         private readonly PreNominaBLL _preNominaBll = new PreNominaBLL();
+        private readonly ConceptoIncidenciaBLL _conceptoBll = new ConceptoIncidenciaBLL();
         private readonly NominaBLL _nominaBll = new NominaBLL();
         private readonly PrerrequisitosNomina _prerrequisitos = new PrerrequisitosNomina();
 
-        private List<CatEmpresa> _empresas = new List<CatEmpresa>();
+        private int _empresaId;
         private List<PeriodoResumen> _periodos = new List<PeriodoResumen>();
         private List<PreReciboDTO> _preRecibos = new List<PreReciboDTO>();
         private PeriodoResumen _periodoActual;
         private PreReciboDTO _preActual;
-        private ReciboImpresion _reciboVistaPrevia;
         private string _avisoDeteccion = string.Empty;
         private bool _cargando;
+        private List<ReciboImpresion> _recibosParaImprimir = new List<ReciboImpresion>();
+        private int _indiceImpresion = 0;
+
+        internal PeriodoResumen PeriodoSeleccionadoParaReporte { get { return _periodoActual; } }
 
         public FrmProcNomina()
         {
             InitializeComponent();
+            Icon = Marca.Icono;
+            ActualizarVisibilidadImpuestos();
         }
 
         private void FrmProcNomina_Load(object sender, EventArgs e)
@@ -45,19 +50,12 @@ namespace NomiMex.Presentacion.Formularios
             bool anterior = _cargando;
             try
             {
-                // Sin una empresa activa no hay nada que procesar
-                _prerrequisitos.ExigirEmpresaRegistrada();
+                _empresaId = SesionActual.ExigirEmpresaSeleccionada();
+                _prerrequisitos.ExigirEmpresaActiva(_empresaId);
 
                 _cargando = true;
-                _empresas = _empresaBll.Listar(true);
-                AyudaCombos.CargarCatalogo(cmbEmpresa, _empresas
-                    .Select(x => new ItemCatalogo { Id = x.EmpresaId, Clave = x.RFC, Descripcion = x.RazonSocial }));
-                AyudaCombos.CargarCatalogo(cmbPeriodicidad, new List<ItemCatalogo>());
+                AyudaCombos.CargarCatalogo(CmbPeriodicidad, new List<ItemCatalogo>());
 
-                if (_empresas.Count > 0)
-                {
-                    cmbEmpresa.SelectedIndex = 1;
-                }
                 _cargando = anterior;
 
                 MostrarEmpresa();
@@ -75,24 +73,23 @@ namespace NomiMex.Presentacion.Formularios
 
         private void MostrarEmpresa()
         {
-            int empresaId = AyudaCombos.Id(cmbEmpresa) ?? 0;
-            CatEmpresa empresa = _empresas.FirstOrDefault(x => x.EmpresaId == empresaId);
-            lblRFC.Text = empresa == null ? string.Empty : empresa.RFC;
-            lblRegistroPatronal.Text = empresa == null ? string.Empty : empresa.RegistroPatronal;
+            LblEmpresaActual.Text = SesionActual.NombreEmpresa;
+            LblRFC.Text = SesionActual.RFCEmpresa;
+            LblRegistroPatronal.Text = SesionActual.RegistroPatronalEmpresa;
         }
 
         // Solo se ofrecen las periodicidades asignadas a la empresa
         private void ActualizarPeriodicidades()
         {
-            int empresaId = AyudaCombos.Id(cmbEmpresa) ?? 0;
+            int empresaId = _empresaId;
             List<ItemCatalogo> periodicidades = _empresaBll.ListarPeriodicidadesItems(empresaId);
 
             bool anterior = _cargando;
             _cargando = true;
-            AyudaCombos.CargarCatalogo(cmbPeriodicidad, periodicidades);
-            if (periodicidades.Count > 0)
+            AyudaCombos.CargarCatalogo(CmbPeriodicidad, periodicidades);
+            if (periodicidades.Count > 0 && CmbPeriodicidad.Items.Count > 0)
             {
-                cmbPeriodicidad.SelectedIndex = 1;
+                CmbPeriodicidad.SelectedIndex = CmbPeriodicidad.Items.Count > 1 ? 1 : 0;
             }
             _cargando = anterior;
 
@@ -107,11 +104,11 @@ namespace NomiMex.Presentacion.Formularios
         // Posiciona el periodo vigente a la fecha de proceso (o el abierto más cercano) y lista el ejercicio fiscal completo
         private void DetectarPeriodo()
         {
-            int empresaId = AyudaCombos.Id(cmbEmpresa) ?? 0;
-            int tipoPeriodoId = AyudaCombos.Id(cmbPeriodicidad) ?? 0;
+            int empresaId = _empresaId;
+            int tipoPeriodoId = AyudaCombos.Id(CmbPeriodicidad) ?? 0;
             if (empresaId <= 0 || tipoPeriodoId <= 0)
             {
-                MostrarSinPeriodo("Seleccione la empresa y su periodicidad de pago.", false);
+                MostrarSinPeriodo("Seleccione la periodicidad de pago de la empresa.", false);
                 return;
             }
 
@@ -128,25 +125,29 @@ namespace NomiMex.Presentacion.Formularios
                 return;
             }
 
-            lblAvisoPeriodo.ForeColor = deteccion.EsVigente ? Color.FromArgb(22, 101, 52) : Color.FromArgb(180, 83, 9);
+            LblAvisoPeriodo.ForeColor = deteccion.EsVigente ? Color.FromArgb(22, 101, 52) : Color.FromArgb(180, 83, 9);
             CargarPeriodos(deteccion.Periodo);
         }
 
         private void CargarPeriodos(PeriodoResumen seleccionar)
         {
-            int empresaId = AyudaCombos.Id(cmbEmpresa) ?? 0;
-            int tipoPeriodoId = AyudaCombos.Id(cmbPeriodicidad) ?? 0;
+            int empresaId = _empresaId;
+            int tipoPeriodoId = AyudaCombos.Id(CmbPeriodicidad) ?? 0;
             _periodos = _periodoBll.ListarPorEmpresaTipo(empresaId, tipoPeriodoId, seleccionar.Anio);
 
             bool anterior = _cargando;
             _cargando = true;
-            dgvPeriodosFiscal.DataSource = _periodos;
-            dgvPeriodosFiscal.ClearSelection();
+            DgvPeriodosFiscal.DataSource = _periodos;
+            DgvPeriodosFiscal.ClearSelection();
             int indice = _periodos.FindIndex(p => p.PeriodoId == seleccionar.PeriodoId);
-            if (indice >= 0)
+            if (indice >= 0 && indice < DgvPeriodosFiscal.Rows.Count)
             {
-                dgvPeriodosFiscal.Rows[indice].Selected = true;
-                dgvPeriodosFiscal.CurrentCell = dgvPeriodosFiscal.Rows[indice].Cells[0];
+                DgvPeriodosFiscal.Rows[indice].Selected = true;
+                DataGridViewCell primeraVisible = DgvPeriodosFiscal.Rows[indice].Cells.Cast<DataGridViewCell>().FirstOrDefault(c => c.Visible);
+                if (primeraVisible != null)
+                {
+                    DgvPeriodosFiscal.CurrentCell = primeraVisible;
+                }
             }
             _cargando = anterior;
 
@@ -158,12 +159,12 @@ namespace NomiMex.Presentacion.Formularios
             bool anterior = _cargando;
             _cargando = true;
             _periodos = new List<PeriodoResumen>();
-            dgvPeriodosFiscal.DataSource = _periodos;
+            DgvPeriodosFiscal.DataSource = _periodos;
             _cargando = anterior;
 
             _periodoActual = null;
-            lblAvisoPeriodo.ForeColor = esAlerta ? Color.FromArgb(185, 28, 28) : Color.FromArgb(100, 116, 139);
-            lblAvisoPeriodo.Text = mensaje;
+            LblAvisoPeriodo.ForeColor = esAlerta ? Color.FromArgb(185, 28, 28) : Color.FromArgb(100, 116, 139);
+            LblAvisoPeriodo.Text = mensaje;
             MostrarPeriodo(null);
             MostrarTrabajadores(new List<PreReciboDTO>(), null);
         }
@@ -171,19 +172,34 @@ namespace NomiMex.Presentacion.Formularios
         // Muestra el periodo seleccionado en la lista y carga los pre-recibos de sus trabajadores
         private void CargarPeriodoSeleccionado(int? empleadoId)
         {
-            DataGridViewRow fila = dgvPeriodosFiscal.SelectedRows.Count > 0 ? dgvPeriodosFiscal.SelectedRows[0] : dgvPeriodosFiscal.CurrentRow;
+            DataGridViewRow fila = DgvPeriodosFiscal.SelectedRows.Count > 0 ? DgvPeriodosFiscal.SelectedRows[0] : DgvPeriodosFiscal.CurrentRow;
             _periodoActual = fila == null ? null : fila.DataBoundItem as PeriodoResumen;
             if (_periodoActual == null)
             {
                 MostrarSinPeriodo("No hay un periodo seleccionado.", false);
                 return;
             }
+            SesionActual.ExigirEmpresa(_periodoActual.EmpresaId);
+
+            // Asegura tener el detalle actualizado del periodo (incluyendo sus días festivos configurados)
+            PeriodoResumen detallePeriodo = _periodoBll.ObtenerPorId(_periodoActual.PeriodoId);
+            if (detallePeriodo != null)
+            {
+                _periodoActual = detallePeriodo;
+                int idx = _periodos.FindIndex(p => p.PeriodoId == _periodoActual.PeriodoId);
+                if (idx >= 0)
+                {
+                    _periodos[idx] = _periodoActual;
+                }
+            }
 
             MostrarPeriodo(_periodoActual);
             List<PreReciboDTO> preRecibos;
+            int festivosPrecargados;
             try
             {
-                preRecibos = _preNominaBll.ListarPreRecibos(_periodoActual.PeriodoId);
+                preRecibos = ObtenerPreRecibosConFestivos(_periodoActual, false);
+                festivosPrecargados = _periodoActual.EstaAbierto ? _nominaBll.ContarFestivosPrecargados(_periodoActual.PeriodoId) : 0;
                 RefrescarEstatusPeriodo();
             }
             catch (ExcepcionNegocio ex)
@@ -193,47 +209,87 @@ namespace NomiMex.Presentacion.Formularios
                     throw;
                 }
                 preRecibos = new List<PreReciboDTO>();
-                lblAvisoPeriodo.ForeColor = Color.FromArgb(185, 28, 28);
-                lblAvisoPeriodo.Text = ex.Message;
+                LblAvisoPeriodo.ForeColor = Color.FromArgb(185, 28, 28);
+                LblAvisoPeriodo.Text = ex.Message;
                 MostrarTrabajadores(preRecibos, null);
                 return;
             }
 
-            lblAvisoPeriodo.ForeColor = _periodoActual.EstaAbierto ? Color.FromArgb(100, 116, 139) : Color.FromArgb(180, 83, 9);
-            lblAvisoPeriodo.Text = _periodoActual.EstaAbierto
-                ? _avisoDeteccion
+            string infoFestivos = _periodoActual.Festivos != null && _periodoActual.Festivos.Count > 0
+                ? " (" + _periodoActual.Festivos.Count + " día(s) festivo(s) registrado(s); capture solo los realmente laborados)."
+                : string.Empty;
+
+            LblAvisoPeriodo.ForeColor = festivosPrecargados > 0 ? Color.FromArgb(185, 28, 28) :
+                _periodoActual.EstaAbierto ? Color.FromArgb(100, 116, 139) : Color.FromArgb(180, 83, 9);
+            LblAvisoPeriodo.Text = festivosPrecargados > 0
+                ? "Revise " + festivosPrecargados + " festivo(s) precargado(s): no se confirmó si fueron laborados."
+                : _periodoActual.EstaAbierto ? _avisoDeteccion + infoFestivos
                 : "El periodo está " + _periodoActual.Estatus + ": sus recibos se muestran en modo de solo lectura.";
             MostrarTrabajadores(preRecibos, empleadoId);
+        }
+
+        /// <summary>
+        /// Obtiene la prenómina y conserva las notas en edición al recalcular los recibos.
+        /// </summary>
+        private List<PreReciboDTO> ObtenerPreRecibosConFestivos(PeriodoResumen periodo, bool forzarRecalculoTotal)
+        {
+            List<PreReciboDTO> lista = _preNominaBll.ListarPreRecibos(periodo.PeriodoId);
+            if (!periodo.EstaAbierto || lista.Count == 0)
+            {
+                return lista;
+            }
+
+            bool tieneFestivos = periodo.Festivos != null && periodo.Festivos.Count > 0;
+            if (!forzarRecalculoTotal && !tieneFestivos)
+            {
+                return lista;
+            }
+
+            Dictionary<int, string> notasPrevias = _preRecibos
+                .Where(p => p.Notas != null)
+                .ToDictionary(p => p.EmpleadoId, p => p.Notas);
+
+            List<PreReciboDTO> recalculados = new List<PreReciboDTO>(lista.Count);
+            foreach (PreReciboDTO item in lista)
+            {
+                string nota = notasPrevias.ContainsKey(item.EmpleadoId) ? notasPrevias[item.EmpleadoId] : item.Notas;
+                PreReciboDTO actualizado = _preNominaBll.ObtenerPreRecibo(periodo.PeriodoId, item.EmpleadoId, nota);
+                recalculados.Add(actualizado);
+            }
+
+            return recalculados;
         }
 
         // Datos del periodo en cálculo (solo lectura)
         private void MostrarPeriodo(PeriodoResumen periodo)
         {
+            // En un periodo ordinario los trabajadores salen del contrato; solo a uno especial (99) se le asignan a mano
+            BtnAgregarEmpleadoPeriodo.Visible = periodo != null && periodo.EsEspecial;
             if (periodo == null)
             {
-                txtNumeroPeriodo.Clear();
-                txtEjercicio.Clear();
-                txtFechaInicio.Clear();
-                txtFechaFin.Clear();
-                txtFechaPago.Clear();
-                txtEstatusPeriodo.Clear();
-                txtDiaDescanso.Clear();
-                txtFestivos.Clear();
-                chkCalculaSeptimo.Checked = false;
+                TxtNumeroPeriodo.Clear();
+                TxtEjercicio.Clear();
+                TxtFechaInicio.Clear();
+                TxtFechaFin.Clear();
+                TxtFechaPago.Clear();
+                TxtEstatusPeriodo.Clear();
+                TxtDiaDescanso.Clear();
+                TxtFestivos.Clear();
+                ChkCalculaSeptimo.Checked = false;
                 return;
             }
 
-            txtNumeroPeriodo.Text = periodo.NumeroPeriodo.ToString();
-            txtEjercicio.Text = periodo.Anio.ToString();
-            txtFechaInicio.Text = periodo.FechaInicio.ToString("dd/MM/yyyy");
-            txtFechaFin.Text = periodo.FechaFin.ToString("dd/MM/yyyy");
-            txtFechaPago.Text = periodo.FechaPago.ToString("dd/MM/yyyy");
-            txtEstatusPeriodo.Text = periodo.EstatusGeneral;
-            txtDiaDescanso.Text = periodo.DiaDescansoTexto;
-            chkCalculaSeptimo.Checked = periodo.CalculaSeptimoDia;
-            txtFestivos.Text = periodo.Festivos.Count == 0
+            TxtNumeroPeriodo.Text = periodo.NumeroPeriodo.ToString();
+            TxtEjercicio.Text = periodo.Anio.ToString();
+            TxtFechaInicio.Text = periodo.FechaInicio.ToString("dd/MM/yyyy");
+            TxtFechaFin.Text = periodo.FechaFin.ToString("dd/MM/yyyy");
+            TxtFechaPago.Text = periodo.FechaPago.ToString("dd/MM/yyyy");
+            TxtEstatusPeriodo.Text = periodo.EstatusGeneral;
+            TxtDiaDescanso.Text = periodo.DiaDescansoTexto;
+            ChkCalculaSeptimo.Checked = periodo.CalculaSeptimoDia;
+            TxtFestivos.Text = periodo.Festivos == null || periodo.Festivos.Count == 0
                 ? "Sin días festivos en el periodo"
-                : string.Join(Environment.NewLine, periodo.Festivos.Select(f => f.Fecha.ToString("dd/MM/yyyy") + " " + f.Descripcion));
+                : string.Join(Environment.NewLine, periodo.Festivos.Select(f => f.Fecha.ToString("dd/MM/yyyy") + " - " + f.Descripcion));
         }
 
         // Vuelve a leer el ejercicio y el periodo conservando la selección (estatus, totales y trabajadores)
@@ -262,9 +318,13 @@ namespace NomiMex.Presentacion.Formularios
                 return;
             }
 
-            _periodoActual.Estatus = _periodoBll.ObtenerPorId(_periodoActual.PeriodoId).Estatus;
-            txtEstatusPeriodo.Text = _periodoActual.EstatusGeneral;
-            dgvPeriodosFiscal.Invalidate();
+            PeriodoResumen reciente = _periodoBll.ObtenerPorId(_periodoActual.PeriodoId);
+            if (reciente != null)
+            {
+                _periodoActual.Estatus = reciente.Estatus;
+                TxtEstatusPeriodo.Text = _periodoActual.EstatusGeneral;
+                DgvPeriodosFiscal.Invalidate();
+            }
         }
 
         #endregion
@@ -273,15 +333,16 @@ namespace NomiMex.Presentacion.Formularios
 
         private void MostrarTrabajadores(List<PreReciboDTO> preRecibos, int? empleadoId)
         {
-            _preRecibos = preRecibos;
+            _preRecibos = preRecibos ?? new List<PreReciboDTO>();
 
             bool anterior = _cargando;
             _cargando = true;
-            bsEmpleadosPeriodo.DataSource = _preRecibos;
-            dgvEmpleadosPeriodo.ClearSelection();
+            BsEmpleadosPeriodo.DataSource = null;
+            BsEmpleadosPeriodo.DataSource = _preRecibos;
+            DgvEmpleadosPeriodo.ClearSelection();
             _cargando = anterior;
 
-            grpTrabajadores.Text = "Trabajadores del periodo en proceso (" + _preRecibos.Count + ")";
+            GrpTrabajadores.Text = "Trabajadores del periodo en proceso (" + _preRecibos.Count + ")";
             if (_preRecibos.Count == 0)
             {
                 MostrarPreRecibo(null);
@@ -295,16 +356,20 @@ namespace NomiMex.Presentacion.Formularios
         private void SeleccionarTrabajador(int empleadoId)
         {
             int indice = _preRecibos.FindIndex(p => p.EmpleadoId == empleadoId);
-            if (indice < 0)
+            if (indice < 0 || indice >= DgvEmpleadosPeriodo.Rows.Count)
             {
                 return;
             }
 
             bool anterior = _cargando;
             _cargando = true;
-            dgvEmpleadosPeriodo.ClearSelection();
-            dgvEmpleadosPeriodo.Rows[indice].Selected = true;
-            dgvEmpleadosPeriodo.CurrentCell = dgvEmpleadosPeriodo.Rows[indice].Cells[0];
+            DgvEmpleadosPeriodo.ClearSelection();
+            DgvEmpleadosPeriodo.Rows[indice].Selected = true;
+            DataGridViewCell primeraVisible = DgvEmpleadosPeriodo.Rows[indice].Cells.Cast<DataGridViewCell>().FirstOrDefault(c => c.Visible);
+            if (primeraVisible != null)
+            {
+                DgvEmpleadosPeriodo.CurrentCell = primeraVisible;
+            }
             _cargando = anterior;
 
             RefrescarTrabajadorSeleccionado();
@@ -312,7 +377,7 @@ namespace NomiMex.Presentacion.Formularios
 
         private PreReciboDTO TrabajadorSeleccionado()
         {
-            DataGridViewRow fila = dgvEmpleadosPeriodo.SelectedRows.Count > 0 ? dgvEmpleadosPeriodo.SelectedRows[0] : dgvEmpleadosPeriodo.CurrentRow;
+            DataGridViewRow fila = DgvEmpleadosPeriodo.SelectedRows.Count > 0 ? DgvEmpleadosPeriodo.SelectedRows[0] : DgvEmpleadosPeriodo.CurrentRow;
             return fila == null ? null : fila.DataBoundItem as PreReciboDTO;
         }
 
@@ -332,19 +397,25 @@ namespace NomiMex.Presentacion.Formularios
         // Sustituye el pre-recibo en la lista (actualiza su fila) y lo muestra en la parte derecha
         private void AplicarPreRecibo(PreReciboDTO preRecibo)
         {
+            if (preRecibo == null)
+            {
+                MostrarPreRecibo(null);
+                return;
+            }
+
             int indice = _preRecibos.FindIndex(p => p.EmpleadoId == preRecibo.EmpleadoId);
             if (indice >= 0)
             {
                 bool anterior = _cargando;
                 _cargando = true;
                 _preRecibos[indice] = preRecibo;
-                bsEmpleadosPeriodo.ResetItem(indice);
+                BsEmpleadosPeriodo.ResetItem(indice);
                 _cargando = anterior;
             }
             MostrarPreRecibo(preRecibo);
         }
 
-        private void dgvEmpleadosPeriodo_SelectionChanged(object sender, EventArgs e)
+        private void DgvEmpleadosPeriodo_SelectionChanged(object sender, EventArgs e)
         {
             if (_cargando)
             {
@@ -361,7 +432,7 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void dgvEmpleadosPeriodo_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
+        private void DgvEmpleadosPeriodo_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
         {
             if (e.RowIndex < 0 || e.RowIndex >= _preRecibos.Count || e.Value == null)
             {
@@ -395,50 +466,79 @@ namespace NomiMex.Presentacion.Formularios
 
             if (preRecibo == null)
             {
-                lblNombreTrabajador.Text = string.Empty;
-                lblNumeroEmpleado.Text = string.Empty;
-                lblRFCTrabajador.Text = string.Empty;
-                lblCURP.Text = string.Empty;
-                lblNSS.Text = string.Empty;
-                lblPuestoDepartamento.Text = string.Empty;
-                lblSalarioDiario.Text = string.Empty;
-                lblSBC.Text = string.Empty;
-                lblDiasPagados.Text = string.Empty;
-                dgvPercepciones.DataSource = new List<PreReciboConceptoDTO>();
-                dgvDeducciones.DataSource = new List<PreReciboConceptoDTO>();
-                txtNotasRecibo.Clear();
+                LblNombreTrabajador.Text = string.Empty;
+                LblNumeroEmpleado.Text = string.Empty;
+                LblRFCTrabajador.Text = string.Empty;
+                LblCURP.Text = string.Empty;
+                LblNSS.Text = string.Empty;
+                LblPuestoDepartamento.Text = string.Empty;
+                LblSalarioDiario.Text = string.Empty;
+                LblSBC.Text = string.Empty;
+                LblDiasPagados.Text = string.Empty;
+                DgvPercepciones.DataSource = new List<PreReciboConceptoDTO>();
+                DgvDeducciones.DataSource = new List<PreReciboConceptoDTO>();
+                TxtNotasRecibo.Clear();
                 MostrarTotales(0m, 0m, 0m);
             }
             else
             {
-                lblNombreTrabajador.Text = preRecibo.NombreCompleto;
-                lblNumeroEmpleado.Text = preRecibo.NumeroEmpleado;
-                lblRFCTrabajador.Text = preRecibo.RFC;
-                lblCURP.Text = preRecibo.CURP;
-                lblNSS.Text = preRecibo.NSS;
-                lblPuestoDepartamento.Text = preRecibo.PuestoDepartamento;
-                lblSalarioDiario.Text = preRecibo.SalarioDiario.ToString("C2");
-                lblSBC.Text = preRecibo.SBC.ToString("C2");
-                lblDiasPagados.Text = preRecibo.DiasPagados.ToString("0.##") +
+                LblNombreTrabajador.Text = preRecibo.NombreCompleto;
+                LblNumeroEmpleado.Text = preRecibo.NumeroEmpleado;
+                LblRFCTrabajador.Text = preRecibo.RFC;
+                LblCURP.Text = preRecibo.CURP;
+                LblNSS.Text = preRecibo.NSS;
+                LblPuestoDepartamento.Text = preRecibo.PuestoDepartamento;
+                LblSalarioDiario.Text = preRecibo.SalarioDiario.ToString("C2");
+                LblSBC.Text = preRecibo.SBC.ToString("C2");
+                LblDiasPagados.Text = preRecibo.DiasPagados.ToString("0.##") +
                     (preRecibo.DiasSemana.HasValue && preRecibo.DiasSemana.Value < 7 ? " (" + preRecibo.DiasSemana.Value + " d/sem)" : string.Empty);
-                dgvPercepciones.DataSource = preRecibo.Percepciones;
-                dgvDeducciones.DataSource = preRecibo.Deducciones;
-                txtNotasRecibo.Text = preRecibo.Notas ?? string.Empty;
+                DgvPercepciones.DataSource = preRecibo.Percepciones ?? new List<PreReciboConceptoDTO>();
+                DgvDeducciones.DataSource = preRecibo.Deducciones ?? new List<PreReciboConceptoDTO>();
+                TxtNotasRecibo.Text = preRecibo.Notas ?? string.Empty;
                 MostrarTotales(preRecibo.TotalPercepciones, preRecibo.TotalDeducciones, preRecibo.NetoPagar);
             }
 
-            dgvPercepciones.ClearSelection();
-            dgvDeducciones.ClearSelection();
+            DgvPercepciones.ClearSelection();
+            DgvDeducciones.ClearSelection();
             _cargando = anterior;
             ActualizarControles();
         }
 
         private void MostrarTotales(decimal percepciones, decimal deducciones, decimal neto)
         {
-            lblTotalPercepciones.Text = percepciones.ToString("C2");
-            lblTotalDeducciones.Text = deducciones.ToString("C2");
-            lblTotalPagar.Text = neto.ToString("C2");
-            lblTotalPagar.ForeColor = neto < 0m ? Color.FromArgb(185, 28, 28) : Color.FromArgb(22, 101, 52);
+            LblTotalPercepciones.Text = percepciones.ToString("C2");
+            LblTotalDeducciones.Text = deducciones.ToString("C2");
+            LblTotalPagar.Text = neto.ToString("C2");
+            LblTotalPagar.ForeColor = neto < 0m ? Color.FromArgb(185, 28, 28) : Color.FromArgb(22, 101, 52);
+        }
+
+        private void ActualizarVisibilidadImpuestos()
+        {
+            if (ChkVerImpuestos == null)
+            {
+                return;
+            }
+
+            bool mostrar = ChkVerImpuestos.Checked;
+
+            DataGridViewColumn[] columnasImpuestos =
+            {
+        colPercGravado, colPercExento, colPercAlcance,
+        colDedGravado, colDedExento, colDedAlcance
+    };
+
+            foreach (DataGridViewColumn col in columnasImpuestos)
+            {
+                if (col != null)
+                {
+                    col.Visible = mostrar;
+                }
+            }
+        }
+
+        private void ChkVerImpuestos_CheckedChanged(object sender, EventArgs e)
+        {
+            ActualizarVisibilidadImpuestos();
         }
 
         private void ActualizarControles()
@@ -447,16 +547,18 @@ namespace NomiMex.Presentacion.Formularios
             bool hayPeriodo = _periodoActual != null;
             bool hayTrabajador = _preActual != null;
             bool abierto = hayPeriodo && PeriodoBLL.PermiteCapturarIncidencias(estatus);
-            bool editable = abierto && hayTrabajador && ControlAcceso.Puede(ModuloSistema.Nomina, AccionSistema.Escribir);
+            bool puedeEscribir = ControlAcceso.Puede(ModuloSistema.Nomina, AccionSistema.Escribir);
+            bool editable = abierto && hayTrabajador && puedeEscribir;
 
-            txtNotasRecibo.ReadOnly = !editable;
-            btnAgregarPercepcion.Enabled = editable;
-            btnAgregarDeduccion.Enabled = editable;
-            EstablecerBoton(btnGuardarPreRecibo, editable, Color.FromArgb(37, 99, 235));
-            EstablecerBoton(btnVistaPrevia, hayTrabajador, Color.FromArgb(71, 85, 105));
+            TxtNotasRecibo.ReadOnly = !editable;
+            BtnAgregarPercepcion.Enabled = editable;
+            BtnAgregarDeduccion.Enabled = editable;
+            EstablecerBoton(BtnRecalcularPeriodo, abierto && _preRecibos.Count > 0 && puedeEscribir, Color.FromArgb(217, 119, 6));
+            EstablecerBoton(BtnGuardarPreRecibos, editable, Color.FromArgb(37, 99, 235));
+            EstablecerBoton(BtnVistaPrevia, hayTrabajador, Color.FromArgb(71, 85, 105));
 
             bool puedeCerrar = (abierto && _preRecibos.Count > 0) || PeriodoBLL.PermiteAutorizar(estatus) || PeriodoBLL.PermiteCerrar(estatus);
-            EstablecerBoton(btnCerrarNomina, hayPeriodo && puedeCerrar && ControlAcceso.Puede(ModuloSistema.Nomina, AccionSistema.Autorizar),
+            EstablecerBoton(BtnCerrarNomina, hayPeriodo && puedeCerrar && ControlAcceso.Puede(ModuloSistema.Nomina, AccionSistema.Autorizar),
                 Color.FromArgb(22, 163, 74));
         }
 
@@ -469,27 +571,9 @@ namespace NomiMex.Presentacion.Formularios
 
         #endregion
 
-        #region Selección de empresa, periodicidad y periodo
+        #region Selección de periodicidad y periodo
 
-        private void cmbEmpresa_SelectedIndexChanged(object sender, EventArgs e)
-        {
-            if (_cargando)
-            {
-                return;
-            }
-
-            try
-            {
-                MostrarEmpresa();
-                ActualizarPeriodicidades();
-            }
-            catch (Exception ex)
-            {
-                Mensajes.Mostrar(ex, Titulo);
-            }
-        }
-
-        private void cmbPeriodicidad_SelectedIndexChanged(object sender, EventArgs e)
+        private void CmbPeriodicidad_SelectedIndexChanged(object sender, EventArgs e)
         {
             if (_cargando)
             {
@@ -506,7 +590,7 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void dgvPeriodosFiscal_SelectionChanged(object sender, EventArgs e)
+        private void DgvPeriodosFiscal_SelectionChanged(object sender, EventArgs e)
         {
             if (_cargando)
             {
@@ -552,17 +636,20 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void btnAgregarPercepcion_Click(object sender, EventArgs e) { AbrirIncidencias("P"); }
-        private void btnAgregarDeduccion_Click(object sender, EventArgs e) { AbrirIncidencias("D"); }
+        private void BtnAgregarPercepcion_Click(object sender, EventArgs e) { AbrirIncidencias("P"); }
+        private void BtnAgregarDeduccion_Click(object sender, EventArgs e) { AbrirIncidencias("D"); }
 
-        private void dgvRecibo_CellMouseDown(object sender, DataGridViewCellMouseEventArgs e)
+        private void DgvRecibo_CellMouseDown(object sender, DataGridViewCellMouseEventArgs e)
         {
             if (e.Button != MouseButtons.Right) return;
             DataGridView grid = (DataGridView)sender;
             grid.ClearSelection();
             if (e.RowIndex >= 0 && e.ColumnIndex >= 0)
             {
-                grid.CurrentCell = grid.Rows[e.RowIndex].Cells[e.ColumnIndex];
+                if (grid.Columns[e.ColumnIndex].Visible)
+                {
+                    grid.CurrentCell = grid.Rows[e.RowIndex].Cells[e.ColumnIndex];
+                }
                 grid.Rows[e.RowIndex].Selected = true;
             }
         }
@@ -573,6 +660,7 @@ namespace NomiMex.Presentacion.Formularios
             mnuAgregarIncidencia.Enabled = editable;
             mnuQuitarConcepto.Enabled = editable;
             mnuEditarDiasSemana.Enabled = editable;
+            mnuRestaurarBase.Enabled = editable;
         }
 
         private void mnuEditarDiasSemana_Click(object sender, EventArgs e)
@@ -602,14 +690,14 @@ namespace NomiMex.Presentacion.Formularios
 
         private void mnuAgregarIncidencia_Click(object sender, EventArgs e)
         {
-            AbrirIncidencias(cmsMenuRecibo.SourceControl == dgvDeducciones ? "D" : "P");
+            AbrirIncidencias(CmsMenuRecibo.SourceControl == DgvDeducciones ? "D" : "P");
         }
 
         private void mnuQuitarConcepto_Click(object sender, EventArgs e)
         {
             try
             {
-                DataGridView grid = cmsMenuRecibo.SourceControl as DataGridView;
+                DataGridView grid = CmsMenuRecibo.SourceControl as DataGridView;
                 PreReciboConceptoDTO incidencia = grid == null || grid.SelectedRows.Count == 0
                     ? null : grid.SelectedRows[0].DataBoundItem as PreReciboConceptoDTO;
                 if (_periodoActual == null || _preActual == null || incidencia == null)
@@ -617,9 +705,26 @@ namespace NomiMex.Presentacion.Formularios
                     Mensajes.Advertencia("Seleccione el renglón que desea quitar.", "Incidencias");
                     return;
                 }
+                if (!incidencia.IdIncidenciaConcepto.HasValue && incidencia.TipoConcepto == "P" && incidencia.Clave == CodigoIncidencia.HorasExtra)
+                {
+                    Mensajes.Advertencia("Las horas extra pueden alimentar más de un renglón. Cancele la incidencia individual desde el diálogo de captura.", "Incidencias");
+                    return;
+                }
                 if (!incidencia.IdIncidenciaConcepto.HasValue &&
                     (incidencia.IdsIncidenciasLegales == null || incidencia.IdsIncidenciasLegales.Count == 0))
                 {
+                    if (EsBaseExcluible(incidencia))
+                    {
+                        if (MessageBox.Show(this, "Se quitará '" + incidencia.Descripcion + "' del trabajador solo en el Periodo #" +
+                            _periodoActual.NumeroPeriodo + ". ¿Desea continuar?", "Conceptos base",
+                            MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                        {
+                            return;
+                        }
+                        _conceptoBll.ExcluirConceptoPeriodo(_periodoActual.PeriodoId, _preActual.EmpleadoId, incidencia.TipoConcepto, incidencia.Clave, true);
+                        AplicarPreRecibo(_preNominaBll.ObtenerPreRecibo(_periodoActual.PeriodoId, _preActual.EmpleadoId, _preActual.Notas));
+                        return;
+                    }
                     Mensajes.Advertencia("No se puede eliminar un concepto automático base. Las incidencias legales se administran desde el diálogo de captura.", "Incidencias");
                     return;
                 }
@@ -651,42 +756,177 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        #endregion
-
-        #region Notas, guardado, vista previa y cierre
-
-        // Las notas en edición se conservan en memoria por trabajador hasta guardarlas o cerrar el periodo
-        private void txtNotasRecibo_TextChanged(object sender, EventArgs e)
+        // Conceptos base que un trabajador puede dejar de calcular por periodo (caso C): cuota obrera IMSS, ISR y subsidio.
+        private static bool EsBaseExcluible(PreReciboConceptoDTO c)
         {
-            if (_cargando || _preActual == null)
-            {
-                return;
-            }
-            _preActual.Notas = txtNotasRecibo.Text;
+            return (c.TipoConcepto == "D" && (c.Clave == "001" || c.Clave == "002")) ||
+                   (c.TipoConcepto == "O" && c.Clave == "002");
         }
 
-        private void btnGuardarPreRecibo_Click(object sender, EventArgs e)
+        private void mnuRestaurarBase_Click(object sender, EventArgs e)
         {
             try
             {
                 if (_periodoActual == null || _preActual == null)
                 {
-                    Mensajes.Advertencia("Seleccione un periodo y un trabajador.", "Pre-recibo");
+                    Mensajes.Advertencia("Seleccione un periodo y un trabajador.", "Conceptos base");
+                    return;
+                }
+                if (MessageBox.Show(this, "Se restaurarán IMSS, ISR y subsidio quitados de este trabajador en el Periodo #" +
+                    _periodoActual.NumeroPeriodo + ". (No afecta las exclusiones permanentes de la ficha). ¿Desea continuar?",
+                    "Conceptos base", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                {
+                    return;
+                }
+                _conceptoBll.ExcluirConceptoPeriodo(_periodoActual.PeriodoId, _preActual.EmpleadoId, "D", "001", false);
+                _conceptoBll.ExcluirConceptoPeriodo(_periodoActual.PeriodoId, _preActual.EmpleadoId, "D", "002", false);
+                _conceptoBll.ExcluirConceptoPeriodo(_periodoActual.PeriodoId, _preActual.EmpleadoId, "O", "002", false);
+                AplicarPreRecibo(_preNominaBll.ObtenerPreRecibo(_periodoActual.PeriodoId, _preActual.EmpleadoId, _preActual.Notas));
+            }
+            catch (Exception ex)
+            {
+                Mensajes.Mostrar(ex, "Conceptos base");
+            }
+        }
+
+        #endregion
+
+        #region Notas, recálculo, guardado, vista previa y cierre
+
+        // Las notas en edición se conservan en memoria por trabajador hasta guardarlas o cerrar el periodo
+        private void TxtNotasRecibo_TextChanged(object sender, EventArgs e)
+        {
+            if (_cargando || _preActual == null)
+            {
+                return;
+            }
+            _preActual.Notas = TxtNotasRecibo.Text;
+        }
+
+        private void BtnRecalcularPeriodo_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                if (_periodoActual == null)
+                {
+                    Mensajes.Advertencia("Seleccione un periodo para recalcular.", "Recalcular prenómina");
                     return;
                 }
 
-                PreReciboDTO guardado = _preNominaBll.GuardarPreRecibo(_periodoActual.PeriodoId, _preActual.EmpleadoId, txtNotasRecibo.Text);
+                if (!_periodoActual.EstaAbierto)
+                {
+                    Mensajes.Advertencia("Solo se pueden recalcular periodos abiertos.", "Recalcular prenómina");
+                    return;
+                }
+
+                string avisoFestivos = _periodoActual.Festivos != null && _periodoActual.Festivos.Count > 0
+                    ? "\nLos días festivos laborados deben capturarse para cada trabajador."
+                    : string.Empty;
+
+                if (!Mensajes.Confirmar(
+                    "Se recalcularán las percepciones, deducciones e impuestos de los " + _preRecibos.Count +
+                    " trabajador(es) del Periodo #" + _periodoActual.NumeroPeriodo + "." + avisoFestivos +
+                    "\n\n¿Desea continuar?",
+                    "Recalcular prenómina"))
+                {
+                    return;
+                }
+
+                Cursor = Cursors.WaitCursor;
+                int? empleadoIdActual = _preActual?.EmpleadoId;
+
+                PeriodoResumen periodoRefrescado = _periodoBll.ObtenerPorId(_periodoActual.PeriodoId);
+                if (periodoRefrescado != null)
+                {
+                    _periodoActual = periodoRefrescado;
+                    MostrarPeriodo(_periodoActual);
+                }
+
+                List<PreReciboDTO> recalculados = ObtenerPreRecibosConFestivos(_periodoActual, true);
                 RefrescarEstatusPeriodo();
-                AplicarPreRecibo(guardado);
-                Mensajes.Informacion("El pre-recibo de " + guardado.NombreCompleto + " se guardó.", "Pre-recibo");
+                MostrarTrabajadores(recalculados, empleadoIdActual);
+
+                Mensajes.Informacion(
+                    "Se recalculó correctamente la prenómina de " + recalculados.Count + " trabajador(es) del Periodo #" + _periodoActual.NumeroPeriodo + ".",
+                    "Recalcular prenómina");
+            }
+            catch (Exception ex)
+            {
+                Mensajes.Mostrar(ex, "Recalcular prenómina");
+            }
+            finally
+            {
+                Cursor = Cursors.Default;
+            }
+        }
+
+        private void BtnGuardarPreRecibos_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                if (_periodoActual == null)
+                {
+                    Mensajes.Advertencia("Seleccione un periodo.", "Guardar pre-recibos");
+                    return;
+                }
+
+                if (_preRecibos == null || _preRecibos.Count == 0)
+                {
+                    Mensajes.Advertencia("No hay trabajadores en el periodo para guardar.", "Guardar pre-recibos");
+                    return;
+                }
+
+                // Conservar en memoria las notas que el usuario esté editando actualmente
+                if (_preActual != null)
+                {
+                    _preActual.Notas = TxtNotasRecibo.Text;
+                }
+
+                if (!Mensajes.Confirmar(
+                    "Se guardarán los pre-recibos de los " + _preRecibos.Count + " trabajador(es) del Periodo #" + _periodoActual.NumeroPeriodo + ".",
+                    "Guardar pre-recibos"))
+                {
+                    return;
+                }
+
+                Cursor = Cursors.WaitCursor;
+
+                // Tomamos una lista con los IDs y notas actuales para evitar conflictos de concurrencia/colección
+                var pendientes = _preRecibos
+                    .Select(p => new { p.EmpleadoId, p.Notas })
+                    .ToList();
+
+                int? empleadoSeleccionadoId = _preActual?.EmpleadoId;
+
+                foreach (var item in pendientes)
+                {
+                    _preNominaBll.GuardarPreRecibo(_periodoActual.PeriodoId, item.EmpleadoId, item.Notas);
+                }
+
+                // Recarga completa desde BD para reflejar el nuevo estatus del periodo y de cada trabajador
+                RecargarPeriodoActual();
+
+                if (empleadoSeleccionadoId.HasValue && _preRecibos.Any(p => p.EmpleadoId == empleadoSeleccionadoId.Value))
+                {
+                    SeleccionarTrabajador(empleadoSeleccionadoId.Value);
+                }
+
+                Mensajes.Informacion(
+                    "Se guardaron correctamente los pre-recibos de los trabajadores del Periodo #" + _periodoActual.NumeroPeriodo + ".",
+                    "Guardar pre-recibos");
             }
             catch (Exception ex)
             {
                 Mensajes.Mostrar(ex, "Pre-recibo");
+                RecargarSinError();
+            }
+            finally
+            {
+                Cursor = Cursors.Default;
             }
         }
 
-        private void btnVistaPrevia_Click(object sender, EventArgs e)
+        private void BtnVistaPrevia_Click(object sender, EventArgs e)
         {
             try
             {
@@ -696,8 +936,22 @@ namespace NomiMex.Presentacion.Formularios
                     return;
                 }
 
-                _reciboVistaPrevia = _preNominaBll.ObtenerVistaPrevia(_periodoActual.PeriodoId, _preActual.EmpleadoId, txtNotasRecibo.Text);
-                ppdRecibo.ShowDialog(this);
+                ReciboImpresion recibo = _preNominaBll.ObtenerVistaPrevia(
+                    _periodoActual.PeriodoId,
+                    _preActual.EmpleadoId,
+                    TxtNotasRecibo.Text);
+
+                if (recibo == null)
+                {
+                    Mensajes.Advertencia("No se pudo generar la vista previa del recibo.", "Vista previa del recibo");
+                    return;
+                }
+
+                _recibosParaImprimir.Clear();
+                _recibosParaImprimir.Add(recibo);
+                _indiceImpresion = 0;
+
+                PpdRecibo.ShowDialog(this);
             }
             catch (Exception ex)
             {
@@ -705,17 +959,86 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
-        private void printDocRecibo_PrintPage(object sender, PrintPageEventArgs e)
+        private void BtnImprimirTodos_Click(object sender, EventArgs e)
         {
-            if (_reciboVistaPrevia == null)
+            try
             {
-                e.Cancel = true;
-                return;
+                if (_periodoActual == null)
+                {
+                    Mensajes.Advertencia("Seleccione un periodo.", "Impresión de recibos");
+                    return;
+                }
+
+                if (DgvEmpleadosPeriodo.Rows.Count == 0)
+                {
+                    Mensajes.Advertencia("No hay trabajadores en el periodo seleccionado.", "Impresión de recibos");
+                    return;
+                }
+
+                _recibosParaImprimir.Clear();
+
+                foreach (DataGridViewRow fila in DgvEmpleadosPeriodo.Rows)
+                {
+                    if (fila.IsNewRow) continue;
+
+                    PreReciboDTO emp = fila.DataBoundItem as PreReciboDTO;
+                    if (emp == null) continue;
+
+                    // Si deseas conservar las notas particulares de cada recibo, pasa emp.Notas en lugar de TxtNotasRecibo.Text
+                    string notas = (emp.EmpleadoId == _preActual?.EmpleadoId) ? TxtNotasRecibo.Text : emp.Notas;
+
+                    ReciboImpresion recibo = _preNominaBll.ObtenerVistaPrevia(
+                        _periodoActual.PeriodoId,
+                        emp.EmpleadoId,
+                        notas);
+
+                    if (recibo != null)
+                    {
+                        _recibosParaImprimir.Add(recibo);
+                    }
+                }
+
+                if (_recibosParaImprimir.Count == 0)
+                {
+                    Mensajes.Advertencia("No se encontraron recibos para imprimir.", "Impresión de recibos");
+                    return;
+                }
+
+                _indiceImpresion = 0;
+                PpdRecibo.ShowDialog(this);
             }
-            ImpresorRecibo.Dibujar(e, _reciboVistaPrevia);
+            catch (Exception ex)
+            {
+                Mensajes.Mostrar(ex, "Impresión de recibos");
+            }
         }
 
-        private void btnCerrarNomina_Click(object sender, EventArgs e)
+        private void PrintDocRecibo_BeginPrint(object sender, System.Drawing.Printing.PrintEventArgs e)
+        {
+            _indiceImpresion = 0;
+        }
+
+        private void PrintDocRecibo_PrintPage(object sender, System.Drawing.Printing.PrintPageEventArgs e)
+        {
+            if (_recibosParaImprimir == null || _indiceImpresion >= _recibosParaImprimir.Count)
+            {
+                e.HasMorePages = false;
+                return;
+            }
+
+            ReciboImpresion superior = _recibosParaImprimir[_indiceImpresion];
+            ReciboImpresion inferior = (_indiceImpresion + 1 < _recibosParaImprimir.Count)
+                ? _recibosParaImprimir[_indiceImpresion + 1]
+                : null;
+
+            ImpresorRecibo.DibujarDoble(e, superior, inferior);
+
+            _indiceImpresion += 2;
+            e.HasMorePages = (_indiceImpresion < _recibosParaImprimir.Count);
+        }
+
+
+        private void BtnCerrarNomina_Click(object sender, EventArgs e)
         {
             try
             {
@@ -728,14 +1051,14 @@ namespace NomiMex.Presentacion.Formularios
                 decimal neto = _periodoActual.EstaAbierto ? _preRecibos.Sum(p => p.NetoPagar) : _periodoActual.SumaNetoPagar;
                 string pregunta = "Se emitirán los recibos definitivos de " + _preRecibos.Count + " trabajador(es) por un neto de " + neto.ToString("C2") +
                                   ", el periodo " + _periodoActual.NumeroPeriodo + " quedará CERRADO, se amortizarán los préstamos, se consolidarán " +
-                                  "los acumulados fiscales y se generarán los CFDI pendientes de timbrado.\n\nEl cierre es definitivo.";
+                                  "los acumulados fiscales y se registrarán los CFDI como pendientes. No se realizará el timbrado.\n\nEl cierre es definitivo.";
 
                 List<string> advertencias = _nominaBll.ObtenerAdvertenciasPrevias(_periodoActual.PeriodoId);
                 if (advertencias.Count > 0)
                 {
                     pregunta += "\n\nAdvertencias:\n - " + string.Join("\n - ", advertencias);
                 }
-                if (!Mensajes.Confirmar(pregunta + "\n\n¿Desea continuar?", "Timbrar / Cerrar nómina"))
+                if (!Mensajes.Confirmar(pregunta + "\n\n¿Desea continuar?", "Cerrar nómina"))
                 {
                     return;
                 }
@@ -746,11 +1069,11 @@ namespace NomiMex.Presentacion.Formularios
                 ResultadoCierreNomina resultado = _preNominaBll.CerrarNomina(_periodoActual.PeriodoId, notas);
                 RecargarPeriodoActual();
                 Mensajes.Informacion("Nómina cerrada: " + resultado.TotalRecibos + " recibo(s) por un neto de " + resultado.TotalNeto.ToString("C2") +
-                                     ".\n\nLos CFDI quedaron pendientes de timbrado.", "Timbrar / Cerrar nómina");
+                                     ".\n\nEste proceso no realiza timbrado CFDI.", "Cerrar nómina");
             }
             catch (Exception ex)
             {
-                Mensajes.Mostrar(ex, "Timbrar / Cerrar nómina");
+                Mensajes.Mostrar(ex, "Cerrar nómina");
                 RecargarSinError();
             }
             finally
@@ -772,6 +1095,147 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
+
         #endregion
+
+        private void BtnAgregarPeriodo_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                int empresaId = _empresaId;
+                if (empresaId <= 0)
+                {
+                    Mensajes.Advertencia("Seleccione una empresa antes de agregar un periodo especial.", Titulo);
+                    return;
+                }
+
+                int periodicidadId = AyudaCombos.Id(CmbPeriodicidad) ?? 0;
+                if (periodicidadId <= 0)
+                {
+                    Mensajes.Advertencia("Seleccione la periodicidad SAT 99 (Otra periodicidad).", Titulo);
+                    return;
+                }
+                if (AyudaCombos.ClaveCatalogo(CmbPeriodicidad) != ClavePeriodicidad.Otra)
+                {
+                    Mensajes.Advertencia("Para agregar un periodo especial seleccione la periodicidad SAT 99 (Otra periodicidad).", Titulo);
+                    return;
+                }
+
+                int anioEjercicio;
+                if (!int.TryParse(TxtEjercicio.Text.Trim(), out anioEjercicio) || anioEjercicio <= 0)
+                {
+                    anioEjercicio = DateTime.Today.Year;
+                }
+
+                int siguienteNumero = _periodoBll.ObtenerSiguienteNumeroPeriodo99(empresaId, anioEjercicio);
+
+                using (var dlg = new FrmAgregarPeriodoEspecial(siguienteNumero, anioEjercicio))
+                {
+                    if (dlg.ShowDialog(this) != DialogResult.OK)
+                    {
+                        return;
+                    }
+
+                    int nuevoPeriodoId = _periodoBll.CrearPeriodoEspecial(
+                        empresaId: empresaId,
+                        periodicidadPagoId: periodicidadId,
+                        anio: anioEjercicio,
+                        numeroPeriodo: dlg.NumeroPeriodo,
+                        fechaInicio: dlg.FechaInicio,
+                        fechaFin: dlg.FechaFin,
+                        fechaPago: dlg.FechaPago,
+                        diasPeriodo: dlg.DiasPeriodo,
+                        diaDescanso: dlg.DiaDescanso,
+                        calculaSeptimoDia: dlg.CalculaSeptimoDia);
+
+                    Mensajes.Informacion(
+                        $"Periodo especial #{dlg.NumeroPeriodo} registrado correctamente (ID: {nuevoPeriodoId}).",
+                        Titulo);
+
+                    int? seleccionadoId = _periodoActual?.PeriodoId;
+                    _periodos = _periodoBll.ListarPorEmpresaTipo(empresaId, periodicidadId, anioEjercicio);
+                    DgvPeriodosFiscal.DataSource = null;
+                    DgvPeriodosFiscal.DataSource = _periodos;
+
+                    if (seleccionadoId.HasValue)
+                    {
+                        int idx = _periodos.FindIndex(p => p.PeriodoId == seleccionadoId.Value);
+                        if (idx >= 0 && idx < DgvPeriodosFiscal.Rows.Count)
+                        {
+                            DgvPeriodosFiscal.ClearSelection();
+                            DgvPeriodosFiscal.Rows[idx].Selected = true;
+                        }
+                    }
+                }
+            }
+            catch (ExcepcionNegocio ex)
+            {
+                Mensajes.Advertencia(ex.Message, Titulo);
+            }
+            catch (Exception ex)
+            {
+                Mensajes.Mostrar(ex, Titulo);
+            }
+        }
+
+        private void BtnAgregarEmpleadoPeriodo_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                int empresaId = _empresaId;
+                if (empresaId <= 0 || _periodoActual == null)
+                {
+                    Mensajes.Advertencia("Seleccione una empresa y un periodo válido.", Titulo);
+                    return;
+                }
+
+                if (!_periodoActual.EstaAbierto)
+                {
+                    Mensajes.Advertencia("No es posible agregar empleados a un periodo cerrado o no abierto.", Titulo);
+                    return;
+                }
+
+                DataTable candidatos = _periodoBll.ListarEmpleadosParaPeriodoEspecial(empresaId, _periodoActual.PeriodoId);
+                if (candidatos == null || candidatos.Rows.Count == 0)
+                {
+                    Mensajes.Advertencia("No hay empleados activos disponibles para asignar en este periodo.", Titulo);
+                    return;
+                }
+
+                using (var frm = new FrmSeleccionarEmpleadoPeriodo(empresaId, _periodoActual.PeriodoId))
+                {
+                    if (frm.ShowDialog(this) != DialogResult.OK || frm.EmpleadoIdsSeleccionados == null || frm.EmpleadoIdsSeleccionados.Count == 0)
+                    {
+                        return;
+                    }
+
+                    Cursor = Cursors.WaitCursor;
+                    int agregados = _periodoBll.AsignarEmpleadosAPeriodoEspecial(_periodoActual.PeriodoId, frm.EmpleadoIdsSeleccionados);
+
+                    RecargarPeriodoActual();
+                    SeleccionarTrabajador(frm.EmpleadoIdsSeleccionados[0]);
+                    Mensajes.Informacion(
+                        "Se asignaron " + agregados + " empleado(s) al Periodo #" + _periodoActual.NumeroPeriodo + ".",
+                        Titulo);
+                }
+
+            }
+            catch (ExcepcionNegocio ex)
+            {
+                Mensajes.Advertencia(ex.Message, Titulo);
+            }
+            catch (Exception ex)
+            {
+                Mensajes.Mostrar(ex, Titulo);
+            }
+            finally
+            {
+                Cursor = Cursors.Default;
+            }
+        }
+
+
     }
+
 }
+

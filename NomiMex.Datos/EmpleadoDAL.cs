@@ -1,11 +1,11 @@
+﻿using NomiMex.Entidades.Catalogos;
+using NomiMex.Entidades.Constantes;
+using NomiMex.Entidades.Documentos;
+using NomiMex.Entidades.Vistas;
 using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
-using NomiMex.Entidades.Constantes;
-using NomiMex.Entidades.Documentos;
-using NomiMex.Entidades.Catalogos;
-using NomiMex.Entidades.Vistas;
 
 namespace NomiMex.Datos
 {
@@ -86,6 +86,22 @@ namespace NomiMex.Datos
             return MapearListado(tabla);
         }
 
+        /// <summary>
+        /// Indica si la nómina del periodo procesará al trabajador: activo, con datos IMSS, ya ingresado a la fecha final y
+        /// perteneciente al periodo (contrato vigente de su periodicidad o, en un periodo especial, asignado a él).
+        /// </summary>
+        public bool EsElegibleEnPeriodo(int periodoId, int empleadoId)
+        {
+            object r = AccesoDatos.Escalar(
+                "SELECT COUNT(1) FROM dbo.ProcPeriodoNomina pn " +
+                "INNER JOIN dbo.CatEmpleado e ON e.EmpresaId = pn.EmpresaId AND e.Estatus = 'ACTIVO' AND e.FechaIngreso <= pn.FechaFin " +
+                "INNER JOIN dbo.CatEmpleadoDatosIMSS d ON d.EmpleadoId = e.EmpleadoId " +
+                "WHERE pn.PeriodoId = @Periodo AND e.EmpleadoId = @Empleado AND " + ConsultasPeriodo.EmpleadoPertenece("e", "pn"),
+                AccesoDatos.Parametro("@Periodo", periodoId),
+                AccesoDatos.Parametro("@Empleado", empleadoId));
+            return Convert.ToInt32(r) > 0;
+        }
+
         /// <summary>Empleados activos asignados a la combinación Empresa + Periodicidad (sin considerar fechas de un periodo).</summary>
         public int ContarActivosPorPeriodicidad(int empresaId, int tipoPeriodoId)
         {
@@ -96,6 +112,14 @@ namespace NomiMex.Datos
                 AccesoDatos.Parametro("@Empresa", empresaId),
                 AccesoDatos.Parametro("@Tipo", tipoPeriodoId));
             return Convert.ToInt32(r);
+        }
+
+        public int? ObtenerEmpresaId(int empleadoId)
+        {
+            object empresa = AccesoDatos.Escalar(
+                "SELECT EmpresaId FROM dbo.CatEmpleado WHERE EmpleadoId = @Id",
+                AccesoDatos.Parametro("@Id", empleadoId));
+            return empresa == null ? (int?)null : Convert.ToInt32(empresa);
         }
 
         public EmpleadoExpediente ObtenerExpediente(int empleadoId)
@@ -199,8 +223,8 @@ namespace NomiMex.Datos
             }
 
             t = AccesoDatos.Consultar(
-                "SELECT TOP 1 BancoCuentaId, EmpleadoId, BancoId, MetodoPagoId, CLABE, Activa FROM dbo.CatEmpleadoBancoCuenta " +
-                "WHERE EmpleadoId = @Id ORDER BY Activa DESC, BancoCuentaId DESC", AccesoDatos.Parametro("@Id", empleadoId));
+                "SELECT TOP 1 BancoCuentaId, EmpleadoId, BancoId, ClaveFormaPago, CLABE, Activa FROM dbo.CatEmpleadoBancoCuenta " +
+                "WHERE EmpleadoId = @Id AND Activa = 1 ORDER BY BancoCuentaId DESC", AccesoDatos.Parametro("@Id", empleadoId));
             if (t.Rows.Count > 0)
             {
                 f = t.Rows[0];
@@ -209,7 +233,7 @@ namespace NomiMex.Datos
                     BancoCuentaId = Fila.Obtener<int>(f, "BancoCuentaId"),
                     EmpleadoId = empleadoId,
                     BancoId = Fila.Obtener<int?>(f, "BancoId"),
-                    MetodoPagoId = Fila.Obtener<int?>(f, "MetodoPagoId"),
+                    ClaveFormaPago = Fila.Obtener<string>(f, "ClaveFormaPago"),
                     CLABE = (Fila.Obtener<string>(f, "CLABE") ?? string.Empty).Trim(),
                     Activa = Fila.Obtener<bool>(f, "Activa")
                 };
@@ -234,11 +258,31 @@ namespace NomiMex.Datos
         /// </summary>
         public int Guardar(EmpleadoExpediente x, int? usuarioId, decimal factorIntegracion)
         {
-            return AccesoDatos.EjecutarEnTransaccion<int>(delegate(SqlConnection cn, SqlTransaction tx)
+            return AccesoDatos.EjecutarEnTransaccion<int>(delegate (SqlConnection cn, SqlTransaction tx)
             {
                 CatEmpleado e = x.Empleado;
                 bool esNuevo = e.EmpleadoId == 0;
                 decimal? sdPrevio = null, sdiPrevio = null, sbcPrevio = null;
+
+                if (e.TurnoId.HasValue)
+                {
+                    AccesoDatos.Escalar(cn, tx, @"
+                        IF NOT EXISTS (
+                            SELECT 1 FROM dbo.CatTurno t WITH (UPDLOCK, HOLDLOCK)
+                            WHERE t.TurnoId = @Turno
+                              AND (t.Activo = 1 OR EXISTS (
+                                  SELECT 1 FROM dbo.CatEmpleado e
+                                  WHERE e.EmpleadoId = @Id AND e.EmpresaId = @Empresa AND e.TurnoId = t.TurnoId))
+                              AND (t.TipoJornadaId IS NULL OR t.TipoJornadaId = @Jornada)
+                              AND (t.PeriodicidadPagoId IS NULL OR t.PeriodicidadPagoId = @Periodicidad))
+                            THROW 51133, 'El turno está inactivo o no corresponde a la jornada y periodicidad del contrato.', 1;
+                        SELECT 1;",
+                        AccesoDatos.ParametroEntero("@Turno", e.TurnoId),
+                        AccesoDatos.Parametro("@Id", e.EmpleadoId),
+                        AccesoDatos.Parametro("@Empresa", e.EmpresaId),
+                        AccesoDatos.Parametro("@Jornada", x.Contrato.TipoJornadaId),
+                        AccesoDatos.Parametro("@Periodicidad", x.Contrato.PeriodicidadPagoId));
+                }
 
                 if (esNuevo)
                 {
@@ -266,11 +310,11 @@ namespace NomiMex.Datos
                         "UPDATE dbo.CatEmpleado SET EmpresaId = @Empresa, NumeroEmpleado = @Numero, Nombres = @Nombres, " +
                         "ApellidoPaterno = @Paterno, ApellidoMaterno = @Materno, FechaIngreso = @Ingreso, FechaNacimiento = @Nacimiento, " +
                         "Sexo = @Sexo, EstadoCivil = @EstadoCivil, Nacionalidad = @Nacionalidad, Estatus = @Estatus, TurnoId = @Turno " +
-                        "WHERE EmpleadoId = @Id",
+                        "WHERE EmpleadoId = @Id AND EmpresaId = @Empresa",
                         ParametrosEmpleado(e));
                     if (afectadas == 0)
                     {
-                        throw new ExcepcionDatos("El empleado ya no existe en la base de datos.");
+                        throw new ExcepcionDatos("El empleado ya no existe o no pertenece a la empresa seleccionada.", 0, true, null);
                     }
                 }
 
@@ -289,22 +333,6 @@ namespace NomiMex.Datos
                 }
 
                 return empleadoId;
-            });
-        }
-
-        /// <summary>Baja lógica: marca al empleado como BAJA y cierra su contrato vigente en una transacción.</summary>
-        public void DarDeBajaLogica(int empleadoId)
-        {
-            AccesoDatos.EjecutarEnTransaccion(delegate(SqlConnection cn, SqlTransaction tx)
-            {
-                int afectadas = AccesoDatos.EjecutarComando(cn, tx,
-                    "UPDATE dbo.CatEmpleado SET Estatus = 'BAJA' WHERE EmpleadoId = @Id",
-                    AccesoDatos.Parametro("@Id", empleadoId));
-                if (afectadas == 0)
-                {
-                    throw new ExcepcionDatos("El empleado ya no existe en la base de datos.");
-                }
-                CerrarContratoVigente(cn, tx, empleadoId);
             });
         }
 
@@ -364,6 +392,12 @@ namespace NomiMex.Datos
         private static void GuardarContrato(SqlConnection cn, SqlTransaction tx, int empleadoId, DocContratoEmpleado c,
                                             CatEmpleadoDatosIMSS imss, string estatusEmpleado)
         {
+            if (estatusEmpleado == EstatusEmpleado.Baja)
+            {
+                CerrarContratoVigente(cn, tx, empleadoId);
+                return;
+            }
+
             AccesoDatos.EjecutarComando(cn, tx,
                 "IF EXISTS (SELECT 1 FROM dbo.DocContratoEmpleado WHERE EmpleadoId = @Id AND Activo = 1) " +
                 "UPDATE dbo.DocContratoEmpleado SET TipoContratoId = @TipoContrato, DepartamentoId = @Depto, PuestoId = @Puesto, " +
@@ -388,36 +422,48 @@ namespace NomiMex.Datos
                 AccesoDatos.ParametroEntero("@DiasSemana", c.DiasLaboradosSemana),
                 AccesoDatos.Parametro("@Inicio", c.FechaInicio.Date));
 
-            if (estatusEmpleado == EstatusEmpleado.Baja)
-            {
-                CerrarContratoVigente(cn, tx, empleadoId);
-            }
         }
+
+        private const string CerrarContratoVigenteSql =
+            "UPDATE dbo.DocContratoEmpleado SET Activo = 0, " +
+            "FechaFin = CASE WHEN FechaInicio > CAST(GETDATE() AS DATE) THEN FechaInicio ELSE CAST(GETDATE() AS DATE) END " +
+            "WHERE EmpleadoId = @Id AND Activo = 1";
 
         private static void CerrarContratoVigente(SqlConnection cn, SqlTransaction tx, int empleadoId)
         {
             AccesoDatos.EjecutarComando(cn, tx,
-                "UPDATE dbo.DocContratoEmpleado SET Activo = 0, " +
-                "FechaFin = CASE WHEN FechaInicio > CAST(GETDATE() AS DATE) THEN FechaInicio ELSE CAST(GETDATE() AS DATE) END " +
-                "WHERE EmpleadoId = @Id AND Activo = 1",
+                CerrarContratoVigenteSql,
                 AccesoDatos.Parametro("@Id", empleadoId));
         }
 
+        private const string DesactivarCuentaSql =
+            "UPDATE dbo.CatEmpleadoBancoCuenta SET Activa = 0 WHERE EmpleadoId = @Id AND Activa = 1";
+
+        private const string GuardarCuentaSql =
+            "IF EXISTS (SELECT 1 FROM dbo.CatEmpleadoBancoCuenta WHERE EmpleadoId = @Id AND Activa = 1) " +
+            "UPDATE dbo.CatEmpleadoBancoCuenta SET BancoId = @Banco, ClaveFormaPago = @FormaPago, CLABE = @CLABE WHERE EmpleadoId = @Id AND Activa = 1 " +
+            "ELSE INSERT INTO dbo.CatEmpleadoBancoCuenta (EmpleadoId, BancoId, ClaveFormaPago, CLABE, Activa) " +
+            "VALUES (@Id, @Banco, @FormaPago, @CLABE, 1)";
+
         private static void GuardarCuenta(SqlConnection cn, SqlTransaction tx, int empleadoId, CatEmpleadoBancoCuenta c)
         {
-            if (c == null || string.IsNullOrWhiteSpace(c.CLABE))
+            if (c == null)
             {
+                return;
+            }
+            if (string.IsNullOrWhiteSpace(c.CLABE))
+            {
+                AccesoDatos.EjecutarComando(cn, tx,
+                    DesactivarCuentaSql,
+                    AccesoDatos.Parametro("@Id", empleadoId));
                 return;
             }
 
             AccesoDatos.EjecutarComando(cn, tx,
-                "IF EXISTS (SELECT 1 FROM dbo.CatEmpleadoBancoCuenta WHERE EmpleadoId = @Id AND Activa = 1) " +
-                "UPDATE dbo.CatEmpleadoBancoCuenta SET BancoId = @Banco, CLABE = @CLABE WHERE EmpleadoId = @Id AND Activa = 1 " +
-                "ELSE INSERT INTO dbo.CatEmpleadoBancoCuenta (EmpleadoId, BancoId, MetodoPagoId, CLABE, Activa) " +
-                "VALUES (@Id, @Banco, @Metodo, @CLABE, 1)",
+                GuardarCuentaSql,
                 AccesoDatos.Parametro("@Id", empleadoId),
                 AccesoDatos.ParametroEntero("@Banco", c.BancoId),
-                AccesoDatos.ParametroEntero("@Metodo", c.MetodoPagoId),
+                AccesoDatos.Parametro("@FormaPago", string.IsNullOrWhiteSpace(c.ClaveFormaPago) ? null : c.ClaveFormaPago.Trim()),
                 AccesoDatos.Parametro("@CLABE", c.CLABE));
         }
 

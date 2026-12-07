@@ -1,7 +1,7 @@
+using NomiMex.Entidades.Constantes;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using NomiMex.Entidades.Constantes;
 
 namespace NomiMex.Negocio
 {

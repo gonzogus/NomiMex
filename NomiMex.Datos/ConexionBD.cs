@@ -9,9 +9,13 @@ namespace NomiMex.Datos
     /// </summary>
     public static class ConexionBD
     {
+
         private const string NombreCadena = "NomiMex";
         private static string _cadenaConexion;
 
+        /// <summary>
+        /// Obtiene o establece la cadena de conexión a la base de datos.
+        /// </summary>
         public static string CadenaConexion
         {
             get
@@ -36,5 +40,24 @@ namespace NomiMex.Datos
         {
             return new SqlConnection(CadenaConexion);
         }
+
+        /// <summary>
+        /// Validar que se conecte al servidor de base de datos. Devuelve true si la conexión es exitosa, false si no.
+        /// </summary>
+        /// <returns></returns>
+        public static bool ValidarConexion()
+        {
+            try
+            {
+                using SqlConnection conexion = CrearConexion();
+                conexion.Open();
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
     }
 }
