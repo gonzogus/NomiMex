@@ -45,13 +45,26 @@ namespace NomiMex.Negocio
         public List<PreReciboDTO> ListarPreRecibos(int periodoId)
         {
             PeriodoResumen periodo = ObtenerPeriodo(periodoId);
+            List<PreReciboDTO> lista;
             if (!periodo.EstaAbierto)
             {
-                return LeerRecibosProcesados(periodo, null);
+                lista = LeerRecibosProcesados(periodo, null);
             }
+            else
+            {
+                _prerrequisitos.ExigirEmpleadosDelPeriodo(periodo);
+                lista = CalcularPeriodoAbierto(periodo, null, null);
+            }
+            MarcarAnomalias(periodo, lista);
+            return lista;
+        }
 
-            _prerrequisitos.ExigirEmpleadosDelPeriodo(periodo);
-            return CalcularPeriodoAbierto(periodo, null, null);
+        private void MarcarAnomalias(PeriodoResumen periodo, List<PreReciboDTO> lista)
+        {
+            IDictionary<int, decimal> anteriores = periodo.EsEspecial
+                ? new Dictionary<int, decimal>()
+                : Ejecutar(() => _dal.NetosPeriodoAnterior(periodo.PeriodoId));
+            AnalizadorPrenomina.Marcar(periodo, lista, anteriores);
         }
 
         /// <summary>
@@ -75,6 +88,7 @@ namespace NomiMex.Negocio
                     c.IdsIncidenciasLegales = pre.Incidencias
                         .Where(i => c.CodigosOrigen != null && c.CodigosOrigen.Contains(i.Codigo))
                         .Select(i => i.IncidenciaId).ToList();
+            MarcarAnomalias(periodo, new List<PreReciboDTO> { pre });
             return pre;
         }
 

@@ -70,7 +70,7 @@ namespace NomiMex.Negocio
                 }
             }
 
-            // sp_CalcularNomina incluye el subsidio (otro pago) dentro de TotalPercepciones; se aceptan ambas formas.
+            // Hay recibos que incluyen el subsidio (otro pago) dentro de TotalPercepciones; se aceptan ambas formas.
             if (Math.Abs((percepciones + otrosPagos) - recibo.TotalPercepciones) > Tolerancia &&
                 Math.Abs(percepciones - recibo.TotalPercepciones) > Tolerancia)
             {

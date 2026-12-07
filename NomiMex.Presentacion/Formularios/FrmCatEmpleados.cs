@@ -266,6 +266,7 @@ namespace NomiMex.Presentacion.Formularios
 
         private void LimpiarFormulario()
         {
+            ErrValidacion.Clear();
             _empleadoIdSeleccionado = 0;
             _cuentaActiva = false;
             MostrarTurnos(null);
@@ -536,6 +537,66 @@ namespace NomiMex.Presentacion.Formularios
 
             CargarIncidenciasFijas();
             CargarExclusionesBase();
+            MostrarObservaciones();
+        }
+
+        // Validación en tiempo real: marca con el ícono de error cada identificador con observaciones y autocompleta
+        // entidad (por CP del SAT), fecha de nacimiento, sexo y raíz del RFC (por CURP).
+        private void ValidarCampoIdentidad(object sender, EventArgs e)
+        {
+            if (!EnEdicion) return;
+            try
+            {
+                if (sender == TxtCodigoPostal) AutocompletarEntidad();
+                if (sender == TxtCURP) AutocompletarDesdeCurp();
+                MostrarObservaciones();
+            }
+            catch (Exception ex)
+            {
+                Mensajes.Mostrar(ex, "Catálogo de empleados");
+            }
+        }
+
+        private void AutocompletarEntidad()
+        {
+            string cp = TxtCodigoPostal.Text.Trim();
+            if (!Validador.EsCodigoPostalValido(cp)) return;
+            string entidad = _empresaBll.BuscarEstadoPorCodigoPostal(cp);
+            if (entidad != null) AyudaCombos.SeleccionarClave(CmbEstadoFiscal, entidad);
+        }
+
+        private void AutocompletarDesdeCurp()
+        {
+            DatosCurp datos = ValidadorIdentidad.ExtraerDatosCurp(TxtCURP.Text);
+            if (datos == null) return;
+            if (!DtpFechaNacimiento.Checked)
+            {
+                DtpFechaNacimiento.Value = AjustarFecha(DtpFechaNacimiento, datos.FechaNacimiento);
+                DtpFechaNacimiento.Checked = true;
+            }
+            if (string.IsNullOrEmpty(AyudaCombos.Texto(CmbSexo))) AyudaCombos.SeleccionarTexto(CmbSexo, datos.Sexo);
+            if (string.IsNullOrWhiteSpace(TxtRFC.Text)) TxtRFC.Text = TxtCURP.Text.Trim().ToUpperInvariant().Substring(0, 10);
+        }
+
+        private void MostrarObservaciones()
+        {
+            ErrValidacion.SetError(TxtRFC, ValidadorIdentidad.RevisarRfc(TxtRFC.Text, true) ?? string.Empty);
+            ErrValidacion.SetError(TxtNSS, ValidadorIdentidad.RevisarNss(TxtNSS.Text) ?? string.Empty);
+            ErrValidacion.SetError(TxtCLABE, ValidadorIdentidad.RevisarClabe(TxtCLABE.Text) ?? string.Empty);
+
+            var curp = new List<string>();
+            string revisionCurp = ValidadorIdentidad.RevisarCurp(TxtCURP.Text);
+            if (revisionCurp != null) curp.Add(revisionCurp);
+            curp.AddRange(ValidadorIdentidad.RevisarCoherencia(TxtRFC.Text, TxtCURP.Text,
+                DtpFechaNacimiento.Checked ? DtpFechaNacimiento.Value.Date : (DateTime?)null, AyudaCombos.Texto(CmbSexo)));
+            ErrValidacion.SetError(TxtCURP, string.Join(Environment.NewLine, curp));
+
+            string cp = TxtCodigoPostal.Text.Trim();
+            string errorCp = string.Empty;
+            if (cp.Length > 0 && !Validador.EsCodigoPostalValido(cp)) errorCp = "El código postal debe tener 5 dígitos.";
+            else if (cp.Length > 0 && EnEdicion && _empresaBll.BuscarEstadoPorCodigoPostal(cp) == null)
+                errorCp = "El código postal no existe en el catálogo del SAT (c_CodigoPostal).";
+            ErrValidacion.SetError(TxtCodigoPostal, errorCp);
         }
 
         private void CargarExclusionesBase()
@@ -750,6 +811,11 @@ namespace NomiMex.Presentacion.Formularios
             {
                 bool esNuevo = _empleadoIdSeleccionado <= 0;
                 EmpleadoExpediente expediente = LeerFormulario();
+                List<string> avisos = _empleadoBll.RevisarIdentificadores(expediente);
+                if (avisos.Count > 0 && !Mensajes.Confirmar("Se detectaron observaciones en el expediente:" + Environment.NewLine +
+                        "• " + string.Join(Environment.NewLine + "• ", avisos) + Environment.NewLine + Environment.NewLine +
+                        "¿Desea guardar de todos modos?", "Catálogo de empleados"))
+                    return;
                 if (_cuentaActiva && string.IsNullOrWhiteSpace(expediente.Cuenta.CLABE))
                 {
                     if (!Mensajes.Confirmar("Al quitar la CLABE se desactivará la cuenta bancaria actual. ¿Desea continuar?",

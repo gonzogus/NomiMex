@@ -191,6 +191,26 @@ namespace NomiMex.Datos
             });
         }
 
+        /// <summary>Ejecuta el trabajo dentro de una transacción que siempre se revierte (simulaciones y validaciones previas).</summary>
+        public static T EjecutarYRevertir<T>(Func<SqlConnection, SqlTransaction, T> trabajo)
+        {
+            using (SqlConnection cn = ConexionBD.CrearConexion())
+            {
+                AbrirConexion(cn);
+                using (SqlTransaction tx = cn.BeginTransaction(IsolationLevel.ReadCommitted))
+                {
+                    try
+                    {
+                        return trabajo(cn, tx);
+                    }
+                    finally
+                    {
+                        RevertirSeguro(tx);
+                    }
+                }
+            }
+        }
+
         #endregion
 
         #region Internos

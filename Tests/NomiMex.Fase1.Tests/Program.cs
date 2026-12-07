@@ -75,6 +75,9 @@ namespace NomiMex.Fase1.Tests
             Probar("Cambios concurrentes en incidencias y exclusiones", DatosCalculoVigentes);
             Probar("Layouts de dispersión e IDSE", LayoutsDispersionIdse);
             Probar("Generación y sellado de CFDI de nómina", GeneradorCfdi);
+            Probar("Dígitos verificadores y coherencia de identificadores", IdentificadoresOficiales);
+            Probar("Lectura de la carga masiva de incidencias", LecturaCargaIncidencias);
+            Probar("Alertas automáticas de la prenómina", AlertasPrenomina);
             Probar("Cancelación segura de horas extra agrupadas", HorasExtraAgrupadas);
             Probar("Aviso de pago en otro ejercicio", AvisoPagoOtroEjercicio);
             Probar("Validación y permisos de turnos", ValidacionTurnos);
@@ -3463,6 +3466,66 @@ namespace NomiMex.Fase1.Tests
             ComprobanteNomina extraordinaria = ComprobanteDePrueba();
             extraordinaria.TipoNomina = "E";
             ExigeError(() => GeneradorCfdiNomina.Construir(extraordinaria), "periodicidad 99");
+            ComprobanteNomina regimen = ComprobanteDePrueba();
+            regimen.ReceptorRegimenFiscal = "612";
+            List<string> observaciones = GeneradorCfdiNomina.Revisar(regimen, false);
+            if (observaciones.Count != 1 || !observaciones[0].Contains("605") || !observaciones[0].Contains("Empleados › Datos fiscales"))
+                throw new Exception("La revisión previa debe indicar el régimen 605 y dónde corregirlo: " + string.Join(" | ", observaciones));
+            if (GeneradorCfdiNomina.Revisar(ComprobanteDePrueba(), false).Count != 0)
+                throw new Exception("Un comprobante correcto no debe tener observaciones.");
+        }
+
+        private static void IdentificadoresOficiales()
+        {
+            if (ValidadorIdentidad.RevisarRfc("EKU9003173C9", false) != null || ValidadorIdentidad.RevisarRfc("XOJI740919U48", true) != null)
+                throw new Exception("Los RFC de prueba del SAT deben pasar el dígito verificador.");
+            if (ValidadorIdentidad.RevisarRfc("XOJI740919U47", true) == null) throw new Exception("Un RFC con homoclave alterada debe observarse.");
+            if (ValidadorIdentidad.RevisarCurp("SAMA510517HGTTRN06") != null) throw new Exception("La CURP válida no debe observarse.");
+            if (ValidadorIdentidad.RevisarCurp("SAMA510517HGTTRN07") == null) throw new Exception("Una CURP con dígito alterado debe observarse.");
+            if (ValidadorIdentidad.RevisarNss("12345678903") != null || ValidadorIdentidad.RevisarNss("12345678901") == null)
+                throw new Exception("El NSS debe validarse con Luhn.");
+            DatosCurp datos = ValidadorIdentidad.ExtraerDatosCurp("SAMA510517HGTTRN06");
+            if (datos == null || datos.FechaNacimiento != new DateTime(1951, 5, 17) || datos.Sexo != "H" || datos.ClaveEntidadNacimiento != "GT")
+                throw new Exception("No se extrajeron los datos de la CURP.");
+            List<string> cruces = ValidadorIdentidad.RevisarCoherencia("SAMA510517S97", "SAMA510517HGTTRN06", new DateTime(1951, 5, 18), "M");
+            if (cruces.Count != 2) throw new Exception("Debe observarse la fecha y el sexo distintos a la CURP: " + string.Join(" | ", cruces));
+        }
+
+        private static void LecturaCargaIncidencias()
+        {
+            string ruta = Path.Combine(Path.GetTempPath(), "carga_incidencias_" + Guid.NewGuid().ToString("N") + ".csv");
+            try
+            {
+                File.WriteAllText(ruta, "NumEmpleado,Tipo,Clave,Fecha,Cantidad,Observaciones\r\n" +
+                    "E001,i,020,02/11/2026,1,Falta\r\n" +
+                    "E002,P,038,,500.50,Bono\r\n" +
+                    ",D,004,31/02/2026,abc,Sin empleado\r\n\r\n", new System.Text.UTF8Encoding(true));
+                List<RenglonCargaIncidencia> r = CargaIncidenciasBLL.LeerArchivo(ruta);
+                if (r.Count != 3) throw new Exception("Se esperaban 3 renglones, se leyeron " + r.Count);
+                if (r[0].Tipo != "I" || r[0].Fecha != new DateTime(2026, 11, 2) || r[0].Cantidad != 1m || r[0].ErrorLectura != null)
+                    throw new Exception("Renglón 1 mal interpretado.");
+                if (r[1].Cantidad != 500.50m || r[1].Fecha.HasValue || r[1].ErrorLectura != null) throw new Exception("Renglón 2 mal interpretado.");
+                if (r[2].ErrorLectura == null || !r[2].ErrorLectura.Contains("número de empleado") || !r[2].ErrorLectura.Contains("fecha") ||
+                    !r[2].ErrorLectura.Contains("cantidad"))
+                    throw new Exception("El renglón 3 debe reportar sus tres errores: " + r[2].ErrorLectura);
+            }
+            finally { File.Delete(ruta); }
+        }
+
+        private static void AlertasPrenomina()
+        {
+            var periodo = new PeriodoResumen { DiasPeriodo = 15, FechaInicio = new DateTime(2026, 11, 1), FechaFin = new DateTime(2026, 11, 15), PeriodicidadClave = "04" };
+            var reglas = new ParametrosCalculoNomina { SalarioMinimoGeneral = 315.04m };
+            var normal = new PreReciboDTO { EmpleadoId = 1, SalarioDiario = 400m, DiasPagados = 15m, TotalPercepciones = 6000m, TotalDeducciones = 900m, NetoPagar = 5100m, ReglasCalculo = reglas };
+            var negativo = new PreReciboDTO { EmpleadoId = 2, SalarioDiario = 400m, DiasPagados = 15m, TotalPercepciones = 1000m, TotalDeducciones = 1200m, NetoPagar = -200m, ReglasCalculo = reglas };
+            var bajoMinimo = new PreReciboDTO { EmpleadoId = 3, SalarioDiario = 300m, DiasPagados = 15m, TotalPercepciones = 4500m, TotalDeducciones = 100m, NetoPagar = 4400m, ReglasCalculo = reglas };
+            var variacion = new PreReciboDTO { EmpleadoId = 4, SalarioDiario = 400m, DiasPagados = 0m, TotalPercepciones = 6000m, TotalDeducciones = 3500m, NetoPagar = 2500m, ReglasCalculo = reglas };
+            AnalizadorPrenomina.Marcar(periodo, new[] { normal, negativo, bajoMinimo, variacion }, new Dictionary<int, decimal> { { 1, 5000m }, { 4, 5000m } });
+            if (normal.NivelAlerta != AnalizadorPrenomina.SinAlerta) throw new Exception("Sin anomalías no debe alertar: " + normal.Alertas);
+            if (negativo.NivelAlerta != AnalizadorPrenomina.Critica || bajoMinimo.NivelAlerta != AnalizadorPrenomina.Critica)
+                throw new Exception("Neto negativo y salario bajo el mínimo son críticos.");
+            if (variacion.NivelAlerta != AnalizadorPrenomina.Aviso || variacion.Alertas.Split('\n').Length != 3)
+                throw new Exception("Sin días, descuentos > 50% y variación de -50% deben ser 3 avisos: " + variacion.Alertas);
         }
     }
 }

@@ -78,6 +78,7 @@
             this.LblAvisoPeriodo = new System.Windows.Forms.Label();
             this.GrpTrabajadores = new System.Windows.Forms.GroupBox();
             this.DgvEmpleadosPeriodo = new System.Windows.Forms.DataGridView();
+            this.colEmpAlerta = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colEmpNumero = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colEmpNombre = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colEmpPuesto = new System.Windows.Forms.DataGridViewTextBoxColumn();
@@ -88,6 +89,7 @@
             this.colEmpEstatus = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.BsEmpleadosPeriodo = new System.Windows.Forms.BindingSource(this.components);
             this.BtnAgregarEmpleadoPeriodo = new System.Windows.Forms.Button();
+            this.BtnCargaIncidencias = new System.Windows.Forms.Button();
             this.tlpRecibo = new System.Windows.Forms.TableLayoutPanel();
             this.GrpTrabajador = new System.Windows.Forms.GroupBox();
             this.tlpTrabajador = new System.Windows.Forms.TableLayoutPanel();
@@ -117,6 +119,7 @@
             this.mnuEditarDiasSemana = new System.Windows.Forms.ToolStripMenuItem();
             this.mnuQuitarConcepto = new System.Windows.Forms.ToolStripMenuItem();
             this.mnuRestaurarBase = new System.Windows.Forms.ToolStripMenuItem();
+            this.mnuVerCalculo = new System.Windows.Forms.ToolStripMenuItem();
             this.BtnAgregarPercepcion = new System.Windows.Forms.Button();
             this.GrpDeducciones = new System.Windows.Forms.GroupBox();
             this.DgvDeducciones = new System.Windows.Forms.DataGridView();
@@ -805,6 +808,7 @@
             // 
             this.GrpTrabajadores.Controls.Add(this.DgvEmpleadosPeriodo);
             this.GrpTrabajadores.Controls.Add(this.BtnAgregarEmpleadoPeriodo);
+            this.GrpTrabajadores.Controls.Add(this.BtnCargaIncidencias);
             this.GrpTrabajadores.Dock = System.Windows.Forms.DockStyle.Fill;
             this.GrpTrabajadores.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
             this.GrpTrabajadores.Location = new System.Drawing.Point(0, 0);
@@ -836,6 +840,7 @@
             this.DgvEmpleadosPeriodo.ColumnHeadersHeight = 42;
             this.DgvEmpleadosPeriodo.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             this.DgvEmpleadosPeriodo.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
+            this.colEmpAlerta,
             this.colEmpNumero,
             this.colEmpNombre,
             this.colEmpPuesto,
@@ -867,6 +872,16 @@
             this.DgvEmpleadosPeriodo.TabIndex = 0;
             this.DgvEmpleadosPeriodo.CellFormatting += new System.Windows.Forms.DataGridViewCellFormattingEventHandler(this.DgvEmpleadosPeriodo_CellFormatting);
             this.DgvEmpleadosPeriodo.SelectionChanged += new System.EventHandler(this.DgvEmpleadosPeriodo_SelectionChanged);
+            // 
+            // colEmpAlerta
+            // 
+            this.colEmpAlerta.DataPropertyName = "IndicadorAlerta";
+            this.colEmpAlerta.FillWeight = 3F;
+            this.colEmpAlerta.HeaderText = "!";
+            this.colEmpAlerta.MinimumWidth = 24;
+            this.colEmpAlerta.Name = "colEmpAlerta";
+            this.colEmpAlerta.ReadOnly = true;
+            this.colEmpAlerta.ToolTipText = "Alertas de la revisión automática de la prenómina";
             // 
             // colEmpNumero
             // 
@@ -959,6 +974,16 @@
             this.BtnAgregarEmpleadoPeriodo.Text = "+ Agregar empleado al periodo";
             this.BtnAgregarEmpleadoPeriodo.UseVisualStyleBackColor = true;
             this.BtnAgregarEmpleadoPeriodo.Click += new System.EventHandler(this.BtnAgregarEmpleadoPeriodo_Click);
+            // 
+            // BtnCargaIncidencias
+            // 
+            this.BtnCargaIncidencias.Dock = System.Windows.Forms.DockStyle.Top;
+            this.BtnCargaIncidencias.Name = "BtnCargaIncidencias";
+            this.BtnCargaIncidencias.Size = new System.Drawing.Size(634, 30);
+            this.BtnCargaIncidencias.TabIndex = 2;
+            this.BtnCargaIncidencias.Text = "Carga masiva de incidencias (Excel / CSV)...";
+            this.BtnCargaIncidencias.UseVisualStyleBackColor = true;
+            this.BtnCargaIncidencias.Click += new System.EventHandler(this.BtnCargaIncidencias_Click);
             // 
             // tlpRecibo
             // 
@@ -1302,17 +1327,19 @@
             this.DgvPercepciones.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.DgvPercepciones.Size = new System.Drawing.Size(331, 320);
             this.DgvPercepciones.TabIndex = 0;
+            this.DgvPercepciones.CellDoubleClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.DgvRecibo_CellDoubleClick);
             this.DgvPercepciones.CellMouseDown += new System.Windows.Forms.DataGridViewCellMouseEventHandler(this.DgvRecibo_CellMouseDown);
             // 
             // CmsMenuRecibo
             // 
             this.CmsMenuRecibo.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            this.mnuVerCalculo,
             this.mnuAgregarIncidencia,
             this.mnuEditarDiasSemana,
             this.mnuQuitarConcepto,
             this.mnuRestaurarBase});
             this.CmsMenuRecibo.Name = "cmsMenuRecibo";
-            this.CmsMenuRecibo.Size = new System.Drawing.Size(348, 92);
+            this.CmsMenuRecibo.Size = new System.Drawing.Size(348, 114);
             this.CmsMenuRecibo.Opening += new System.ComponentModel.CancelEventHandler(this.cmsMenuRecibo_Opening);
             // 
             // mnuAgregarIncidencia
@@ -1342,6 +1369,14 @@
             this.mnuRestaurarBase.Size = new System.Drawing.Size(347, 22);
             this.mnuRestaurarBase.Text = "Restaurar IMSS/ISR/subsidio quitados (este periodo)";
             this.mnuRestaurarBase.Click += new System.EventHandler(this.mnuRestaurarBase_Click);
+            // 
+            // mnuVerCalculo
+            // 
+            this.mnuVerCalculo.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.mnuVerCalculo.Name = "mnuVerCalculo";
+            this.mnuVerCalculo.Size = new System.Drawing.Size(347, 22);
+            this.mnuVerCalculo.Text = "Ver cálculo de este concepto...";
+            this.mnuVerCalculo.Click += new System.EventHandler(this.mnuVerCalculo_Click);
             // 
             // BtnAgregarPercepcion
             // 
@@ -1414,6 +1449,7 @@
             this.DgvDeducciones.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.DgvDeducciones.Size = new System.Drawing.Size(332, 320);
             this.DgvDeducciones.TabIndex = 0;
+            this.DgvDeducciones.CellDoubleClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.DgvRecibo_CellDoubleClick);
             this.DgvDeducciones.CellMouseDown += new System.Windows.Forms.DataGridViewCellMouseEventHandler(this.DgvRecibo_CellMouseDown);
             // 
             // BtnAgregarDeduccion
@@ -1961,6 +1997,7 @@
         private System.Windows.Forms.Label LblAvisoPeriodo;
         private System.Windows.Forms.GroupBox GrpTrabajadores;
         private System.Windows.Forms.DataGridView DgvEmpleadosPeriodo;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colEmpAlerta;
         private System.Windows.Forms.DataGridViewTextBoxColumn colEmpNumero;
         private System.Windows.Forms.DataGridViewTextBoxColumn colEmpNombre;
         private System.Windows.Forms.DataGridViewTextBoxColumn colEmpPuesto;
@@ -1997,6 +2034,7 @@
         private System.Windows.Forms.ToolStripMenuItem mnuAgregarIncidencia;
         private System.Windows.Forms.ToolStripMenuItem mnuQuitarConcepto;
         private System.Windows.Forms.ToolStripMenuItem mnuRestaurarBase;
+        private System.Windows.Forms.ToolStripMenuItem mnuVerCalculo;
         private System.Windows.Forms.ToolStripMenuItem mnuEditarDiasSemana;
         private System.Windows.Forms.TableLayoutPanel tlpCuerpo;
         private System.Windows.Forms.GroupBox GrpPercepciones;
@@ -2038,6 +2076,7 @@
         private System.Windows.Forms.PrintPreviewDialog PpdRecibo;
         private System.Windows.Forms.Button BtnAgregarPeriodo;
         private System.Windows.Forms.Button BtnAgregarEmpleadoPeriodo;
+        private System.Windows.Forms.Button BtnCargaIncidencias;
 
     }
 }

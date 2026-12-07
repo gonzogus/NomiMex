@@ -23,6 +23,7 @@ namespace NomiMex.Presentacion.Formularios
             this.cmbPeriodo = new System.Windows.Forms.ComboBox();
             this.btnActualizar = new System.Windows.Forms.Button();
             this.pnlAcciones = new System.Windows.Forms.FlowLayoutPanel();
+            this.btnPrevalidar = new System.Windows.Forms.Button();
             this.btnSellar = new System.Windows.Forms.Button();
             this.btnExportar = new System.Windows.Forms.Button();
             this.btnTimbrar = new System.Windows.Forms.Button();
@@ -113,6 +114,7 @@ namespace NomiMex.Presentacion.Formularios
             // 
             // pnlAcciones
             // 
+            this.pnlAcciones.Controls.Add(this.btnPrevalidar);
             this.pnlAcciones.Controls.Add(this.btnSellar);
             this.pnlAcciones.Controls.Add(this.btnExportar);
             this.pnlAcciones.Controls.Add(this.btnTimbrar);
@@ -129,6 +131,15 @@ namespace NomiMex.Presentacion.Formularios
             this.pnlAcciones.Name = "pnlAcciones";
             this.pnlAcciones.Size = new System.Drawing.Size(1136, 40);
             this.pnlAcciones.TabIndex = 2;
+            // 
+            // btnPrevalidar
+            // 
+            this.btnPrevalidar.Name = "btnPrevalidar";
+            this.btnPrevalidar.Size = new System.Drawing.Size(110, 30);
+            this.btnPrevalidar.TabIndex = 7;
+            this.btnPrevalidar.Text = "Prevalidar";
+            this.btnPrevalidar.UseVisualStyleBackColor = true;
+            this.btnPrevalidar.Click += new System.EventHandler(this.btnPrevalidar_Click);
             // 
             // btnSellar
             // 
@@ -393,6 +404,7 @@ namespace NomiMex.Presentacion.Formularios
         private System.Windows.Forms.ComboBox cmbPeriodo;
         private System.Windows.Forms.Button btnActualizar;
         private System.Windows.Forms.FlowLayoutPanel pnlAcciones;
+        private System.Windows.Forms.Button btnPrevalidar;
         private System.Windows.Forms.Button btnSellar;
         private System.Windows.Forms.Button btnExportar;
         private System.Windows.Forms.Button btnTimbrar;

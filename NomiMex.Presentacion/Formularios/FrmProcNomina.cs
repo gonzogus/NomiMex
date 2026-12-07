@@ -342,7 +342,9 @@ namespace NomiMex.Presentacion.Formularios
             DgvEmpleadosPeriodo.ClearSelection();
             _cargando = anterior;
 
-            GrpTrabajadores.Text = "Trabajadores del periodo en proceso (" + _preRecibos.Count + ")";
+            int conAlertas = _preRecibos.Count(p => p.NivelAlerta > 0);
+            GrpTrabajadores.Text = "Trabajadores del periodo en proceso (" + _preRecibos.Count + ")" +
+                (conAlertas > 0 ? "  ·  " + conAlertas + " con alertas: revise la columna «!»" : string.Empty);
             if (_preRecibos.Count == 0)
             {
                 MostrarPreRecibo(null);
@@ -437,6 +439,17 @@ namespace NomiMex.Presentacion.Formularios
             if (e.RowIndex < 0 || e.RowIndex >= _preRecibos.Count || e.Value == null)
             {
                 return;
+            }
+
+            PreReciboDTO pre = _preRecibos[e.RowIndex];
+            if (pre.NivelAlerta > 0)
+            {
+                DgvEmpleadosPeriodo.Rows[e.RowIndex].Cells[e.ColumnIndex].ToolTipText = pre.Alertas;
+                if (e.ColumnIndex == colEmpAlerta.Index)
+                {
+                    e.CellStyle.ForeColor = pre.NivelAlerta == AnalizadorPrenomina.Critica ? Color.FromArgb(185, 28, 28) : Color.FromArgb(180, 83, 9);
+                }
+                e.CellStyle.BackColor = pre.NivelAlerta == AnalizadorPrenomina.Critica ? Color.FromArgb(254, 226, 226) : Color.FromArgb(254, 243, 199);
             }
 
             if (e.ColumnIndex == colEmpEstatus.Index)
@@ -553,6 +566,7 @@ namespace NomiMex.Presentacion.Formularios
             TxtNotasRecibo.ReadOnly = !editable;
             BtnAgregarPercepcion.Enabled = editable;
             BtnAgregarDeduccion.Enabled = editable;
+            BtnCargaIncidencias.Enabled = abierto && puedeEscribir && _preRecibos.Count > 0;
             EstablecerBoton(BtnRecalcularPeriodo, abierto && _preRecibos.Count > 0 && puedeEscribir, Color.FromArgb(217, 119, 6));
             EstablecerBoton(BtnGuardarPreRecibos, editable, Color.FromArgb(37, 99, 235));
             EstablecerBoton(BtnVistaPrevia, hayTrabajador, Color.FromArgb(71, 85, 105));
@@ -691,6 +705,39 @@ namespace NomiMex.Presentacion.Formularios
         private void mnuAgregarIncidencia_Click(object sender, EventArgs e)
         {
             AbrirIncidencias(CmsMenuRecibo.SourceControl == DgvDeducciones ? "D" : "P");
+        }
+
+        private void mnuVerCalculo_Click(object sender, EventArgs e)
+        {
+            MostrarDesglose(CmsMenuRecibo.SourceControl as DataGridView);
+        }
+
+        private void DgvRecibo_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex >= 0) MostrarDesglose(sender as DataGridView);
+        }
+
+        // Muestra de dónde sale el importe del concepto: fórmulas, variables y valores con que se calculó.
+        private void MostrarDesglose(DataGridView grid)
+        {
+            try
+            {
+                PreReciboConceptoDTO concepto = grid == null || grid.SelectedRows.Count == 0
+                    ? null : grid.SelectedRows[0].DataBoundItem as PreReciboConceptoDTO;
+                if (concepto == null || _preActual == null) return;
+                string detalle = string.IsNullOrWhiteSpace(concepto.Desglose)
+                    ? "El desglose está disponible mientras el periodo está abierto; este recibo ya fue procesado y muestra los importes guardados."
+                    : concepto.Desglose;
+                using (var frm = new FrmDesgloseCalculo(concepto.Clave + " · " + concepto.Descripcion + " — " + _preActual.NombreCompleto,
+                    concepto.Total, detalle))
+                {
+                    frm.ShowDialog(this);
+                }
+            }
+            catch (Exception ex)
+            {
+                Mensajes.Mostrar(ex, Titulo);
+            }
         }
 
         private void mnuQuitarConcepto_Click(object sender, EventArgs e)
@@ -1171,6 +1218,27 @@ namespace NomiMex.Presentacion.Formularios
             catch (ExcepcionNegocio ex)
             {
                 Mensajes.Advertencia(ex.Message, Titulo);
+            }
+            catch (Exception ex)
+            {
+                Mensajes.Mostrar(ex, Titulo);
+            }
+        }
+
+        private void BtnCargaIncidencias_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                if (_periodoActual == null || !_periodoActual.EstaAbierto)
+                {
+                    Mensajes.Advertencia("Seleccione un periodo abierto para cargar incidencias.", Titulo);
+                    return;
+                }
+                using (var frm = new FrmCargaIncidencias(_periodoActual))
+                {
+                    frm.ShowDialog(this);
+                    if (frm.HuboCambios) RecargarPeriodoActual();
+                }
             }
             catch (Exception ex)
             {

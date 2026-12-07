@@ -43,6 +43,36 @@ namespace NomiMex.Negocio
             return Ejecutar(() => _dal.ListarMotivosCancelacion());
         }
 
+        /// <summary>
+        /// Revisión previa sin sellar ni consumir folio: datos obligatorios, reglas del SAT y totales, con la indicación de dónde
+        /// corregir cada observación.
+        /// </summary>
+        public List<ResultadoCfdi> Prevalidar(int empresaId, IEnumerable<int> cfdiIds)
+        {
+            ControlAcceso.Exigir(ModuloSistema.Recibos, AccionSistema.Consultar);
+            SesionActual.ExigirEmpresa(empresaId);
+            CsdEmpresa csd = Ejecutar(() => _dal.ObtenerCsdVigente(empresaId, DateTime.Now));
+            var resultados = new List<ResultadoCfdi>();
+            foreach (int id in cfdiIds)
+            {
+                var r = new ResultadoCfdi { CFDIId = id };
+                try
+                {
+                    ComprobanteNomina c = Ejecutar(() => _dal.Prevalidar(empresaId, id));
+                    List<string> observaciones = GeneradorCfdiNomina.Revisar(c, false);
+                    if (csd == null) observaciones.Insert(0, "La empresa no tiene un CSD vigente → Catálogo de empresas › Certificados CSD.");
+                    r.Exito = observaciones.Count == 0;
+                    r.Mensaje = r.Exito ? "Sin observaciones" : "Recibo " + c.ReciboId + ": " + string.Join(" ", observaciones);
+                }
+                catch (ExcepcionNegocio ex)
+                {
+                    r.Mensaje = ex.Message;
+                }
+                resultados.Add(r);
+            }
+            return resultados;
+        }
+
         /// <summary>Congela datos fiscales, asigna folio, genera la cadena original y sella cada CFDI con el CSD vigente.</summary>
         public List<ResultadoCfdi> Sellar(int empresaId, IEnumerable<int> cfdiIds)
         {

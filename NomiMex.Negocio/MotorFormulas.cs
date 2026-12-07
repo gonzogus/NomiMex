@@ -18,6 +18,7 @@ namespace NomiMex.Negocio
     public sealed class MotorFormulas
     {
         private readonly Dictionary<string, Nodo> _formulas = new Dictionary<string, Nodo>(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, string> _expresiones = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
         public MotorFormulas(IEnumerable<FormulaCalculo> formulas)
         {
@@ -34,6 +35,7 @@ namespace NomiMex.Negocio
                     throw new ExcepcionNegocio("La fórmula '" + nombre + "' está repetida en el catálogo.");
                 }
                 _formulas[nombre] = new Analizador(nombre, f.Expresion).Analizar();
+                _expresiones[nombre] = (f.Expresion ?? string.Empty).Trim();
             }
         }
 
@@ -81,6 +83,8 @@ namespace NomiMex.Negocio
             private readonly Func<string, decimal[], decimal?> _funciones;
             private readonly Dictionary<string, decimal> _valores = new Dictionary<string, decimal>(StringComparer.OrdinalIgnoreCase);
             private readonly List<string> _enCurso = new List<string>();
+            private readonly Dictionary<string, List<string>> _dependencias = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+            private readonly Dictionary<string, string> _origen = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
             internal Sesion(MotorFormulas motor, Func<string, decimal?> datos, Func<string, decimal?> parametros,
                             Func<string, decimal[], decimal?> funciones)
@@ -95,6 +99,12 @@ namespace NomiMex.Negocio
             public decimal Valor(string nombre)
             {
                 string n = (nombre ?? string.Empty).Trim();
+                if (_enCurso.Count > 0)
+                {
+                    string padre = _enCurso[_enCurso.Count - 1];
+                    if (!_dependencias.TryGetValue(padre, out List<string> usadas)) _dependencias[padre] = usadas = new List<string>();
+                    if (!usadas.Contains(n, StringComparer.OrdinalIgnoreCase)) usadas.Add(n);
+                }
                 decimal valor;
                 if (_valores.TryGetValue(n, out valor))
                 {
@@ -113,10 +123,12 @@ namespace NomiMex.Negocio
                     if (dato.HasValue)
                     {
                         valor = dato.Value;
+                        _origen[n] = "dato";
                     }
                     else if (_motor._formulas.TryGetValue(n, out formula))
                     {
                         valor = Evaluar(formula, n);
+                        _origen[n] = "fórmula";
                     }
                     else
                     {
@@ -128,6 +140,7 @@ namespace NomiMex.Negocio
                                                        "ni una fórmula activa, ni un parámetro de cálculo.");
                         }
                         valor = parametro.Value;
+                        _origen[n] = "parámetro";
                     }
                 }
                 finally
@@ -154,6 +167,43 @@ namespace NomiMex.Negocio
             internal decimal? FuncionExterna(string nombre, decimal[] argumentos)
             {
                 return _funciones == null ? null : _funciones(nombre, argumentos);
+            }
+
+            /// <summary>
+            /// Árbol en texto de cómo se obtuvo el valor de <paramref name="nombre"/> (ya evaluado): cada fórmula con su expresión,
+            /// las variables que usó y el valor de cada una, indicando si es dato del trabajador, fórmula o parámetro de cálculo.
+            /// </summary>
+            public string Explicar(string nombre, int profundidadMaxima = 8)
+            {
+                var sb = new System.Text.StringBuilder();
+                Explicar(sb, (nombre ?? string.Empty).Trim(), string.Empty, true, 0, profundidadMaxima,
+                    new HashSet<string>(StringComparer.OrdinalIgnoreCase), true);
+                return sb.ToString().TrimEnd();
+            }
+
+            private void Explicar(System.Text.StringBuilder sb, string n, string prefijo, bool ultimo, int nivel, int maximo,
+                                  HashSet<string> expandidas, bool raiz)
+            {
+                decimal valor;
+                string texto = _valores.TryGetValue(n, out valor) ? valor.ToString("#,##0.####", CultureInfo.CurrentCulture) : "(sin evaluar)";
+                _origen.TryGetValue(n, out string origen);
+                string conector = raiz ? string.Empty : (ultimo ? "└─ " : "├─ ");
+                sb.Append(prefijo).Append(conector).Append('@').Append(n).Append(" = ").Append(texto);
+                if (origen == "fórmula" && _motor._expresiones.TryGetValue(n, out string expresion))
+                    sb.Append("    [fórmula: ").Append(expresion).Append(']');
+                else if (origen != null)
+                    sb.Append("    [").Append(origen).Append(']');
+                sb.AppendLine();
+
+                if (origen != "fórmula" || !_dependencias.TryGetValue(n, out List<string> usadas) || usadas.Count == 0) return;
+                string prefijoHijos = raiz ? string.Empty : prefijo + (ultimo ? "   " : "│  ");
+                if (!expandidas.Add(n) || nivel >= maximo)
+                {
+                    sb.Append(prefijoHijos).AppendLine("└─ (detalle mostrado antes)");
+                    return;
+                }
+                for (int i = 0; i < usadas.Count; i++)
+                    Explicar(sb, usadas[i], prefijoHijos, i == usadas.Count - 1, nivel + 1, maximo, expandidas, false);
             }
         }
 

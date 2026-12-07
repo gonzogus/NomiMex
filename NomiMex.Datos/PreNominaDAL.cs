@@ -14,6 +14,26 @@ namespace NomiMex.Datos
     /// </summary>
     public class PreNominaDAL
     {
+        // Neto de cada trabajador en el periodo ordinario inmediato anterior (misma empresa y periodicidad) que tenga recibos vigentes.
+        private const string ConsultaNetosAnteriores =
+            "DECLARE @Empresa int, @Periodicidad int, @Inicio date; " +
+            "SELECT @Empresa = EmpresaId, @Periodicidad = PeriodicidadPagoId, @Inicio = FechaInicio FROM dbo.ProcPeriodoNomina WHERE PeriodoId = @Periodo; " +
+            "DECLARE @Anterior int = (SELECT TOP 1 p.PeriodoId FROM dbo.ProcPeriodoNomina p " +
+            "    WHERE p.EmpresaId = @Empresa AND p.PeriodicidadPagoId = @Periodicidad AND p.FechaFin < @Inicio " +
+            "      AND EXISTS (SELECT 1 FROM dbo.DocReciboNomina r WHERE r.PeriodoId = p.PeriodoId AND r.Estatus <> 'CANCELADO') " +
+            "    ORDER BY p.FechaFin DESC, p.PeriodoId DESC); " +
+            "SELECT EmpleadoId, SUM(NetoPagar) AS NetoPagar FROM dbo.DocReciboNomina " +
+            "WHERE PeriodoId = @Anterior AND Estatus <> 'CANCELADO' GROUP BY EmpleadoId;";
+
+        /// <summary>Neto por empleado del periodo ordinario anterior, para detectar variaciones bruscas.</summary>
+        public Dictionary<int, decimal> NetosPeriodoAnterior(int periodoId)
+        {
+            DataTable t = AccesoDatos.Consultar(ConsultaNetosAnteriores, AccesoDatos.Parametro("@Periodo", periodoId));
+            var netos = new Dictionary<int, decimal>();
+            foreach (DataRow f in t.Rows) netos[Fila.Obtener<int>(f, "EmpleadoId")] = Fila.Obtener<decimal>(f, "NetoPagar");
+            return netos;
+        }
+
         private const string ConsultaPolitica =
             "SELECT FactorHoraExtraDoble, FactorHoraExtraTriple, LimiteHorasExtraSinGravar, ExencionHorasExtraUMAsSemanal, " +
             "PorcentajePrimaDominical, ExencionPrimaDominicalUMAs, FactorDiaFestivoLaborado, DiasAguinaldo, PorcentajePrimaVacacional, " +
@@ -195,7 +215,7 @@ namespace NomiMex.Datos
         }
 
         /// <summary>
-        /// Trabajadores que calcula la nómina del periodo (mismo criterio que sp_CalcularNomina): activos de la empresa, con datos
+        /// Trabajadores que calcula la nómina del periodo (mismo criterio en pre-recibos, emisión y reportes): activos de la empresa, con datos
         /// IMSS y que pertenecen al periodo; en uno ordinario por su contrato vigente de esa periodicidad y en uno especial
         /// (SAT 99) por haber sido asignados a él. Si se indica el empleado, solo se consulta ese trabajador.
         /// </summary>

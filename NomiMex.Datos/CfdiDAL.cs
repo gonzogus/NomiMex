@@ -381,6 +381,21 @@ namespace NomiMex.Datos
         }
 
         /// <summary>
+        /// Arma el comprobante como quedaría al sellar (datos fiscales congelados y nodos completados) sin guardar nada ni
+        /// consumir folio: todo ocurre en una transacción que se revierte.
+        /// </summary>
+        public ComprobanteNomina Prevalidar(int empresaId, int cfdiId)
+        {
+            return AccesoDatos.EjecutarYRevertir(delegate (SqlConnection cn, SqlTransaction tx)
+            {
+                AccesoDatos.EjecutarComando(cn, tx, ValidarPreparacion, AccesoDatos.Parametro("@Id", cfdiId), AccesoDatos.Parametro("@Empresa", empresaId));
+                AccesoDatos.EjecutarComando(cn, tx, CongelarSnapshots, AccesoDatos.Parametro("@Id", cfdiId));
+                AccesoDatos.EjecutarComando(cn, tx, CompletarNodos, AccesoDatos.Parametro("@Id", cfdiId));
+                return ObtenerComprobante(cn, tx, empresaId, cfdiId);
+            });
+        }
+
+        /// <summary>
         /// Prepara y sella el CFDI en una sola transacción: valida su estado, congela los datos fiscales del recibo, completa los
         /// nodos del complemento, asigna serie y folio (solo la primera vez) y guarda la cadena original y el sello que devuelve
         /// <paramref name="sellar"/>, que recibe el comprobante y debe asignarle Fecha, NoCertificado y LugarExpedicion.

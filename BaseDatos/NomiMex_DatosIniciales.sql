@@ -243,7 +243,7 @@ GO
 
 IF NOT EXISTS (SELECT 1 FROM dbo.CatPermiso)
 INSERT INTO dbo.CatPermiso (Codigo, Descripcion, Modulo, Activo) VALUES
-('NOMINA.CALCULAR',    'Ejecutar sp_CalcularNomina',                 'NOMINA', 1),
+('NOMINA.CALCULAR',    'Calcular la nómina (motor de fórmulas)',      'NOMINA', 1),
 ('NOMINA.AUTORIZAR',   'Ejecutar sp_AutorizarPeriodo',               'NOMINA', 1),
 ('NOMINA.CERRAR',      'Ejecutar sp_CerrarPeriodo',                  'NOMINA', 1),
 ('NOMINA.RECALCULAR',  'Reversar y recalcular un periodo abierto',   'NOMINA', 1),

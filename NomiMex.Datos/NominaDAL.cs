@@ -58,7 +58,7 @@ namespace NomiMex.Datos
             return Convert.ToInt32(r);
         }
 
-        /// <summary>Totales de incidencias activas por empleado, con el mismo criterio que usa sp_CalcularNomina.</summary>
+        /// <summary>Totales de incidencias activas por empleado, con el mismo criterio que usa el cálculo de la nómina.</summary>
         public Dictionary<int, IncidenciasEmpleado> ObtenerIncidenciasPorEmpleado(int periodoId)
         {
             return ObtenerIncidenciasPorEmpleado(periodoId, null);

@@ -185,69 +185,108 @@ namespace NomiMex.Negocio
                 rfcProvCertif + "|" + selloCfd + "|" + noCertificadoSat + "||";
         }
 
-        private static void Validar(ComprobanteNomina c)
+        /// <summary>
+        /// Revisión previa al sellado/timbrado: datos obligatorios, reglas del SAT para nómina 1.2 y cuadre de totales. Cada
+        /// observación indica dónde se corrige. Lista vacía = el comprobante puede generarse.
+        /// </summary>
+        public static List<string> Revisar(ComprobanteNomina c, bool exigirSello = true)
         {
-            var faltantes = new List<string>();
-            void Exigir(string valor, string nombre) { if (string.IsNullOrWhiteSpace(valor)) faltantes.Add(nombre); }
+            var obs = new List<string>();
+            void Exigir(string valor, string nombre, string dondeCorregir)
+            {
+                if (string.IsNullOrWhiteSpace(valor)) obs.Add("Falta " + nombre + " → " + dondeCorregir + ".");
+            }
+            const string Empresa = "Catálogo de empresas";
+            const string Fiscales = "Empleados › Datos fiscales";
+            const string Imss = "Empleados › IMSS y contrato";
 
-            if (!c.Fecha.HasValue) faltantes.Add("fecha de emisión");
-            Exigir(c.Folio, "folio");
-            Exigir(c.NoCertificado, "número de certificado");
-            Exigir(c.LugarExpedicion, "lugar de expedición (CP de la empresa)");
-            Exigir(c.EmisorRfc, "RFC del emisor");
-            Exigir(c.EmisorNombre, "nombre del emisor");
-            Exigir(c.EmisorRegimenFiscal, "régimen fiscal del emisor");
-            Exigir(c.ReceptorRfc, "RFC del trabajador");
-            Exigir(c.ReceptorNombre, "nombre del trabajador");
-            Exigir(c.ReceptorCodigoPostal, "código postal fiscal del trabajador");
-            Exigir(c.ReceptorRegimenFiscal, "régimen fiscal del trabajador");
-            Exigir(c.ReceptorCurp, "CURP del trabajador");
-            Exigir(c.TipoContrato, "tipo de contrato");
-            Exigir(c.TipoRegimen, "tipo de régimen");
-            Exigir(c.NumEmpleado, "número de empleado");
-            Exigir(c.PeriodicidadPago, "periodicidad de pago");
-            Exigir(c.ClaveEntFed, "entidad federativa de prestación del servicio");
-            Exigir(c.TipoNomina, "tipo de nómina");
+            if (exigirSello)
+            {
+                if (!c.Fecha.HasValue) obs.Add("Falta fecha de emisión → se asigna al sellar.");
+                Exigir(c.Folio, "folio", "Configuración › Parámetros del sistema (serie y folio)");
+                Exigir(c.NoCertificado, "número de certificado", Empresa + " › Certificados CSD");
+            }
+            Exigir(c.LugarExpedicion, "lugar de expedición (CP de la empresa)", Empresa);
+            Exigir(c.EmisorRfc, "RFC del emisor", Empresa);
+            Exigir(c.EmisorNombre, "nombre del emisor", Empresa);
+            Exigir(c.EmisorRegimenFiscal, "régimen fiscal del emisor", Empresa);
+            Exigir(c.ReceptorRfc, "RFC del trabajador", Fiscales);
+            Exigir(c.ReceptorNombre, "nombre del trabajador", Fiscales);
+            Exigir(c.ReceptorCodigoPostal, "código postal fiscal del trabajador", Fiscales);
+            Exigir(c.ReceptorRegimenFiscal, "régimen fiscal del trabajador", Fiscales);
+            Exigir(c.ReceptorCurp, "CURP del trabajador", Fiscales);
+            Exigir(c.TipoContrato, "tipo de contrato", Imss);
+            Exigir(c.TipoRegimen, "tipo de régimen", Imss);
+            Exigir(c.NumEmpleado, "número de empleado", "Empleados");
+            Exigir(c.PeriodicidadPago, "periodicidad de pago", Imss);
+            Exigir(c.ClaveEntFed, "entidad federativa de prestación del servicio", Fiscales);
+            Exigir(c.TipoNomina, "tipo de nómina", "Periodos de nómina");
             if (!string.IsNullOrWhiteSpace(c.RegistroPatronal))
             {
-                Exigir(c.NumSeguridadSocial, "NSS del trabajador");
-                Exigir(c.RiesgoPuesto, "riesgo de puesto");
-                if (!c.FechaInicioRelLaboral.HasValue) faltantes.Add("fecha de inicio de la relación laboral");
-                if ((c.SalarioDiarioIntegrado ?? 0m) <= 0m) faltantes.Add("salario diario integrado");
+                Exigir(c.NumSeguridadSocial, "NSS del trabajador", Imss);
+                Exigir(c.RiesgoPuesto, "riesgo de puesto", Imss);
+                if (!c.FechaInicioRelLaboral.HasValue) obs.Add("Falta fecha de inicio de la relación laboral → " + Imss + ".");
+                if ((c.SalarioDiarioIntegrado ?? 0m) <= 0m) obs.Add("Falta salario diario integrado → " + Imss + " (Calcular SDI).");
             }
-            if (EsPersonaFisica(c.EmisorRfc) && !string.IsNullOrWhiteSpace(c.RegistroPatronal)) Exigir(c.EmisorCurp, "CURP del patrón (persona física)");
-            if (faltantes.Count > 0)
-            {
-                throw new ExcepcionNegocio("Recibo " + c.ReciboId + ": faltan datos para el CFDI: " + string.Join(", ", faltantes) + ".");
-            }
+            if (EsPersonaFisica(c.EmisorRfc) && !string.IsNullOrWhiteSpace(c.RegistroPatronal))
+                Exigir(c.EmisorCurp, "CURP del patrón (persona física)", Empresa);
 
-            Cuadrar(c, 'P', c.TotalPercepciones, "percepciones");
-            Cuadrar(c, 'D', c.TotalDeducciones, "deducciones");
-            Cuadrar(c, 'O', c.TotalOtrosPagos, "otros pagos");
-            if (c.TotalPercepciones + c.TotalOtrosPagos - c.TotalDeducciones < 0m)
-            {
-                throw new ExcepcionNegocio("Recibo " + c.ReciboId + ": las deducciones exceden a las percepciones y otros pagos; el total del CFDI sería negativo.");
-            }
+            // Reglas del SAT para el receptor y el complemento de nómina 1.2.
+            if (!string.IsNullOrWhiteSpace(c.ReceptorRfc) && !Validador.EsRFCValido(c.ReceptorRfc, true))
+                obs.Add("El RFC del trabajador debe ser de persona física (13 caracteres) → " + Fiscales + ".");
+            if (!string.IsNullOrWhiteSpace(c.ReceptorCurp) && !Validador.EsCURPValida(c.ReceptorCurp))
+                obs.Add("La CURP del trabajador no tiene formato válido → " + Fiscales + ".");
+            if (!string.IsNullOrWhiteSpace(c.ReceptorRegimenFiscal) && c.ReceptorRegimenFiscal.Trim() != "605")
+                obs.Add("El régimen fiscal del trabajador debe ser 605 (Sueldos y salarios) para el uso CN01 → " + Fiscales + ".");
+            if (!string.IsNullOrWhiteSpace(c.ReceptorCodigoPostal) && !Validador.EsCodigoPostalValido(c.ReceptorCodigoPostal))
+                obs.Add("El código postal fiscal del trabajador debe tener 5 dígitos → " + Fiscales + ".");
+            if (!string.IsNullOrWhiteSpace(c.NumSeguridadSocial) && !Validador.EsNSSValido(c.NumSeguridadSocial))
+                obs.Add("El NSS del trabajador debe tener 11 dígitos → " + Imss + ".");
+            if (string.IsNullOrWhiteSpace(c.RegistroPatronal) && !string.IsNullOrWhiteSpace(c.TipoContrato) &&
+                string.CompareOrdinal(c.TipoContrato.Trim(), "01") >= 0 && string.CompareOrdinal(c.TipoContrato.Trim(), "08") <= 0)
+                obs.Add("Con tipo de contrato " + c.TipoContrato + " el SAT exige registro patronal → " + Empresa + ".");
+            if (c.FechaInicioRelLaboral.HasValue && c.FechaInicioRelLaboral.Value.Date > c.FechaFinalPago.Date)
+                obs.Add("La fecha de inicio de la relación laboral es posterior al periodo pagado → " + Imss + ".");
+            if (c.FechaInicialPago.Date > c.FechaFinalPago.Date)
+                obs.Add("La fecha inicial de pago es posterior a la final → Periodos de nómina.");
             if (c.TipoNomina == "O" && c.PeriodicidadPago == "99")
-            {
-                throw new ExcepcionNegocio("Recibo " + c.ReciboId + ": una nómina ordinaria no puede tener periodicidad 99.");
-            }
+                obs.Add("Una nómina ordinaria no puede tener periodicidad 99 → Periodos de nómina.");
             if (c.TipoNomina == "E" && c.PeriodicidadPago != "99")
+                obs.Add("Una nómina extraordinaria debe tener periodicidad 99 → Periodos de nómina.");
+            if (c.TipoNomina == "O" && c.NumDiasPagados <= 0m)
+                obs.Add("Una nómina ordinaria debe pagar al menos un día (NumDiasPagados) → Prenómina del periodo.");
+
+            // Totales: el XML debe cuadrar con el recibo autorizado.
+            Cuadrar(obs, c, 'P', c.TotalPercepciones, "percepciones");
+            Cuadrar(obs, c, 'D', c.TotalDeducciones, "deducciones");
+            Cuadrar(obs, c, 'O', c.TotalOtrosPagos, "otros pagos");
+            if (c.TotalPercepciones + c.TotalOtrosPagos - c.TotalDeducciones < 0m)
+                obs.Add("Las deducciones exceden a las percepciones y otros pagos; el total del CFDI sería negativo → Prenómina del periodo.");
+            if (c.Partidas.Any(p => p.Importe < 0m))
+                obs.Add("Hay conceptos con importe negativo → Prenómina del periodo.");
+            if (c.Partidas.Any(p => string.IsNullOrWhiteSpace(p.ClaveSAT)))
+                obs.Add("Hay conceptos sin clave SAT → Catálogo de conceptos.");
+            return obs;
+        }
+
+        private static void Validar(ComprobanteNomina c)
+        {
+            List<string> observaciones = Revisar(c);
+            if (observaciones.Count > 0)
             {
-                throw new ExcepcionNegocio("Recibo " + c.ReciboId + ": una nómina extraordinaria debe tener periodicidad 99.");
+                throw new ExcepcionNegocio("Recibo " + c.ReciboId + ": " + string.Join(" ", observaciones));
             }
         }
 
-        private static void Cuadrar(ComprobanteNomina c, char tipo, decimal total, string nombre)
+        private static void Cuadrar(List<string> obs, ComprobanteNomina c, char tipo, decimal total, string nombre)
         {
             decimal suma = c.Partidas.Where(p => p.TipoConcepto == tipo).Sum(p => p.Importe);
             if (Math.Round(suma, 2) != Math.Round(total, 2))
             {
-                throw new ExcepcionNegocio("Recibo " + c.ReciboId + ": el total de " + nombre + " (" + Importe(total) +
-                    ") no coincide con la suma de sus conceptos (" + Importe(suma) + ").");
+                obs.Add("El total de " + nombre + " (" + Importe(total) + ") no coincide con la suma de sus conceptos (" + Importe(suma) +
+                    ") → recalcule y autorice de nuevo el periodo.");
             }
         }
-
         private static void NodoEmisorNomina(XmlDocument doc, XmlElement nomina, ComprobanteNomina c)
         {
             bool curp = EsPersonaFisica(c.EmisorRfc) && !string.IsNullOrWhiteSpace(c.EmisorCurp);

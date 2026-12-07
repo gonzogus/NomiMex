@@ -15,7 +15,7 @@ namespace NomiMex.Negocio
     /// </summary>
     public class IncidenciaBLL : BllBase
     {
-        // Códigos de incidencias legales (CatConcepto 'I') que, además de los que disminuyen días, consume sp_CalcularNomina.
+        // Códigos de incidencias legales (CatConcepto 'I') que, además de los que disminuyen días, consume el cálculo del recibo.
         private static readonly string[] CodigosQueAfectanCalculo =
         {
             CodigoIncidencia.HorasExtra, CodigoIncidencia.HoraExtraDoble, CodigoIncidencia.HoraExtraTriple, CodigoIncidencia.PrimaDominical,

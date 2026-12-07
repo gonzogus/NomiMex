@@ -101,6 +101,7 @@ namespace NomiMex.Presentacion.Formularios
             List<CfdiNominaListado> seleccion = Seleccionados();
             bool pendientes = seleccion.Any(c => c.EstadoCFDI == 1 || c.EstadoCFDI == 5);
             btnSellar.Enabled = pendientes;
+            btnPrevalidar.Enabled = pendientes;
             btnTimbrar.Enabled = seleccion.Any(c => (c.EstadoCFDI == 1 || c.EstadoCFDI == 5) && c.Sellado);
             btnExportar.Enabled = seleccion.Any(c => c.Sellado || c.UUID.HasValue);
             btnCancelar.Enabled = actual != null && actual.EstadoCFDI == 2;
@@ -118,6 +119,23 @@ namespace NomiMex.Presentacion.Formularios
                 case 4: e.CellStyle.ForeColor = Color.DarkOrange; break;
                 case 5: e.CellStyle.ForeColor = Color.Firebrick; break;
             }
+        }
+
+        private void btnPrevalidar_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                List<int> ids = Seleccionados().Where(c => c.EstadoCFDI == 1 || c.EstadoCFDI == 5).Select(c => c.CFDIId).ToList();
+                if (ids.Count == 0)
+                {
+                    Mensajes.Advertencia("Seleccione CFDI pendientes o con error para revisarlos antes de sellar.", Titulo);
+                    return;
+                }
+                List<ResultadoCfdi> resultados;
+                using (new CursorEspera(this)) resultados = _bll.Prevalidar(_empresaId, ids);
+                MostrarResultados("Prevalidación (no se selló ni se consumió folio)", resultados);
+            }
+            catch (Exception ex) { Mensajes.Mostrar(ex, Titulo); }
         }
 
         private void btnSellar_Click(object sender, EventArgs e)

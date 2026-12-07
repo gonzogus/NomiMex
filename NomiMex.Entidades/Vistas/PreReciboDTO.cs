@@ -32,6 +32,9 @@ namespace NomiMex.Entidades.Vistas
         public decimal ImporteGravado { get; set; }
         public decimal ImporteExento { get; set; }
 
+        /// <summary>Cómo se obtuvo el importe: fórmulas de CatFormulaCalculo con sus variables y valores (solo en periodos abiertos).</summary>
+        public string Desglose { get; set; }
+
         public decimal Total
         {
             get { return ImporteGravado + ImporteExento; }
@@ -135,6 +138,13 @@ namespace NomiMex.Entidades.Vistas
         public List<PreReciboConceptoDTO> Percepciones { get; set; }
         public List<PreReciboConceptoDTO> Deducciones { get; set; }
         public List<IncidenciaListado> Incidencias { get; set; }
+
+        /// <summary>Anomalías detectadas en la revisión automática (texto por renglón) y su nivel: 0 sin alerta, 1 aviso, 2 crítica.</summary>
+        public string Alertas { get; set; }
+        public int NivelAlerta { get; set; }
+
+        /// <summary>Indicador visual de la columna de alertas.</summary>
+        public string IndicadorAlerta => NivelAlerta == 2 ? "✖" : NivelAlerta == 1 ? "⚠" : string.Empty;
 
         public string PuestoDepartamento
         {

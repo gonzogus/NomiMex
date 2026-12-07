@@ -1,5 +1,6 @@
 using NomiMex.Entidades.Constantes;
 using NomiMex.Entidades.Seguridad;
+using NomiMex.Entidades.Vistas;
 using NomiMex.Negocio;
 using System;
 using System.Drawing;
@@ -14,6 +15,7 @@ namespace NomiMex.Presentacion.Formularios
         private static readonly Color ColorMenuActivo = Color.FromArgb(0, 135, 90);
 
         private readonly AutenticacionBLL _autenticacion = new AutenticacionBLL();
+        private readonly TableroBLL _tablero = new TableroBLL();
         private Form _formularioActual;
         private Button _botonActivo;
 
@@ -210,6 +212,44 @@ namespace NomiMex.Presentacion.Formularios
             LblBienvenidaSub.Text = hayEmpresa
                 ? "Empresa: " + SesionActual.NombreEmpresa + ". Para trabajar con otra, use Cerrar empresa."
                 : "Seleccione una empresa antes de abrir los módulos operativos.";
+            ActualizarTablero();
+        }
+
+        // Tablero de inicio: indicadores de la empresa activa con color según su gravedad (0 normal, 1 aviso, 2 crítico).
+        private void ActualizarTablero()
+        {
+            TlpIndicadores.Visible = SesionActual.HayEmpresa;
+            if (!SesionActual.HayEmpresa) return;
+            try
+            {
+                IndicadoresTablero i = _tablero.Obtener(SesionActual.EmpresaId.Value);
+                Indicador(LblIndEmpleadosValor, LblIndEmpleadosDetalle, i.EmpleadosActivos.ToString("N0"), "trabajadores sin baja", 0);
+                Indicador(LblIndPeriodosValor, LblIndPeriodosDetalle, i.PeriodosAbiertos.ToString("N0"), "ya iniciados y sin cerrar", i.PeriodosAbiertos > 1 ? 1 : 0);
+                Indicador(LblIndNetoValor, LblIndNetoDetalle, i.NetoUltimoPeriodo.ToString("C2"),
+                    i.FechaPagoUltimoPeriodo.HasValue
+                        ? "pagado el " + i.FechaPagoUltimoPeriodo.Value.ToString("dd/MM/yyyy") + " a " + i.TrabajadoresUltimoPeriodo + " trabajador(es)"
+                        : "aún no hay periodos cerrados", 0);
+                Indicador(LblIndCfdiValor, LblIndCfdiDetalle, i.CfdiPendientes.ToString("N0"),
+                    i.CfdiConError > 0 ? i.CfdiConError + " con error de timbrado" : "se timbran en CFDI de nómina",
+                    i.CfdiConError > 0 ? 2 : i.CfdiPendientes > 0 ? 1 : 0);
+                int? dias = i.VigenciaCsd.HasValue ? (int)(i.VigenciaCsd.Value.Date - DateTime.Today).TotalDays : (int?)null;
+                Indicador(LblIndCsdValor, LblIndCsdDetalle, dias.HasValue ? (dias.Value < 0 ? "Vencido" : dias.Value + " días") : "Sin CSD",
+                    i.VigenciaCsd.HasValue ? "vence el " + i.VigenciaCsd.Value.ToString("dd/MM/yyyy") : "cárguelo en Empresa › Certificados CSD",
+                    !dias.HasValue || dias.Value <= 0 ? 2 : dias.Value <= 30 ? 1 : 0);
+                Indicador(LblIndExpedientesValor, LblIndExpedientesDetalle, i.ExpedientesIncompletos.ToString("N0"),
+                    "sin RFC, CURP, CP, régimen, NSS o SDI", i.ExpedientesIncompletos > 0 ? 1 : 0);
+            }
+            catch (Exception ex)
+            {
+                LblIndEmpleadosDetalle.Text = "No se pudieron leer los indicadores: " + ex.Message;
+            }
+        }
+
+        private static void Indicador(Label valor, Label detalle, string texto, string descripcion, int gravedad)
+        {
+            valor.Text = texto;
+            valor.ForeColor = gravedad == 2 ? Color.FromArgb(185, 28, 28) : gravedad == 1 ? Color.FromArgb(180, 83, 9) : Color.FromArgb(15, 44, 89);
+            detalle.Text = descripcion;
         }
 
         private void AbrirFormulario(Form formulario, string titulo, Button boton, bool requiereEmpresa = true)
@@ -250,6 +290,7 @@ namespace NomiMex.Presentacion.Formularios
             MarcarBotonActivo(null);
             PnlInicio.Visible = true;
             LblModulo.Text = "Inicio";
+            ActualizarTablero();
         }
 
         private void ExigirSinOperacionPendiente()

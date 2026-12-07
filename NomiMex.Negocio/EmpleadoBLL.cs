@@ -97,6 +97,23 @@ namespace NomiMex.Negocio
             };
         }
 
+        /// <summary>
+        /// Observaciones no bloqueantes del expediente: dígitos verificadores de RFC, CURP y NSS, CLABE y coherencia
+        /// RFC-CURP-fecha de nacimiento-sexo. El formato básico se exige al guardar.
+        /// </summary>
+        public List<string> RevisarIdentificadores(EmpleadoExpediente x)
+        {
+            var avisos = new List<string>();
+            if (x == null) return avisos;
+            void Agregar(string aviso) { if (!string.IsNullOrEmpty(aviso)) avisos.Add(aviso); }
+            Agregar(ValidadorIdentidad.RevisarRfc(x.Fiscales?.RFC, true));
+            Agregar(ValidadorIdentidad.RevisarCurp(x.Fiscales?.CURP));
+            Agregar(ValidadorIdentidad.RevisarNss(x.IMSS?.NSS));
+            Agregar(ValidadorIdentidad.RevisarClabe(x.Cuenta?.CLABE));
+            avisos.AddRange(ValidadorIdentidad.RevisarCoherencia(x.Fiscales?.RFC, x.Fiscales?.CURP, x.Empleado?.FechaNacimiento, x.Empleado?.Sexo));
+            return avisos;
+        }
+
         public int Guardar(EmpleadoExpediente x)
         {
             ControlAcceso.Exigir(ModuloSistema.Empleados, AccionSistema.Escribir);

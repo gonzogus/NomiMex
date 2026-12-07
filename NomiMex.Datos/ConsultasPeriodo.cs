@@ -1,7 +1,7 @@
 namespace NomiMex.Datos
 {
     /// <summary>
-    /// Fragmento SQL común con la regla de pertenencia de un trabajador a un periodo de nómina, la misma de sp_CalcularNomina:
+    /// Fragmento SQL común con la regla de pertenencia de un trabajador a un periodo de nómina, la que aplica el cálculo del recibo:
     /// en un periodo ordinario pertenece quien tiene contrato vigente de la periodicidad del periodo; en un periodo especial
     /// (periodicidad SAT 99) pertenece quien fue asignado al periodo, es decir, quien tiene en él un recibo no cancelado.
     /// </summary>

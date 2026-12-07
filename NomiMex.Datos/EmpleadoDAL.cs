@@ -71,7 +71,7 @@ namespace NomiMex.Datos
 
         /// <summary>
         /// Empleados que procesará la nómina de un periodo: activos, con datos IMSS, contrato vigente de la periodicidad
-        /// y que ya habían ingresado a la fecha final del periodo. Es el mismo criterio de sp_CalcularNomina.
+        /// y que ya habían ingresado a la fecha final del periodo. Es el mismo criterio con que se calcula la nómina.
         /// </summary>
         public List<EmpleadoListado> ListarElegibles(int empresaId, int tipoPeriodoId, DateTime fechaFinPeriodo)
         {

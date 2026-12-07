@@ -189,6 +189,17 @@ internal static partial class Program
             var q = CalculadoraPreRecibo.Calcular(quincena, par, new DatosEmpleadoCalculo { SalarioDiario = 300, SBC = 315, DiasLaboradosSemana = 7 }, null);
             Verificar(q.DiasPagados == 15m, "7 dias por semana equivale a jornada completa.");
         });
+        Caso("El desglose explica cada concepto con sus formulas y valores", () =>
+        {
+            var semana = new PeriodoResumen { DiasPeriodo = 7, FechaInicio = new DateTime(2026, 11, 2), FechaFin = new DateTime(2026, 11, 8), FechaPago = new DateTime(2026, 11, 8), Anio = 2026, DiaDescanso = 7, CalculaSeptimoDia = true };
+            var par = ConFormulas(new ParametrosCalculoNomina { UMADiaria = 100, SalarioMinimoGeneral = 100 });
+            var pre = CalculadoraPreRecibo.Calcular(semana, par, new DatosEmpleadoCalculo { SalarioDiario = 300, SBC = 315 }, null);
+            var sueldo = pre.Percepciones[0];
+            Verificar(sueldo.Desglose != null && sueldo.Desglose.Contains("[fórmula:") && sueldo.Desglose.Contains("[dato]"),
+                "El sueldo debe explicar su formula y los datos usados: " + sueldo.Desglose);
+            Verificar(sueldo.Desglose.Contains("300"), "El desglose debe mostrar el salario diario usado: " + sueldo.Desglose);
+            Verificar(pre.Deducciones.All(d => !string.IsNullOrWhiteSpace(d.Desglose)), "Toda deduccion calculada debe tener desglose.");
+        });
         Caso("Entradas invalidas no generan importes ni desbordamientos sin validar", () =>
         {
             Rechaza(() => ConceptoIncidenciaBLL.CalcularImporte(Concepto("DIAS"), 0m, 300m));
@@ -397,11 +408,6 @@ internal static partial class Program
                 "El catalogo ofrece conceptos no capturables.");
             Verificar(conceptos.Any(c => c.ClaveSAT == "036" && c.TipoConcepto == "P" && c.FormaCalculo == "MONTO_FIJO"), "Falta el apoyo 036.");
             Verificar(conceptos.Any(c => c.ClaveSAT == "004" && c.TipoConcepto == "D"), "Falta la deduccion 004.");
-        });
-        Caso("El calculo SQL no omite la precarga pendiente de conceptos permanentes", () =>
-        {
-            RechazaDatos(() => AccesoDatos.EjecutarSP("dbo.sp_CalcularNomina", AccesoDatos.Parametro("@PeriodoId", p1)));
-            Verificar(Numero("SELECT COUNT(*) FROM dbo.DocReciboNomina") == 0, "El calculo directo omitio la precarga.");
         });
         Caso("Precarga unica e idempotente de los conceptos permanentes del empleado", () =>
         {

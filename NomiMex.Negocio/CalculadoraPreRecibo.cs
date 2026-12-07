@@ -148,8 +148,10 @@ namespace NomiMex.Negocio
             {
                 var partes = Partes(sesion, r);
                 decimal? cantidad = r.VariableCantidad == null ? (decimal?)null : sesion.Valor(r.VariableCantidad);
+                string Desglose() => "Importe:" + Environment.NewLine + sesion.Explicar(r.FormulaImporte) +
+                    (r.FormulaExento == null ? string.Empty : Environment.NewLine + Environment.NewLine + "Parte exenta:" + Environment.NewLine + sesion.Explicar(r.FormulaExento));
                 AgregarConcepto(r.TipoConcepto == "D" ? pre.Deducciones : pre.Percepciones, r.TipoConcepto, r.ClaveSAT, r.Descripcion,
-                    cantidad, partes.Gravado, partes.Exento, catalogo.CodigosOrigen[r]);
+                    cantidad, partes.Gravado, partes.Exento, catalogo.CodigosOrigen[r], Desglose);
             }
 
             foreach (ProcIncidenciaConcepto i in movimientos)
@@ -167,7 +169,11 @@ namespace NomiMex.Negocio
                     UnidadCaptura = i.Concepto.FormaCalculo == "HORAS" ? " h" :
                         i.Concepto.FormaCalculo == "DIAS" ? " d" : i.Concepto.FormaCalculo == "PORCENTAJE_SD" ? " %" : " $",
                     ImporteGravado = !percepcion || i.Concepto.EsGravado ? i.ImporteCalculado : 0m,
-                    ImporteExento = percepcion && !i.Concepto.EsGravado ? i.ImporteCalculado : 0m
+                    ImporteExento = percepcion && !i.Concepto.EsGravado ? i.ImporteCalculado : 0m,
+                    Desglose = "Concepto capturado: " + i.Concepto.Descripcion + " (" + i.CantidadOValor.ToString("0.####") + ")" +
+                        Environment.NewLine + "Importe registrado: " + i.ImporteCalculado.ToString("C2") + Environment.NewLine +
+                        "Fórmula del concepto con los datos vigentes del trabajador:" + Environment.NewLine +
+                        ConceptoIncidenciaBLL.DescribirCalculo(i.Concepto, i.CantidadOValor, empleado.SalarioDiario, empleado.HorasJornada)
                 };
                 (percepcion ? pre.Percepciones : pre.Deducciones).Add(linea);
             }
@@ -432,7 +438,7 @@ namespace NomiMex.Negocio
 
         // Un renglón solo aparece cuando su importe, ya redondeado a centavos, es mayor a cero
         private static void AgregarConcepto(List<PreReciboConceptoDTO> destino, string tipo, string clave, string descripcion,
-                                            decimal? cantidad, decimal gravado, decimal exento, string[] codigosOrigen)
+                                            decimal? cantidad, decimal gravado, decimal exento, string[] codigosOrigen, Func<string> desglose)
         {
             decimal g = Dec(gravado, 2);
             decimal e = Dec(exento, 2);
@@ -449,7 +455,8 @@ namespace NomiMex.Negocio
                 Descripcion = descripcion,
                 Cantidad = cantidad.HasValue ? Dec(cantidad.Value, 4) : (decimal?)null,
                 ImporteGravado = g,
-                ImporteExento = e
+                ImporteExento = e,
+                Desglose = desglose()
             });
         }
 

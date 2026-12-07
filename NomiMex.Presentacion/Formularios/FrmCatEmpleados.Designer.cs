@@ -51,6 +51,8 @@
         {
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle1 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle2 = new System.Windows.Forms.DataGridViewCellStyle();
+            this.components = new System.ComponentModel.Container();
+            this.ErrValidacion = new System.Windows.Forms.ErrorProvider(this.components);
             this.TabEmpleado = new System.Windows.Forms.TabControl();
             this.TabGenerales = new System.Windows.Forms.TabPage();
             this.TxtNacionalidad = new System.Windows.Forms.TextBox();
@@ -212,9 +214,15 @@
             this.PnlBotones.SuspendLayout();
             this.PnlLista.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.DgvEmpleados)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.ErrValidacion)).BeginInit();
             this.PnlBusqueda.SuspendLayout();
             this.PnlEncabezado.SuspendLayout();
             this.SuspendLayout();
+            // 
+            // ErrValidacion
+            // 
+            this.ErrValidacion.BlinkStyle = System.Windows.Forms.ErrorBlinkStyle.NeverBlink;
+            this.ErrValidacion.ContainerControl = this;
             // 
             // TabEmpleado
             // 
@@ -307,6 +315,7 @@
             this.CmbSexo.Name = "CmbSexo";
             this.CmbSexo.Size = new System.Drawing.Size(265, 23);
             this.CmbSexo.TabIndex = 17;
+            this.CmbSexo.Validated += new System.EventHandler(this.ValidarCampoIdentidad);
             // 
             // LblSexo
             // 
@@ -325,6 +334,7 @@
             this.DtpFechaNacimiento.ShowCheckBox = true;
             this.DtpFechaNacimiento.Size = new System.Drawing.Size(265, 23);
             this.DtpFechaNacimiento.TabIndex = 15;
+            this.DtpFechaNacimiento.Validated += new System.EventHandler(this.ValidarCampoIdentidad);
             // 
             // LblFechaNacimiento
             // 
@@ -539,6 +549,7 @@
             this.TxtCodigoPostal.Name = "TxtCodigoPostal";
             this.TxtCodigoPostal.Size = new System.Drawing.Size(265, 23);
             this.TxtCodigoPostal.TabIndex = 7;
+            this.TxtCodigoPostal.Validated += new System.EventHandler(this.ValidarCampoIdentidad);
             // 
             // LblCodigoPostal
             // 
@@ -575,6 +586,7 @@
             this.TxtCURP.Name = "TxtCURP";
             this.TxtCURP.Size = new System.Drawing.Size(265, 23);
             this.TxtCURP.TabIndex = 3;
+            this.TxtCURP.Validated += new System.EventHandler(this.ValidarCampoIdentidad);
             // 
             // LblCURP
             // 
@@ -593,6 +605,7 @@
             this.TxtRFC.Name = "TxtRFC";
             this.TxtRFC.Size = new System.Drawing.Size(265, 23);
             this.TxtRFC.TabIndex = 1;
+            this.TxtRFC.Validated += new System.EventHandler(this.ValidarCampoIdentidad);
             // 
             // LblRFC
             // 
@@ -689,6 +702,7 @@
             this.TxtCLABE.Name = "TxtCLABE";
             this.TxtCLABE.Size = new System.Drawing.Size(265, 23);
             this.TxtCLABE.TabIndex = 15;
+            this.TxtCLABE.Validated += new System.EventHandler(this.ValidarCampoIdentidad);
             // 
             // LblCLABE
             // 
@@ -841,6 +855,7 @@
             this.TxtNSS.Name = "TxtNSS";
             this.TxtNSS.Size = new System.Drawing.Size(265, 23);
             this.TxtNSS.TabIndex = 1;
+            this.TxtNSS.Validated += new System.EventHandler(this.ValidarCampoIdentidad);
             // 
             // LblNSS
             // 
@@ -1830,6 +1845,7 @@
             this.PnlBotones.ResumeLayout(false);
             this.PnlLista.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.DgvEmpleados)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.ErrValidacion)).EndInit();
             this.PnlBusqueda.ResumeLayout(false);
             this.PnlBusqueda.PerformLayout();
             this.PnlEncabezado.ResumeLayout(false);
@@ -1877,6 +1893,7 @@
         private System.Windows.Forms.TextBox TxtCURP;
         private System.Windows.Forms.Label LblCURP;
         private System.Windows.Forms.TextBox TxtRFC;
+        private System.Windows.Forms.ErrorProvider ErrValidacion;
         private System.Windows.Forms.Label LblRFC;
         private System.Windows.Forms.TabPage TabIMSS;
         private System.Windows.Forms.TextBox TxtCLABE;

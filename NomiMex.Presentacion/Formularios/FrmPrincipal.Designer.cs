@@ -27,6 +27,31 @@
             this.LblTituloNomina = new System.Windows.Forms.Label();
             this.BtnAccesoRapidoRecibos = new System.Windows.Forms.Button();
             this.BtnAccesoRapidoEmpleados = new System.Windows.Forms.Button();
+            this.TlpIndicadores = new System.Windows.Forms.TableLayoutPanel();
+            this.PnlIndEmpleados = new System.Windows.Forms.Panel();
+            this.LblIndEmpleadosTitulo = new System.Windows.Forms.Label();
+            this.LblIndEmpleadosValor = new System.Windows.Forms.Label();
+            this.LblIndEmpleadosDetalle = new System.Windows.Forms.Label();
+            this.PnlIndPeriodos = new System.Windows.Forms.Panel();
+            this.LblIndPeriodosTitulo = new System.Windows.Forms.Label();
+            this.LblIndPeriodosValor = new System.Windows.Forms.Label();
+            this.LblIndPeriodosDetalle = new System.Windows.Forms.Label();
+            this.PnlIndNeto = new System.Windows.Forms.Panel();
+            this.LblIndNetoTitulo = new System.Windows.Forms.Label();
+            this.LblIndNetoValor = new System.Windows.Forms.Label();
+            this.LblIndNetoDetalle = new System.Windows.Forms.Label();
+            this.PnlIndCfdi = new System.Windows.Forms.Panel();
+            this.LblIndCfdiTitulo = new System.Windows.Forms.Label();
+            this.LblIndCfdiValor = new System.Windows.Forms.Label();
+            this.LblIndCfdiDetalle = new System.Windows.Forms.Label();
+            this.PnlIndCsd = new System.Windows.Forms.Panel();
+            this.LblIndCsdTitulo = new System.Windows.Forms.Label();
+            this.LblIndCsdValor = new System.Windows.Forms.Label();
+            this.LblIndCsdDetalle = new System.Windows.Forms.Label();
+            this.PnlIndExpedientes = new System.Windows.Forms.Panel();
+            this.LblIndExpedientesTitulo = new System.Windows.Forms.Label();
+            this.LblIndExpedientesValor = new System.Windows.Forms.Label();
+            this.LblIndExpedientesDetalle = new System.Windows.Forms.Label();
             this.LblBienvenidaSub = new System.Windows.Forms.Label();
             this.LblBienvenidaTitulo = new System.Windows.Forms.Label();
             this.PnlSuperior = new System.Windows.Forms.Panel();
@@ -66,6 +91,7 @@
             this.PicLogoLateral = new System.Windows.Forms.PictureBox();
             this.PnlContenedor.SuspendLayout();
             this.PnlInicio.SuspendLayout();
+            this.TlpIndicadores.SuspendLayout();
             this.PnlCentroInicio.SuspendLayout();
             this.PnlTarjetaNomina.SuspendLayout();
             this.PnlSuperior.SuspendLayout();
@@ -99,15 +125,270 @@
             // PnlCentroInicio
             // 
             this.PnlCentroInicio.Anchor = System.Windows.Forms.AnchorStyles.None;
+            this.PnlCentroInicio.Controls.Add(this.TlpIndicadores);
             this.PnlCentroInicio.Controls.Add(this.PnlTarjetaNomina);
             this.PnlCentroInicio.Controls.Add(this.BtnAccesoRapidoRecibos);
             this.PnlCentroInicio.Controls.Add(this.BtnAccesoRapidoEmpleados);
             this.PnlCentroInicio.Controls.Add(this.LblBienvenidaSub);
             this.PnlCentroInicio.Controls.Add(this.LblBienvenidaTitulo);
-            this.PnlCentroInicio.Location = new System.Drawing.Point(190, 148);
+            this.PnlCentroInicio.Location = new System.Drawing.Point(190, 38);
             this.PnlCentroInicio.Name = "PnlCentroInicio";
-            this.PnlCentroInicio.Size = new System.Drawing.Size(640, 380);
+            this.PnlCentroInicio.Size = new System.Drawing.Size(640, 620);
             this.PnlCentroInicio.TabIndex = 0;
+            // 
+            // TlpIndicadores
+            // 
+            this.TlpIndicadores.ColumnCount = 3;
+            this.TlpIndicadores.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 33.33333F));
+            this.TlpIndicadores.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 33.33333F));
+            this.TlpIndicadores.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 33.33333F));
+            this.TlpIndicadores.Controls.Add(this.PnlIndEmpleados, 0, 0);
+            this.TlpIndicadores.Controls.Add(this.PnlIndPeriodos, 1, 0);
+            this.TlpIndicadores.Controls.Add(this.PnlIndNeto, 2, 0);
+            this.TlpIndicadores.Controls.Add(this.PnlIndCfdi, 0, 1);
+            this.TlpIndicadores.Controls.Add(this.PnlIndCsd, 1, 1);
+            this.TlpIndicadores.Controls.Add(this.PnlIndExpedientes, 2, 1);
+            this.TlpIndicadores.Location = new System.Drawing.Point(14, 340);
+            this.TlpIndicadores.Name = "TlpIndicadores";
+            this.TlpIndicadores.RowCount = 2;
+            this.TlpIndicadores.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 50F));
+            this.TlpIndicadores.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 50F));
+            this.TlpIndicadores.Size = new System.Drawing.Size(612, 260);
+            this.TlpIndicadores.TabIndex = 5;
+            // 
+            // PnlIndEmpleados
+            // 
+            this.PnlIndEmpleados.BackColor = System.Drawing.Color.White;
+            this.PnlIndEmpleados.Controls.Add(this.LblIndEmpleadosDetalle);
+            this.PnlIndEmpleados.Controls.Add(this.LblIndEmpleadosValor);
+            this.PnlIndEmpleados.Controls.Add(this.LblIndEmpleadosTitulo);
+            this.PnlIndEmpleados.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.PnlIndEmpleados.Margin = new System.Windows.Forms.Padding(6);
+            this.PnlIndEmpleados.Name = "PnlIndEmpleados";
+            this.PnlIndEmpleados.Padding = new System.Windows.Forms.Padding(12, 10, 12, 8);
+            this.PnlIndEmpleados.TabIndex = 0;
+            // 
+            // LblIndEmpleadosTitulo
+            // 
+            this.LblIndEmpleadosTitulo.Dock = System.Windows.Forms.DockStyle.Top;
+            this.LblIndEmpleadosTitulo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
+            this.LblIndEmpleadosTitulo.Name = "LblIndEmpleadosTitulo";
+            this.LblIndEmpleadosTitulo.Size = new System.Drawing.Size(176, 20);
+            this.LblIndEmpleadosTitulo.TabIndex = 0;
+            this.LblIndEmpleadosTitulo.Text = "Empleados activos";
+            // 
+            // LblIndEmpleadosValor
+            // 
+            this.LblIndEmpleadosValor.Dock = System.Windows.Forms.DockStyle.Top;
+            this.LblIndEmpleadosValor.Font = new System.Drawing.Font("Segoe UI", 17F, System.Drawing.FontStyle.Bold);
+            this.LblIndEmpleadosValor.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(44)))), ((int)(((byte)(89)))));
+            this.LblIndEmpleadosValor.Name = "LblIndEmpleadosValor";
+            this.LblIndEmpleadosValor.Size = new System.Drawing.Size(176, 36);
+            this.LblIndEmpleadosValor.TabIndex = 1;
+            this.LblIndEmpleadosValor.Text = "—";
+            // 
+            // LblIndEmpleadosDetalle
+            // 
+            this.LblIndEmpleadosDetalle.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.LblIndEmpleadosDetalle.Font = new System.Drawing.Font("Segoe UI", 8.25F);
+            this.LblIndEmpleadosDetalle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
+            this.LblIndEmpleadosDetalle.Name = "LblIndEmpleadosDetalle";
+            this.LblIndEmpleadosDetalle.TabIndex = 2;
+            // 
+            // PnlIndPeriodos
+            // 
+            this.PnlIndPeriodos.BackColor = System.Drawing.Color.White;
+            this.PnlIndPeriodos.Controls.Add(this.LblIndPeriodosDetalle);
+            this.PnlIndPeriodos.Controls.Add(this.LblIndPeriodosValor);
+            this.PnlIndPeriodos.Controls.Add(this.LblIndPeriodosTitulo);
+            this.PnlIndPeriodos.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.PnlIndPeriodos.Margin = new System.Windows.Forms.Padding(6);
+            this.PnlIndPeriodos.Name = "PnlIndPeriodos";
+            this.PnlIndPeriodos.Padding = new System.Windows.Forms.Padding(12, 10, 12, 8);
+            this.PnlIndPeriodos.TabIndex = 1;
+            // 
+            // LblIndPeriodosTitulo
+            // 
+            this.LblIndPeriodosTitulo.Dock = System.Windows.Forms.DockStyle.Top;
+            this.LblIndPeriodosTitulo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
+            this.LblIndPeriodosTitulo.Name = "LblIndPeriodosTitulo";
+            this.LblIndPeriodosTitulo.Size = new System.Drawing.Size(176, 20);
+            this.LblIndPeriodosTitulo.TabIndex = 0;
+            this.LblIndPeriodosTitulo.Text = "Periodos pendientes de cierre";
+            // 
+            // LblIndPeriodosValor
+            // 
+            this.LblIndPeriodosValor.Dock = System.Windows.Forms.DockStyle.Top;
+            this.LblIndPeriodosValor.Font = new System.Drawing.Font("Segoe UI", 17F, System.Drawing.FontStyle.Bold);
+            this.LblIndPeriodosValor.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(44)))), ((int)(((byte)(89)))));
+            this.LblIndPeriodosValor.Name = "LblIndPeriodosValor";
+            this.LblIndPeriodosValor.Size = new System.Drawing.Size(176, 36);
+            this.LblIndPeriodosValor.TabIndex = 1;
+            this.LblIndPeriodosValor.Text = "—";
+            // 
+            // LblIndPeriodosDetalle
+            // 
+            this.LblIndPeriodosDetalle.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.LblIndPeriodosDetalle.Font = new System.Drawing.Font("Segoe UI", 8.25F);
+            this.LblIndPeriodosDetalle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
+            this.LblIndPeriodosDetalle.Name = "LblIndPeriodosDetalle";
+            this.LblIndPeriodosDetalle.TabIndex = 2;
+            // 
+            // PnlIndNeto
+            // 
+            this.PnlIndNeto.BackColor = System.Drawing.Color.White;
+            this.PnlIndNeto.Controls.Add(this.LblIndNetoDetalle);
+            this.PnlIndNeto.Controls.Add(this.LblIndNetoValor);
+            this.PnlIndNeto.Controls.Add(this.LblIndNetoTitulo);
+            this.PnlIndNeto.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.PnlIndNeto.Margin = new System.Windows.Forms.Padding(6);
+            this.PnlIndNeto.Name = "PnlIndNeto";
+            this.PnlIndNeto.Padding = new System.Windows.Forms.Padding(12, 10, 12, 8);
+            this.PnlIndNeto.TabIndex = 2;
+            // 
+            // LblIndNetoTitulo
+            // 
+            this.LblIndNetoTitulo.Dock = System.Windows.Forms.DockStyle.Top;
+            this.LblIndNetoTitulo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
+            this.LblIndNetoTitulo.Name = "LblIndNetoTitulo";
+            this.LblIndNetoTitulo.Size = new System.Drawing.Size(176, 20);
+            this.LblIndNetoTitulo.TabIndex = 0;
+            this.LblIndNetoTitulo.Text = "Neto del último periodo cerrado";
+            // 
+            // LblIndNetoValor
+            // 
+            this.LblIndNetoValor.Dock = System.Windows.Forms.DockStyle.Top;
+            this.LblIndNetoValor.Font = new System.Drawing.Font("Segoe UI", 17F, System.Drawing.FontStyle.Bold);
+            this.LblIndNetoValor.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(44)))), ((int)(((byte)(89)))));
+            this.LblIndNetoValor.Name = "LblIndNetoValor";
+            this.LblIndNetoValor.Size = new System.Drawing.Size(176, 36);
+            this.LblIndNetoValor.TabIndex = 1;
+            this.LblIndNetoValor.Text = "—";
+            // 
+            // LblIndNetoDetalle
+            // 
+            this.LblIndNetoDetalle.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.LblIndNetoDetalle.Font = new System.Drawing.Font("Segoe UI", 8.25F);
+            this.LblIndNetoDetalle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
+            this.LblIndNetoDetalle.Name = "LblIndNetoDetalle";
+            this.LblIndNetoDetalle.TabIndex = 2;
+            // 
+            // PnlIndCfdi
+            // 
+            this.PnlIndCfdi.BackColor = System.Drawing.Color.White;
+            this.PnlIndCfdi.Controls.Add(this.LblIndCfdiDetalle);
+            this.PnlIndCfdi.Controls.Add(this.LblIndCfdiValor);
+            this.PnlIndCfdi.Controls.Add(this.LblIndCfdiTitulo);
+            this.PnlIndCfdi.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.PnlIndCfdi.Margin = new System.Windows.Forms.Padding(6);
+            this.PnlIndCfdi.Name = "PnlIndCfdi";
+            this.PnlIndCfdi.Padding = new System.Windows.Forms.Padding(12, 10, 12, 8);
+            this.PnlIndCfdi.TabIndex = 3;
+            // 
+            // LblIndCfdiTitulo
+            // 
+            this.LblIndCfdiTitulo.Dock = System.Windows.Forms.DockStyle.Top;
+            this.LblIndCfdiTitulo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
+            this.LblIndCfdiTitulo.Name = "LblIndCfdiTitulo";
+            this.LblIndCfdiTitulo.Size = new System.Drawing.Size(176, 20);
+            this.LblIndCfdiTitulo.TabIndex = 0;
+            this.LblIndCfdiTitulo.Text = "CFDI pendientes de timbrar";
+            // 
+            // LblIndCfdiValor
+            // 
+            this.LblIndCfdiValor.Dock = System.Windows.Forms.DockStyle.Top;
+            this.LblIndCfdiValor.Font = new System.Drawing.Font("Segoe UI", 17F, System.Drawing.FontStyle.Bold);
+            this.LblIndCfdiValor.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(44)))), ((int)(((byte)(89)))));
+            this.LblIndCfdiValor.Name = "LblIndCfdiValor";
+            this.LblIndCfdiValor.Size = new System.Drawing.Size(176, 36);
+            this.LblIndCfdiValor.TabIndex = 1;
+            this.LblIndCfdiValor.Text = "—";
+            // 
+            // LblIndCfdiDetalle
+            // 
+            this.LblIndCfdiDetalle.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.LblIndCfdiDetalle.Font = new System.Drawing.Font("Segoe UI", 8.25F);
+            this.LblIndCfdiDetalle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
+            this.LblIndCfdiDetalle.Name = "LblIndCfdiDetalle";
+            this.LblIndCfdiDetalle.TabIndex = 2;
+            // 
+            // PnlIndCsd
+            // 
+            this.PnlIndCsd.BackColor = System.Drawing.Color.White;
+            this.PnlIndCsd.Controls.Add(this.LblIndCsdDetalle);
+            this.PnlIndCsd.Controls.Add(this.LblIndCsdValor);
+            this.PnlIndCsd.Controls.Add(this.LblIndCsdTitulo);
+            this.PnlIndCsd.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.PnlIndCsd.Margin = new System.Windows.Forms.Padding(6);
+            this.PnlIndCsd.Name = "PnlIndCsd";
+            this.PnlIndCsd.Padding = new System.Windows.Forms.Padding(12, 10, 12, 8);
+            this.PnlIndCsd.TabIndex = 4;
+            // 
+            // LblIndCsdTitulo
+            // 
+            this.LblIndCsdTitulo.Dock = System.Windows.Forms.DockStyle.Top;
+            this.LblIndCsdTitulo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
+            this.LblIndCsdTitulo.Name = "LblIndCsdTitulo";
+            this.LblIndCsdTitulo.Size = new System.Drawing.Size(176, 20);
+            this.LblIndCsdTitulo.TabIndex = 0;
+            this.LblIndCsdTitulo.Text = "Vigencia del CSD";
+            // 
+            // LblIndCsdValor
+            // 
+            this.LblIndCsdValor.Dock = System.Windows.Forms.DockStyle.Top;
+            this.LblIndCsdValor.Font = new System.Drawing.Font("Segoe UI", 17F, System.Drawing.FontStyle.Bold);
+            this.LblIndCsdValor.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(44)))), ((int)(((byte)(89)))));
+            this.LblIndCsdValor.Name = "LblIndCsdValor";
+            this.LblIndCsdValor.Size = new System.Drawing.Size(176, 36);
+            this.LblIndCsdValor.TabIndex = 1;
+            this.LblIndCsdValor.Text = "—";
+            // 
+            // LblIndCsdDetalle
+            // 
+            this.LblIndCsdDetalle.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.LblIndCsdDetalle.Font = new System.Drawing.Font("Segoe UI", 8.25F);
+            this.LblIndCsdDetalle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
+            this.LblIndCsdDetalle.Name = "LblIndCsdDetalle";
+            this.LblIndCsdDetalle.TabIndex = 2;
+            // 
+            // PnlIndExpedientes
+            // 
+            this.PnlIndExpedientes.BackColor = System.Drawing.Color.White;
+            this.PnlIndExpedientes.Controls.Add(this.LblIndExpedientesDetalle);
+            this.PnlIndExpedientes.Controls.Add(this.LblIndExpedientesValor);
+            this.PnlIndExpedientes.Controls.Add(this.LblIndExpedientesTitulo);
+            this.PnlIndExpedientes.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.PnlIndExpedientes.Margin = new System.Windows.Forms.Padding(6);
+            this.PnlIndExpedientes.Name = "PnlIndExpedientes";
+            this.PnlIndExpedientes.Padding = new System.Windows.Forms.Padding(12, 10, 12, 8);
+            this.PnlIndExpedientes.TabIndex = 5;
+            // 
+            // LblIndExpedientesTitulo
+            // 
+            this.LblIndExpedientesTitulo.Dock = System.Windows.Forms.DockStyle.Top;
+            this.LblIndExpedientesTitulo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
+            this.LblIndExpedientesTitulo.Name = "LblIndExpedientesTitulo";
+            this.LblIndExpedientesTitulo.Size = new System.Drawing.Size(176, 20);
+            this.LblIndExpedientesTitulo.TabIndex = 0;
+            this.LblIndExpedientesTitulo.Text = "Expedientes incompletos";
+            // 
+            // LblIndExpedientesValor
+            // 
+            this.LblIndExpedientesValor.Dock = System.Windows.Forms.DockStyle.Top;
+            this.LblIndExpedientesValor.Font = new System.Drawing.Font("Segoe UI", 17F, System.Drawing.FontStyle.Bold);
+            this.LblIndExpedientesValor.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(44)))), ((int)(((byte)(89)))));
+            this.LblIndExpedientesValor.Name = "LblIndExpedientesValor";
+            this.LblIndExpedientesValor.Size = new System.Drawing.Size(176, 36);
+            this.LblIndExpedientesValor.TabIndex = 1;
+            this.LblIndExpedientesValor.Text = "—";
+            // 
+            // LblIndExpedientesDetalle
+            // 
+            this.LblIndExpedientesDetalle.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.LblIndExpedientesDetalle.Font = new System.Drawing.Font("Segoe UI", 8.25F);
+            this.LblIndExpedientesDetalle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
+            this.LblIndExpedientesDetalle.Name = "LblIndExpedientesDetalle";
+            this.LblIndExpedientesDetalle.TabIndex = 2;
             // 
             // PnlTarjetaNomina
             // 
@@ -803,6 +1084,7 @@
             this.Load += new System.EventHandler(this.FrmPrincipal_Load);
             this.Shown += new System.EventHandler(this.FrmPrincipal_Shown);
             this.PnlContenedor.ResumeLayout(false);
+            this.TlpIndicadores.ResumeLayout(false);
             this.PnlInicio.ResumeLayout(false);
             this.PnlCentroInicio.ResumeLayout(false);
             this.PnlCentroInicio.PerformLayout();
@@ -867,6 +1149,31 @@
         private System.Windows.Forms.Label LblSloganEjecutivo;
         private System.Windows.Forms.Panel PnlLogo;
         private System.Windows.Forms.PictureBox PicLogoLateral;
+        private System.Windows.Forms.TableLayoutPanel TlpIndicadores;
+        private System.Windows.Forms.Panel PnlIndEmpleados;
+        private System.Windows.Forms.Label LblIndEmpleadosTitulo;
+        private System.Windows.Forms.Label LblIndEmpleadosValor;
+        private System.Windows.Forms.Label LblIndEmpleadosDetalle;
+        private System.Windows.Forms.Panel PnlIndPeriodos;
+        private System.Windows.Forms.Label LblIndPeriodosTitulo;
+        private System.Windows.Forms.Label LblIndPeriodosValor;
+        private System.Windows.Forms.Label LblIndPeriodosDetalle;
+        private System.Windows.Forms.Panel PnlIndNeto;
+        private System.Windows.Forms.Label LblIndNetoTitulo;
+        private System.Windows.Forms.Label LblIndNetoValor;
+        private System.Windows.Forms.Label LblIndNetoDetalle;
+        private System.Windows.Forms.Panel PnlIndCfdi;
+        private System.Windows.Forms.Label LblIndCfdiTitulo;
+        private System.Windows.Forms.Label LblIndCfdiValor;
+        private System.Windows.Forms.Label LblIndCfdiDetalle;
+        private System.Windows.Forms.Panel PnlIndCsd;
+        private System.Windows.Forms.Label LblIndCsdTitulo;
+        private System.Windows.Forms.Label LblIndCsdValor;
+        private System.Windows.Forms.Label LblIndCsdDetalle;
+        private System.Windows.Forms.Panel PnlIndExpedientes;
+        private System.Windows.Forms.Label LblIndExpedientesTitulo;
+        private System.Windows.Forms.Label LblIndExpedientesValor;
+        private System.Windows.Forms.Label LblIndExpedientesDetalle;
     }
 }
 
