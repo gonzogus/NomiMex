@@ -23,8 +23,17 @@ namespace NomiMex.Presentacion.Formularios
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FrmDocRecibos));
             this.pnlLineaEncabezado = new System.Windows.Forms.Panel();
             this.dgvRecibos = new System.Windows.Forms.DataGridView();
+            this.colNumeroEmpleado = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colNombreEmpleado = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colPercepciones = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colDeducciones = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colNeto = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colEstado = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.pnlDetalle = new System.Windows.Forms.Panel();
             this.dgvDetalle = new System.Windows.Forms.DataGridView();
+            this.colTipoConcepto = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colConcepto = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colImporte = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.lblDatosRecibo = new System.Windows.Forms.Label();
             this.lblDetalleTitulo = new System.Windows.Forms.Label();
             this.pnlFiltros = new System.Windows.Forms.Panel();
@@ -54,7 +63,15 @@ namespace NomiMex.Presentacion.Formularios
             // 
             // dgvRecibos
             // 
+            this.dgvRecibos.AutoGenerateColumns = false;
             this.dgvRecibos.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.dgvRecibos.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
+            this.colNumeroEmpleado,
+            this.colNombreEmpleado,
+            this.colPercepciones,
+            this.colDeducciones,
+            this.colNeto,
+            this.colEstado});
             dataGridViewCellStyle1.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
             dataGridViewCellStyle1.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
             dataGridViewCellStyle2.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
@@ -92,7 +109,62 @@ namespace NomiMex.Presentacion.Formularios
             this.dgvRecibos.ColumnHeadersDefaultCellStyle.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.dgvRecibos.ColumnHeadersDefaultCellStyle.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(44)))), ((int)(((byte)(89)))));
             this.dgvRecibos.ColumnHeadersDefaultCellStyle.SelectionForeColor = System.Drawing.Color.White;
+            this.dgvRecibos.ColumnHeadersDefaultCellStyle.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
             this.dgvRecibos.AlternatingRowsDefaultCellStyle.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(244)))), ((int)(((byte)(246)))), ((int)(((byte)(249)))));
+            //
+            // colNumeroEmpleado
+            //
+            this.colNumeroEmpleado.DataPropertyName = "NumeroEmpleado";
+            this.colNumeroEmpleado.HeaderText = "Núm.";
+            this.colNumeroEmpleado.MinimumWidth = 65;
+            this.colNumeroEmpleado.FillWeight = 65F;
+            this.colNumeroEmpleado.Name = "colNumeroEmpleado";
+            //
+            // colNombreEmpleado
+            //
+            this.colNombreEmpleado.DataPropertyName = "NombreEmpleado";
+            this.colNombreEmpleado.HeaderText = "Empleado";
+            this.colNombreEmpleado.MinimumWidth = 180;
+            this.colNombreEmpleado.FillWeight = 220F;
+            this.colNombreEmpleado.Name = "colNombreEmpleado";
+            //
+            // colPercepciones
+            //
+            this.colPercepciones.DataPropertyName = "TotalPercepciones";
+            this.colPercepciones.DefaultCellStyle.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleRight;
+            this.colPercepciones.DefaultCellStyle.Format = "C2";
+            this.colPercepciones.HeaderText = "Percepciones";
+            this.colPercepciones.MinimumWidth = 120;
+            this.colPercepciones.FillWeight = 120F;
+            this.colPercepciones.Name = "colPercepciones";
+            //
+            // colDeducciones
+            //
+            this.colDeducciones.DataPropertyName = "TotalDeducciones";
+            this.colDeducciones.DefaultCellStyle.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleRight;
+            this.colDeducciones.DefaultCellStyle.Format = "C2";
+            this.colDeducciones.HeaderText = "Deducciones";
+            this.colDeducciones.MinimumWidth = 120;
+            this.colDeducciones.FillWeight = 120F;
+            this.colDeducciones.Name = "colDeducciones";
+            //
+            // colNeto
+            //
+            this.colNeto.DataPropertyName = "NetoPagar";
+            this.colNeto.DefaultCellStyle.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleRight;
+            this.colNeto.DefaultCellStyle.Format = "C2";
+            this.colNeto.HeaderText = "Neto";
+            this.colNeto.MinimumWidth = 110;
+            this.colNeto.FillWeight = 110F;
+            this.colNeto.Name = "colNeto";
+            //
+            // colEstado
+            //
+            this.colEstado.DataPropertyName = "Estatus";
+            this.colEstado.HeaderText = "Estado";
+            this.colEstado.MinimumWidth = 115;
+            this.colEstado.FillWeight = 115F;
+            this.colEstado.Name = "colEstado";
             // 
             // pnlDetalle
             // 
@@ -109,7 +181,12 @@ namespace NomiMex.Presentacion.Formularios
             // 
             // dgvDetalle
             // 
+            this.dgvDetalle.AutoGenerateColumns = false;
             this.dgvDetalle.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.dgvDetalle.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
+            this.colTipoConcepto,
+            this.colConcepto,
+            this.colImporte});
             dataGridViewCellStyle1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(44)))), ((int)(((byte)(89)))));
             dataGridViewCellStyle1.ForeColor = System.Drawing.Color.White;
             dataGridViewCellStyle1.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
@@ -146,6 +223,32 @@ namespace NomiMex.Presentacion.Formularios
             this.dgvDetalle.AllowUserToDeleteRows = false;
             this.dgvDetalle.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.dgvDetalle.AlternatingRowsDefaultCellStyle.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(244)))), ((int)(((byte)(246)))), ((int)(((byte)(249)))));
+            //
+            // colTipoConcepto
+            //
+            this.colTipoConcepto.DataPropertyName = "TipoConceptoTexto";
+            this.colTipoConcepto.HeaderText = "Tipo";
+            this.colTipoConcepto.MinimumWidth = 100;
+            this.colTipoConcepto.FillWeight = 100F;
+            this.colTipoConcepto.Name = "colTipoConcepto";
+            //
+            // colConcepto
+            //
+            this.colConcepto.DataPropertyName = "Descripcion";
+            this.colConcepto.HeaderText = "Concepto";
+            this.colConcepto.MinimumWidth = 160;
+            this.colConcepto.FillWeight = 200F;
+            this.colConcepto.Name = "colConcepto";
+            //
+            // colImporte
+            //
+            this.colImporte.DataPropertyName = "ImporteTotal";
+            this.colImporte.DefaultCellStyle.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleRight;
+            this.colImporte.DefaultCellStyle.Format = "C2";
+            this.colImporte.HeaderText = "Importe";
+            this.colImporte.MinimumWidth = 110;
+            this.colImporte.FillWeight = 110F;
+            this.colImporte.Name = "colImporte";
             // 
             // lblDatosRecibo
             // 
@@ -399,8 +502,17 @@ namespace NomiMex.Presentacion.Formularios
         #endregion
 
         private System.Windows.Forms.DataGridView dgvRecibos;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colNumeroEmpleado;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colNombreEmpleado;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colPercepciones;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colDeducciones;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colNeto;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colEstado;
         private System.Windows.Forms.Panel pnlDetalle;
         private System.Windows.Forms.DataGridView dgvDetalle;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colTipoConcepto;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colConcepto;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colImporte;
         private System.Windows.Forms.Label lblDatosRecibo;
         private System.Windows.Forms.Label lblDetalleTitulo;
         private System.Windows.Forms.Panel pnlFiltros;

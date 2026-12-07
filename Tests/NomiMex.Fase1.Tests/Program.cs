@@ -58,6 +58,7 @@ namespace NomiMex.Fase1.Tests
             Probar("Vista previa de cambios del catálogo SAT", VistaPreviaCatalogoSat);
             Probar("Rejillas y enlace de periodicidades", RejillasEmpresa);
             Probar("Rejillas de empleados y nómina", RejillasEmpleadosNomina);
+            Probar("Consulta de recibos con columnas relevantes y legibles", RejillasConsultaRecibos);
             Probar("Conservación del turno al editar empleado", TurnoEmpleado);
             Probar("Cuenta bancaria y empresa del empleado", CuentaYEmpresaEmpleado);
             Probar("Permisos y avisos en procesos del empleado", ProcesosEmpleado);
@@ -822,6 +823,60 @@ namespace NomiMex.Fase1.Tests
                 }
             }
             finally { cadena.SetValue(null, anterior); }
+        }
+
+        private static void RejillasConsultaRecibos()
+        {
+            using (var formulario = new FrmDocRecibos())
+            {
+                var recibos = (DataGridView)formulario.Controls.Find("dgvRecibos", true).Single();
+                var detalle = (DataGridView)formulario.Controls.Find("dgvDetalle", true).Single();
+                if (recibos.AutoGenerateColumns || detalle.AutoGenerateColumns ||
+                    !recibos.Columns.Cast<DataGridViewColumn>().Select(c => c.DataPropertyName)
+                        .SequenceEqual(new[] { "NumeroEmpleado", "NombreEmpleado", "TotalPercepciones",
+                            "TotalDeducciones", "NetoPagar", "Estatus" }) ||
+                    !detalle.Columns.Cast<DataGridViewColumn>().Select(c => c.DataPropertyName)
+                        .SequenceEqual(new[] { "TipoConceptoTexto", "Descripcion", "ImporteTotal" }))
+                    throw new Exception("La consulta expone columnas internas o duplicadas en lugar del resumen del recibo.");
+
+                foreach (int ancho in new[] { 1050, 850 })
+                {
+                    formulario.ClientSize = new System.Drawing.Size(ancho, 704);
+                    formulario.PerformLayout();
+                    foreach (var grid in new[] { recibos, detalle })
+                    {
+                        grid.PerformLayout();
+                        foreach (DataGridViewColumn columna in grid.Columns)
+                        {
+                            int anchoEncabezado = TextRenderer.MeasureText(columna.HeaderText,
+                                grid.ColumnHeadersDefaultCellStyle.Font).Width + 24;
+                            if (columna.Width < anchoEncabezado || columna.MinimumWidth < anchoEncabezado ||
+                                grid.ScrollBars != ScrollBars.Both)
+                                throw new Exception("Un encabezado se comprime en la consulta: " + columna.HeaderText);
+                            if (columna.ValueType == typeof(decimal) ||
+                                columna.DataPropertyName.StartsWith("Total") ||
+                                columna.DataPropertyName == "NetoPagar" || columna.DataPropertyName == "ImporteTotal")
+                            {
+                                if (columna.DefaultCellStyle.Format != "C2" ||
+                                    columna.DefaultCellStyle.Alignment != DataGridViewContentAlignment.MiddleRight)
+                                    throw new Exception("Un importe perdió su formato monetario en la consulta.");
+                            }
+                        }
+                    }
+                }
+
+                detalle.BindingContext = new BindingContext();
+                detalle.DataSource = new List<DocReciboDetalle>
+                {
+                    new DocReciboDetalle { TipoConcepto = "P", Descripcion = "Sueldo",
+                        ImporteGravado = 800m, ImporteExento = 200m }
+                };
+                if (detalle.Columns.Count != 3 || detalle.Rows.Count != 1 ||
+                    Convert.ToString(detalle.Rows[0].Cells["colTipoConcepto"].Value) != "Percepción" ||
+                    Convert.ToString(detalle.Rows[0].Cells["colConcepto"].Value) != "Sueldo" ||
+                    Convert.ToDecimal(detalle.Rows[0].Cells["colImporte"].Value) != 1000m)
+                    throw new Exception("El detalle no enlaza el tipo, concepto e importe del recibo.");
+            }
         }
 
         private static void RejillasVacaciones()
