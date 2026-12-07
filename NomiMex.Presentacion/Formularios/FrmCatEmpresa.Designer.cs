@@ -34,6 +34,8 @@ namespace NomiMex.Presentacion.Formularios
             this.btnPolitica = new System.Windows.Forms.Button();
             this.splMain = new System.Windows.Forms.SplitContainer();
             this.dgvEmpresas = new System.Windows.Forms.DataGridView();
+            this.colEmpresaRfc = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colEmpresaRazonSocial = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.tabDatos = new System.Windows.Forms.TabControl();
             this.tabGenerales = new System.Windows.Forms.TabPage();
             this.lblRazonSocial = new System.Windows.Forms.Label();
@@ -80,6 +82,15 @@ namespace NomiMex.Presentacion.Formularios
             this.txtNumInt = new System.Windows.Forms.TextBox();
             this.tabNomina = new System.Windows.Forms.TabPage();
             this.dgvPeriodicidades = new System.Windows.Forms.DataGridView();
+            this.colPeriodicidadSat = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colPeriodicidadDescripcion = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colSeptimoDia = new System.Windows.Forms.DataGridViewCheckBoxColumn();
+            this.colDiaInicio = new System.Windows.Forms.DataGridViewComboBoxColumn();
+            this.colDiaFin = new System.Windows.Forms.DataGridViewComboBoxColumn();
+            this.colDiaPago = new System.Windows.Forms.DataGridViewComboBoxColumn();
+            this.colDiaDescanso = new System.Windows.Forms.DataGridViewComboBoxColumn();
+            this.colTrabajaDomingo = new System.Windows.Forms.DataGridViewCheckBoxColumn();
+            this.colPrimaDominical = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.pnlPeriodicidad = new System.Windows.Forms.Panel();
             this.lblPeriodicidad = new System.Windows.Forms.Label();
             this.cmbPeriodicidadAgregar = new System.Windows.Forms.ComboBox();
@@ -352,6 +363,18 @@ namespace NomiMex.Presentacion.Formularios
             this.dgvEmpresas.DefaultCellStyle.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(43)))), ((int)(((byte)(108)))), ((int)(((byte)(176)))));
             this.dgvEmpresas.DefaultCellStyle.SelectionForeColor = System.Drawing.Color.White;
             this.dgvEmpresas.AlternatingRowsDefaultCellStyle.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(244)))), ((int)(((byte)(246)))), ((int)(((byte)(249)))));
+            this.dgvEmpresas.AutoGenerateColumns = false;
+            this.dgvEmpresas.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
+            this.colEmpresaRfc,
+            this.colEmpresaRazonSocial});
+            this.colEmpresaRfc.DataPropertyName = "RFC";
+            this.colEmpresaRfc.FillWeight = 35F;
+            this.colEmpresaRfc.HeaderText = "RFC";
+            this.colEmpresaRfc.Name = "colEmpresaRfc";
+            this.colEmpresaRazonSocial.DataPropertyName = "RazonSocial";
+            this.colEmpresaRazonSocial.FillWeight = 65F;
+            this.colEmpresaRazonSocial.HeaderText = "Razón Social";
+            this.colEmpresaRazonSocial.Name = "colEmpresaRazonSocial";
             // 
             // tabDatos
             // 
@@ -870,6 +893,68 @@ namespace NomiMex.Presentacion.Formularios
             this.dgvPeriodicidades.DefaultCellStyle.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(43)))), ((int)(((byte)(108)))), ((int)(((byte)(176)))));
             this.dgvPeriodicidades.DefaultCellStyle.SelectionForeColor = System.Drawing.Color.White;
             this.dgvPeriodicidades.AlternatingRowsDefaultCellStyle.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(244)))), ((int)(((byte)(246)))), ((int)(((byte)(249)))));
+            this.dgvPeriodicidades.AutoGenerateColumns = false;
+            this.dgvPeriodicidades.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
+            this.colPeriodicidadSat,
+            this.colPeriodicidadDescripcion,
+            this.colSeptimoDia,
+            this.colDiaInicio,
+            this.colDiaFin,
+            this.colDiaPago,
+            this.colDiaDescanso,
+            this.colTrabajaDomingo,
+            this.colPrimaDominical});
+            this.colPeriodicidadSat.DataPropertyName = "ClavePeriodicidad";
+            this.colPeriodicidadSat.HeaderText = "SAT";
+            this.colPeriodicidadSat.Name = "colPeriodicidadSat";
+            this.colPeriodicidadSat.ReadOnly = true;
+            this.colPeriodicidadSat.Width = 45;
+            this.colPeriodicidadDescripcion.DataPropertyName = "Descripcion";
+            this.colPeriodicidadDescripcion.HeaderText = "Descripción";
+            this.colPeriodicidadDescripcion.Name = "colPeriodicidadDescripcion";
+            this.colPeriodicidadDescripcion.Width = 110;
+            this.colSeptimoDia.DataPropertyName = "CalculaSeptimoDia";
+            this.colSeptimoDia.HeaderText = "7° Día";
+            this.colSeptimoDia.Name = "colSeptimoDia";
+            this.colSeptimoDia.Width = 50;
+            this.colDiaInicio.DataPropertyName = "DiaInicio";
+            this.colDiaInicio.DisplayMember = "Nombre";
+            this.colDiaInicio.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.colDiaInicio.HeaderText = "Inicio";
+            this.colDiaInicio.Name = "colDiaInicio";
+            this.colDiaInicio.ValueMember = "Valor";
+            this.colDiaInicio.Width = 90;
+            this.colDiaFin.DataPropertyName = "DiaFin";
+            this.colDiaFin.DisplayMember = "Nombre";
+            this.colDiaFin.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.colDiaFin.HeaderText = "Corte";
+            this.colDiaFin.Name = "colDiaFin";
+            this.colDiaFin.ValueMember = "Valor";
+            this.colDiaFin.Width = 90;
+            this.colDiaPago.DataPropertyName = "DiaPago";
+            this.colDiaPago.DisplayMember = "Nombre";
+            this.colDiaPago.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.colDiaPago.HeaderText = "Pago";
+            this.colDiaPago.Name = "colDiaPago";
+            this.colDiaPago.ValueMember = "Valor";
+            this.colDiaPago.Width = 90;
+            this.colDiaDescanso.DataPropertyName = "DiaDescanso";
+            this.colDiaDescanso.DisplayMember = "Nombre";
+            this.colDiaDescanso.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.colDiaDescanso.HeaderText = "Descanso";
+            this.colDiaDescanso.Name = "colDiaDescanso";
+            this.colDiaDescanso.ValueMember = "Valor";
+            this.colDiaDescanso.Width = 90;
+            this.colTrabajaDomingo.DataPropertyName = "TrabajaDomingo";
+            this.colTrabajaDomingo.HeaderText = "Lab. Dom";
+            this.colTrabajaDomingo.Name = "colTrabajaDomingo";
+            this.colTrabajaDomingo.Width = 60;
+            this.colPrimaDominical.DataPropertyName = "PorcentajePrimaDominical";
+            this.colPrimaDominical.DefaultCellStyle.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleRight;
+            this.colPrimaDominical.DefaultCellStyle.Format = "N2";
+            this.colPrimaDominical.HeaderText = "% Prima Dom";
+            this.colPrimaDominical.Name = "colPrimaDominical";
+            this.colPrimaDominical.Width = 75;
             // 
             // pnlPeriodicidad
             // 
