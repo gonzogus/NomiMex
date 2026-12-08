@@ -162,14 +162,28 @@ namespace NomiMex.Negocio
         }
 
         /// <summary>Sueldo diario base y horas de la jornada (turno o tipo de jornada) del trabajador, para calcular conceptos.</summary>
-        public BaseCalculoEmpleado ObtenerBaseCalculo(int empleadoId)
+        public BaseCalculoEmpleado ObtenerBaseCalculo(int empleadoId, int? ejercicioId = null)
         {
             ExigirEmpleadoDeEmpresa(empleadoId);
             BaseCalculoEmpleado b = Ejecutar(() => _dal.ObtenerBaseCalculo(empleadoId));
             if (b == null) throw new ExcepcionNegocio("El trabajador no tiene datos de salario capturados.");
             b.HorasPredeterminadas = b.HorasJornada <= 0m;
-            if (b.HorasPredeterminadas) b.HorasJornada = HorasJornadaPredeterminada;
+            if (b.HorasPredeterminadas)
+                b.HorasJornada = ejercicioId.HasValue && ejercicioId.Value > 0 ? JornadaEstandar(ejercicioId.Value) : HorasJornadaPredeterminada;
             return b;
+        }
+
+        // Sin turno, las incidencias se valúan con la misma jornada que usa el recibo (JORNADA_DIARIA): la estándar del ejercicio
+        private decimal JornadaEstandar(int ejercicioId)
+        {
+            decimal jornada = Ejecutar(() => new PreNominaDAL().ObtenerJornadaDiariaEstandar(ejercicioId));
+            return jornada > 0m ? jornada : HorasJornadaPredeterminada;
+        }
+
+        private Func<CatConcepto, decimal, decimal, decimal, decimal> CalculoConJornadaEstandar(int ejercicioId)
+        {
+            decimal estandar = JornadaEstandar(ejercicioId);
+            return (c, cantidad, salario, horas) => CalcularImporte(c, cantidad, salario, horas > 0m ? horas : estandar);
         }
 
         public List<RelEmpleadoIncidencia> ListarAsignadas(int empleadoId)
@@ -183,7 +197,7 @@ namespace NomiMex.Negocio
             PeriodoResumen p = ObtenerPeriodoDeEmpresa(periodoId);
             if (!p.EstaAbierto) return;
             ControlAcceso.Exigir(ModuloSistema.Nomina, AccionSistema.Consultar);
-            Ejecutar(() => _dal.Inicializar(p.EmpresaId, periodoId, CalcularImporte));
+            Ejecutar(() => _dal.Inicializar(p.EmpresaId, periodoId, CalculoConJornadaEstandar(p.EjercicioId)));
         }
 
         /// <summary>Jornada legal diurna: horas con que se calcula el salario por hora si el trabajador no tiene turno ni jornada con horas.</summary>
@@ -325,13 +339,14 @@ namespace NomiMex.Negocio
             CatConcepto c = ExigirConceptoActivo(conceptoId);
             string obs = Validador.Opcional(observaciones, "Observaciones", 250);
             Inicializar(periodoId);
+            Func<CatConcepto, decimal, decimal, decimal, decimal> calcular = CalculoConJornadaEstandar(p.EjercicioId);
             var i = new ProcIncidenciaConcepto
             {
                 IdPeriodo = periodoId,
                 IdEmpleado = empleadoId,
                 IdConceptoSAT = conceptoId,
                 CantidadOValor = cantidad,
-                ImporteCalculado = CalcularImporte(c, cantidad, empleado.SalarioDiario, empleado.HorasJornada),
+                ImporteCalculado = calcular(c, cantidad, empleado.SalarioDiario, empleado.HorasJornada),
                 Observaciones = obs,
                 EsPermanente = permanente
             };
@@ -344,7 +359,7 @@ namespace NomiMex.Negocio
                 Observaciones = obs,
                 Activo = true
             } : null;
-            Ejecutar(() => _dal.Registrar(p.EmpresaId, i, asignada, CalcularImporte));
+            Ejecutar(() => _dal.Registrar(p.EmpresaId, i, asignada, calcular));
         }
 
         public void Quitar(int periodoId, int empleadoId, int incidenciaId, bool tambienPermanente)

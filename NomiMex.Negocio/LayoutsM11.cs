@@ -22,8 +22,10 @@ namespace NomiMex.Negocio
             sb.AppendLine("CLABE,BANCO,BENEFICIARIO,RFC,IMPORTE,REFERENCIA,CONCEPTO");
             foreach (DispersionRenglon r in renglones)
             {
-                if (r.CLABE == null || r.CLABE.Length != 18 || !r.CLABE.All(char.IsDigit))
+                if (!Validador.EsCLABEValida(r.CLABE))
                     throw new ExcepcionNegocio("La CLABE del trabajador " + r.NumeroEmpleado + " no es válida.");
+                if (r.NetoPagar <= 0m)
+                    throw new ExcepcionNegocio("El neto a pagar del trabajador " + r.NumeroEmpleado + " debe ser mayor que cero.");
                 sb.AppendLine(string.Join(",",
                     r.CLABE,
                     r.BancoClave ?? r.CLABE.Substring(0, 3),

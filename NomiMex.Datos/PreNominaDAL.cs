@@ -112,6 +112,21 @@ namespace NomiMex.Datos
             return p;
         }
 
+        /// <summary>Jornada diaria estándar del ejercicio (jornada semanal de ley / 6); 0 si el ejercicio no la define.</summary>
+        public decimal ObtenerJornadaDiariaEstandar(int ejercicioId)
+        {
+            return JornadaDiariaEstandar(null, null, ejercicioId);
+        }
+
+        private static decimal JornadaDiariaEstandar(SqlConnection cn, SqlTransaction tx, int ejercicioId)
+        {
+            object jornadaSemanal = Escalar(cn, tx, ConsultaJornadaEjercicio,
+                AccesoDatos.Parametro("@Ejercicio", ejercicioId));
+            if (jornadaSemanal == null || jornadaSemanal == System.DBNull.Value) return 0m;
+            decimal semanal = System.Convert.ToDecimal(jornadaSemanal);
+            return semanal > 0m ? System.Math.Round(semanal / 6m, 4, System.MidpointRounding.AwayFromZero) : 0m;
+        }
+
         private static void CargarValores(ParametrosCalculoNomina p, SqlConnection cn, SqlTransaction tx,
             int empresaId, int ejercicioId, DateTime fechaFin, DateTime fechaPago)
         {
@@ -167,13 +182,8 @@ namespace NomiMex.Datos
             p.SalarioMinimoGeneral = Fila.Obtener<decimal>(valores.Rows[0], "SMG");
 
             // Jornada diaria estándar del ejercicio = jornada semanal de ley / 6 (8 h en 2026 y 7.6667 h en 2027).
-            object jornadaSemanal = Escalar(cn, tx, ConsultaJornadaEjercicio,
-                AccesoDatos.Parametro("@Ejercicio", ejercicioId));
-            if (jornadaSemanal != null && jornadaSemanal != System.DBNull.Value)
-            {
-                decimal semanal = System.Convert.ToDecimal(jornadaSemanal);
-                if (semanal > 0m) p.JornadaDiariaEstandar = System.Math.Round(semanal / 6m, 4, System.MidpointRounding.AwayFromZero);
-            }
+            decimal jornadaEstandar = JornadaDiariaEstandar(cn, tx, ejercicioId);
+            if (jornadaEstandar > 0m) p.JornadaDiariaEstandar = jornadaEstandar;
 
             if (cn != null)
                 Consultar(cn, tx, ConsultaBloqueoPoliticas, AccesoDatos.Parametro("@Empresa", empresaId));

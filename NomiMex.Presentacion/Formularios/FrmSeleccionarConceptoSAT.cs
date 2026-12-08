@@ -92,7 +92,7 @@ namespace NomiMex.Presentacion.Formularios
         {
             bool percepcion = _tipoInicial == "P";
             _empleado = _preBll.ObtenerPreRecibo(_periodo.PeriodoId, _empleado.EmpleadoId, _empleado.Notas);
-            _base = _bll.ObtenerBaseCalculo(_empleado.EmpleadoId);
+            _base = _bll.ObtenerBaseCalculo(_empleado.EmpleadoId, _periodo.EjercicioId);
             lblTitulo.Text = percepcion ? "Agregar percepción" : "Agregar deducción";
             pnlEncabezado.BackColor = percepcion ? Color.FromArgb(226, 240, 217) : Color.FromArgb(252, 228, 214);
             Text = lblTitulo.Text;

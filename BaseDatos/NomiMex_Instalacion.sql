@@ -3522,7 +3522,7 @@ GO
 --     SUBSIDIO_ENTREGABLE(base_mensual), CUOTA_IMSS_OBRERA(sbc, días) y, en el ajuste anual, TARIFA_ISR_ANUAL(base_anual).
 --   - Cualquier parámetro activo de RelParametroCalculo se usa por su nombre: @TOPE_UMA_EXENCION_SEPARACION.
 --   - Datos que el sistema pone por trabajador y periodo (no pueden usarse como nombre de fórmula):
---       Periodo:     DIAS_PERIODO, DIAS_CALENDARIO_PERIODO, DESCANSOS, FESTIVOS_PERIODO, ES_ESPECIAL, ES_MENSUAL, ANIO_CALCULO, MES_CALCULO
+--       Periodo:     DIAS_PERIODO, DIAS_CALENDARIO_PERIODO, DIAS_ANTES_INGRESO, DESCANSOS, FESTIVOS_PERIODO, ES_ESPECIAL, ES_MENSUAL, ANIO_CALCULO, MES_CALCULO
 --       Trabajador:  SD, SDI, SBC, HORAS_JORNADA, JORNADA_DIARIA, TIENE_DIAS_SEMANA, DIAS_SEMANA, ANIOS_SERVICIO,
 --                    RETIENE_ISR, CALCULA_IMSS, APLICA_SUBSIDIO, INFONAVIT_CUOTA_FIJA, INFONAVIT_PORCENTAJE,
 --                    INFONAVIT_VSM, INFONAVIT_DIAS_VIGENTES, INFONAVIT_SALDO, FONACOT_ABONO, PRESTAMOS_ABONO
@@ -4034,11 +4034,11 @@ SELECT @TipoRecibo, v.Nombre, v.Descripcion, v.Expresion, 1
 FROM (VALUES
     -- === DÍAS PAGADOS ===
     (N'DIAS_LABORABLES',
-     N'Días laborables del periodo: días del periodo menos los descansos semanales',
-     N'MAX(@DIAS_PERIODO - @DESCANSOS, 0)'),
+     N'Días laborables del periodo: días del periodo menos los anteriores al ingreso (alta a mitad del periodo) y los descansos semanales',
+     N'MAX(@DIAS_PERIODO - @DIAS_ANTES_INGRESO - @DESCANSOS, 0)'),
     (N'DIAS_CONTRATADOS',
-     N'Días laborables que cubre el contrato: días del periodo x días por semana / 7, sin rebasar los laborables',
-     N'SI(@TIENE_DIAS_SEMANA = 0, @DIAS_LABORABLES, MIN(@DIAS_LABORABLES, REDONDEAR(@DIAS_PERIODO * @DIAS_SEMANA / 7, 4)))'),
+     N'Días laborables que cubre el contrato: días del periodo desde el ingreso x días por semana / 7, sin rebasar los laborables',
+     N'SI(@TIENE_DIAS_SEMANA = 0, @DIAS_LABORABLES, MIN(@DIAS_LABORABLES, REDONDEAR((@DIAS_PERIODO - @DIAS_ANTES_INGRESO) * @DIAS_SEMANA / 7, 4)))'),
     (N'DIAS_LABORABLES_PAGADOS',
      N'Días de sueldo: contratados menos faltas. Un periodo especial (SAT 99) no paga días de sueldo',
      N'SI(@ES_ESPECIAL = 1, 0, MAX(@DIAS_CONTRATADOS - @DIAS_DESCONTADOS, 0))'),

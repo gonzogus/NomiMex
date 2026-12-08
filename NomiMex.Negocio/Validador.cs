@@ -6,11 +6,11 @@ namespace NomiMex.Negocio
     /// <summary>Validaciones y normalización de campos obligatorios, formatos (RFC, CURP, NSS, CLABE, CP, correo) y números.</summary>
     public static class Validador
     {
-        private static readonly Regex PatronRFC = new Regex(@"^[A-ZÑ&]{3,4}\d{6}[A-Z0-9]{3}$", RegexOptions.Compiled);
-        private static readonly Regex PatronCURP = new Regex(@"^[A-Z]{4}\d{6}[HMX][A-Z]{5}[A-Z0-9]\d$", RegexOptions.Compiled);
-        private static readonly Regex PatronNSS = new Regex(@"^\d{11}$", RegexOptions.Compiled);
-        private static readonly Regex PatronCP = new Regex(@"^\d{5}$", RegexOptions.Compiled);
-        private static readonly Regex PatronCLABE = new Regex(@"^\d{18}$", RegexOptions.Compiled);
+        private static readonly Regex PatronRFC = new Regex(@"^[A-ZÑ&]{3,4}[0-9]{6}[A-Z0-9]{3}$", RegexOptions.Compiled);
+        private static readonly Regex PatronCURP = new Regex(@"^[A-Z]{4}[0-9]{6}[HMX][A-Z]{5}[A-Z0-9][0-9]$", RegexOptions.Compiled);
+        private static readonly Regex PatronNSS = new Regex(@"^[0-9]{11}$", RegexOptions.Compiled);
+        private static readonly Regex PatronCP = new Regex(@"^[0-9]{5}$", RegexOptions.Compiled);
+        private static readonly Regex PatronCLABE = new Regex(@"^[0-9]{18}$", RegexOptions.Compiled);
         private static readonly Regex PatronCorreo = new Regex(@"^[^@\s]+@[^@\s]+\.[^@\s]{2,}$", RegexOptions.Compiled);
 
         #region Textos obligatorios y opcionales

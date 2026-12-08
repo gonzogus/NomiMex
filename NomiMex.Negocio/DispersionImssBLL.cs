@@ -46,7 +46,7 @@ namespace NomiMex.Negocio
         /// <summary>Contenido del layout del lote ya registrado (los importes salen del lote, no se recalculan).</summary>
         public string GenerarLayout(int empresaId, DispersionLote lote, PeriodoResumen periodo)
         {
-            ControlAcceso.Exigir(ModuloSistema.Nomina, AccionSistema.Consultar);
+            ControlAcceso.Exigir(ModuloSistema.Nomina, AccionSistema.Autorizar);
             if (lote == null) throw new ExcepcionNegocio("Seleccione un lote de dispersión.");
             if (lote.Estatus == "CANCELADO") throw new ExcepcionNegocio("El lote está cancelado.");
             List<DispersionRenglon> detalle = Ejecutar(() => _dal.DetalleLote(empresaId, lote.DispersionId));

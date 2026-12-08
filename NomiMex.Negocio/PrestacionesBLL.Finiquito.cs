@@ -38,6 +38,11 @@ namespace NomiMex.Negocio
                 throw new ExcepcionNegocio("La fecha de baja no puede ser futura: el saldo de vacaciones se conoce hasta hoy.");
             if (diasSueldoPendiente < 0m || diasSueldoPendiente > (baja - ingreso).Days + 1)
                 throw new ExcepcionNegocio("Los días de sueldo pendiente deben estar entre cero y los días trabajados.");
+            DateTime? ultimoDiaPagado = Ejecutar(() => _finiquitoDal.ObtenerUltimoDiaPagado(exp.Empleado.EmpresaId, empleadoId));
+            int diasSinPagar = FiniquitoDAL.DiasSinPagar(ingreso, baja, ultimoDiaPagado);
+            if (diasSueldoPendiente > diasSinPagar)
+                throw new ExcepcionNegocio("Los días de sueldo pendiente no pueden exceder los " + diasSinPagar +
+                    " día(s) posteriores a la última nómina cerrada (" + (ultimoDiaPagado.HasValue ? ultimoDiaPagado.Value.ToString("dd/MM/yyyy") : "ninguna") + ").");
 
             var datosBase = new BaseCalculo();
             CargarBase(datosBase, exp.Empleado.EmpresaId, baja.Year, baja, null);

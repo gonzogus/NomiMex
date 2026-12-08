@@ -33,11 +33,32 @@ namespace NomiMex.Negocio
         /// <summary>Días de descanso (p. ej. domingos) que contiene el periodo cuando se calcula el séptimo día; 0 si no aplica.</summary>
         public static int ContarDescansos(PeriodoResumen periodo)
         {
+            return ContarDescansos(periodo, periodo.FechaInicio);
+        }
+
+        /// <summary>Descansos del periodo a partir de <paramref name="desde"/> (la fecha de ingreso cuando el alta es a mitad del periodo).</summary>
+        public static int ContarDescansos(PeriodoResumen periodo, DateTime desde)
+        {
             if (!periodo.CalculaSeptimoDia || !periodo.DiaDescanso.HasValue)
             {
                 return 0;
             }
-            return DiaSemanaISO.Contar(periodo.FechaInicio, periodo.FechaFin, periodo.DiaDescanso.Value);
+            DateTime inicio = desde.Date > periodo.FechaInicio.Date ? desde.Date : periodo.FechaInicio.Date;
+            return DiaSemanaISO.Contar(inicio, periodo.FechaFin, periodo.DiaDescanso.Value);
+        }
+
+        /// <summary>
+        /// Días del periodo anteriores al ingreso del trabajador (alta a mitad del periodo ordinario); 0 si ingresó antes del
+        /// periodo o si es un periodo especial. Nunca rebasa los días del periodo.
+        /// </summary>
+        public static decimal DiasAntesDeIngreso(PeriodoResumen periodo, DateTime fechaIngreso)
+        {
+            if (periodo.EsEspecial || fechaIngreso.Date <= periodo.FechaInicio.Date)
+            {
+                return 0m;
+            }
+            decimal diasDesdeIngreso = fechaIngreso.Date > periodo.FechaFin.Date ? 0m : (periodo.FechaFin.Date - fechaIngreso.Date).Days + 1m;
+            return Math.Min(Math.Max(periodo.DiasPeriodo - diasDesdeIngreso, 0m), periodo.DiasPeriodo);
         }
 
         /// <summary>

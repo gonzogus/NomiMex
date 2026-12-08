@@ -274,6 +274,7 @@ namespace NomiMex.Presentacion.Formularios
                 lblEstadoConexion.Text = "Error al crear la base de datos.";
                 btnCrearBD.Enabled = true;
                 btnProbarConexion.Enabled = true;
+                btnGuardaConexion.Enabled = true;
                 Mensajes.Mostrar(ex, "Crear base de datos");
             }
             finally

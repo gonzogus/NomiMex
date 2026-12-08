@@ -39,6 +39,8 @@ namespace NomiMex.Fase1.Tests
             Probar("Jerarquía y duplicados de parámetros", ParametrosJerarquicos);
             Probar("Política de la empresa frente a parámetros de cálculo", PoliticaYParametrosEspecificos);
             Probar("Descuento INFONAVIT topado al saldo del crédito", InfonavitTopadoAlSaldo);
+            Probar("Alta a mitad del periodo paga solo los días desde el ingreso", AltaAMitadDePeriodo);
+            Probar("Sueldo pendiente del finiquito acotado a los días sin pagar", FiniquitoSueldoPendienteAcotado);
             Probar("La sesión expira según su duración configurada", SesionExpira);
             Probar("Cambios concurrentes en reglas y salarios", ReglasYSalariosVigentes);
             Probar("Plantilla completa y recibos del periodo", PlantillaVigente);
@@ -62,6 +64,7 @@ namespace NomiMex.Fase1.Tests
             Probar("Importación de códigos postales en dos partes", CodigosPostalesSat);
             Probar("Vista previa de cambios del catálogo SAT", VistaPreviaCatalogoSat);
             Probar("Rejillas y enlace de periodicidades", RejillasEmpresa);
+            Probar("Acceso visible a la política de prestaciones", AccesoPoliticaEmpresa);
             Probar("Rejillas de empleados y nómina", RejillasEmpleadosNomina);
             Probar("Consulta de recibos con columnas relevantes y legibles", RejillasConsultaRecibos);
             Probar("Conservación del turno al editar empleado", TurnoEmpleado);
@@ -733,6 +736,51 @@ namespace NomiMex.Fase1.Tests
             }
         }
 
+        private static void AccesoPoliticaEmpresa()
+        {
+            using (var formulario = new FrmCatEmpresa())
+            {
+                var barra = formulario.Controls.Find("pnlToolbar", true).Single();
+                var contenido = formulario.Controls.Find("splMain", true).Single();
+                var politica = (Button)barra.Controls.Find("btnPolitica", false).Single();
+                var controles = barra.Controls.Cast<Control>().ToArray();
+                foreach (int ancho in new[] { 1080, 800, 560 })
+                {
+                    formulario.ClientSize = new System.Drawing.Size(ancho, 566);
+                    formulario.PerformLayout();
+                    barra.PerformLayout();
+                    if (barra.Bounds.IntersectsWith(contenido.Bounds))
+                        throw new Exception("La barra tapa el contenido de empresas con ancho " + ancho + ".");
+                    for (int i = 0; i < controles.Length; i++)
+                    {
+                        Control control = controles[i];
+                        if (!barra.ClientRectangle.Contains(control.Bounds))
+                            throw new Exception("El control " + control.Name + " queda fuera de la barra con ancho " + ancho + ".");
+                        for (int j = i + 1; j < controles.Length; j++)
+                            if (control.Bounds.IntersectsWith(controles[j].Bounds))
+                                throw new Exception("Los controles " + control.Name + " y " + controles[j].Name + " se superponen.");
+                    }
+                }
+                if (politica.Text != "Política de prestaciones" ||
+                    TextRenderer.MeasureText(politica.Text, politica.Font).Width + 12 > politica.ClientSize.Width)
+                    throw new Exception("El acceso no identifica la política de prestaciones.");
+
+                const BindingFlags campos = BindingFlags.Instance | BindingFlags.NonPublic;
+                Type tipo = typeof(FrmCatEmpresa);
+                MethodInfo modo = tipo.GetMethod("EstablecerModoEdicion", campos);
+                modo.Invoke(formulario, new object[] { false });
+                if (politica.Enabled)
+                    throw new Exception("La política se habilita sin seleccionar una empresa.");
+                tipo.GetField("_empresaIdActual", campos).SetValue(formulario, 1);
+                modo.Invoke(formulario, new object[] { false });
+                if (!politica.Enabled)
+                    throw new Exception("La política no se habilita al seleccionar una empresa.");
+                modo.Invoke(formulario, new object[] { true });
+                if (politica.Enabled)
+                    throw new Exception("La política se habilita durante la edición de la empresa.");
+            }
+        }
+
         private static void TurnoEmpleado()
         {
             FieldInfo cadena = typeof(ConexionBD).GetField("_cadenaConexion", BindingFlags.Static | BindingFlags.NonPublic);
@@ -1076,6 +1124,17 @@ namespace NomiMex.Fase1.Tests
                         if (baja.Enabled || !creditos.Enabled ||
                             descripcion.Text.IndexOf("finiquito o la liquidación", StringComparison.OrdinalIgnoreCase) < 0)
                             throw new Exception("Los permisos o avisos del proceso de baja son incorrectos.");
+
+                        MethodInfo habilitarCampos = tipo.GetMethod("EnableControles", campos);
+                        var salario = (TextBox)tipo.GetField("txtSalarioDiario", campos).GetValue(formulario);
+                        var clabe = (TextBox)tipo.GetField("txtCLABE", campos).GetValue(formulario);
+                        habilitarCampos.Invoke(formulario, new object[] { false });
+                        if (!salario.Enabled || !salario.ReadOnly || salario.BackColor != System.Drawing.Color.White ||
+                            !clabe.Enabled || !clabe.ReadOnly || clabe.BackColor != System.Drawing.Color.White)
+                            throw new Exception("Los datos del empleado no se muestran legibles en modo de consulta.");
+                        habilitarCampos.Invoke(formulario, new object[] { true });
+                        if (salario.ReadOnly || clabe.ReadOnly)
+                            throw new Exception("Los datos del empleado no se habilitan para edición.");
                     }
                 });
             }
@@ -1509,6 +1568,40 @@ namespace NomiMex.Fase1.Tests
             Igual(500m, descuento(500m), "el último descuento no rebasa el saldo");
             Igual(120.5m, descuento(120.5m), "saldo menor que el descuento");
             Igual(800m, descuento(null), "saldo no capturado: no se topa");
+        }
+
+        private static void AltaAMitadDePeriodo()
+        {
+            ParametrosCalculoNomina par = Parametros();
+            Func<PeriodoResumen, DateTime, decimal> sueldo = (periodo, ingreso) => Importe(
+                CalculadoraPreRecibo.Calcular(periodo, par, new DatosEmpleadoCalculo
+                {
+                    EmpleadoId = 1, FechaIngreso = ingreso, SalarioDiario = 300m, SDI = 300m, SBC = 300m
+                }, null).Percepciones, "P", "001");
+
+            PeriodoResumen mensual = Periodo(new DateTime(2026, 1, 31));
+            Igual(9000m, sueldo(mensual, new DateTime(2020, 1, 1)), "ingreso anterior al periodo");
+            Igual(4800m, sueldo(mensual, new DateTime(2026, 1, 16)), "alta a mitad del periodo mensual: 16 días");
+
+            // Semana lun 5 - dom 11 de enero con séptimo día: el alta del jueves 8 cobra 3 días de sueldo y su séptimo proporcional
+            var semanal = new PeriodoResumen
+            {
+                Anio = 2026, FechaInicio = new DateTime(2026, 1, 5), FechaFin = new DateTime(2026, 1, 11), FechaPago = new DateTime(2026, 1, 11),
+                DiasPeriodo = 7m, PeriodicidadClave = ClavePeriodicidad.Semanal, DiaDescanso = 7, CalculaSeptimoDia = true
+            };
+            Igual(2100m, sueldo(semanal, new DateTime(2020, 1, 1)), "semana completa: 6 días y séptimo");
+            Igual(1200m, sueldo(semanal, new DateTime(2026, 1, 8)), "alta el jueves: 3 días y séptimo proporcional");
+        }
+
+        private static void FiniquitoSueldoPendienteAcotado()
+        {
+            var ingreso = new DateTime(2024, 3, 10);
+            var baja = new DateTime(2026, 6, 20);
+            Igual(0m, FiniquitoDAL.DiasSinPagar(ingreso, baja, baja), "baja el último día pagado");
+            Igual(5m, FiniquitoDAL.DiasSinPagar(ingreso, baja, new DateTime(2026, 6, 15)), "días posteriores a la última nómina cerrada");
+            Igual(0m, FiniquitoDAL.DiasSinPagar(ingreso, baja.AddDays(-30), baja), "no resulta negativo");
+            Igual(11m, FiniquitoDAL.DiasSinPagar(new DateTime(2026, 6, 10), baja, null), "sin nóminas: desde el ingreso");
+            Igual(11m, FiniquitoDAL.DiasSinPagar(new DateTime(2026, 6, 10), baja, new DateTime(2026, 6, 1)), "nómina anterior al ingreso");
         }
 
         private static void ParametrosPrestacionesRecibo()
@@ -3815,6 +3908,8 @@ namespace NomiMex.Fase1.Tests
             if (filas.Length != 2 || filas[1] != "002180700000000008,002,\"PENA ANA\",\"PEAN800101ABC\",4725.60,\"0000012\",\"NOMINA 15032026\"")
                 throw new Exception("Layout de dispersión incorrecto: " + csv);
             ExigeError(() => LayoutsM11.GenerarDispersion(new[] { new DispersionRenglon { NumeroEmpleado = "9", CLABE = "12" } }, "1", "x"), "CLABE");
+            ExigeError(() => LayoutsM11.GenerarDispersion(new[] { new DispersionRenglon { NumeroEmpleado = "9", CLABE = "002180700000000009", NetoPagar = 10m } }, "1", "x"), "CLABE");
+            ExigeError(() => LayoutsM11.GenerarDispersion(new[] { new DispersionRenglon { NumeroEmpleado = "9", CLABE = "002180700000000008", NetoPagar = 0m } }, "1", "x"), "neto");
         }
 
         private static void ExigeErrorDatos(Action accion, string contenido)

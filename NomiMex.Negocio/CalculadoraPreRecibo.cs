@@ -35,7 +35,7 @@ namespace NomiMex.Negocio
         public static readonly string[] DatosDisponibles =
         {
             // Periodo
-            "DIAS_PERIODO", "DIAS_CALENDARIO_PERIODO", "DESCANSOS", "FESTIVOS_PERIODO", "ES_ESPECIAL", "ES_MENSUAL", "ANIO_CALCULO", "MES_CALCULO",
+            "DIAS_PERIODO", "DIAS_CALENDARIO_PERIODO", "DIAS_ANTES_INGRESO", "DESCANSOS", "FESTIVOS_PERIODO", "ES_ESPECIAL", "ES_MENSUAL", "ANIO_CALCULO", "MES_CALCULO",
             // Trabajador
             "SD", "SDI", "SBC", "ES_ASIMILADO_06", "SALARIO_ASIMILADO_06", "DIAS_ASIMILADO_06",
             "HORAS_JORNADA", "JORNADA_DIARIA", "TIENE_DIAS_SEMANA", "DIAS_SEMANA", "ANIOS_SERVICIO",
@@ -193,7 +193,8 @@ namespace NomiMex.Negocio
                     Desglose = "Concepto capturado: " + i.Concepto.Descripcion + " (" + i.CantidadOValor.ToString("0.####") + ")" +
                         Environment.NewLine + "Importe registrado: " + i.ImporteCalculado.ToString("C2") + Environment.NewLine +
                         "Fórmula del concepto con los datos vigentes del trabajador:" + Environment.NewLine +
-                        ConceptoIncidenciaBLL.DescribirCalculo(i.Concepto, i.CantidadOValor, empleado.SalarioDiario, empleado.HorasJornada)
+                        ConceptoIncidenciaBLL.DescribirCalculo(i.Concepto, i.CantidadOValor, empleado.SalarioDiario,
+                            empleado.HorasJornada > 0m ? empleado.HorasJornada : par.JornadaDiariaEstandar)
                 };
                 (percepcion || otroPago ? pre.Percepciones : pre.Deducciones).Add(linea);
             }
@@ -233,7 +234,8 @@ namespace NomiMex.Negocio
             {
                 { "DIAS_PERIODO", periodo.DiasPeriodo },
                 { "DIAS_CALENDARIO_PERIODO", (periodo.FechaFin.Date - periodo.FechaInicio.Date).Days + 1 },
-                { "DESCANSOS", CalculadoraNomina.ContarDescansos(periodo) },
+                { "DIAS_ANTES_INGRESO", CalculadoraNomina.DiasAntesDeIngreso(periodo, empleado.FechaIngreso) },
+                { "DESCANSOS", CalculadoraNomina.ContarDescansos(periodo, empleado.FechaIngreso) },
                 { "FESTIVOS_PERIODO", periodo.TotalFestivos },
                 { "ES_ESPECIAL", periodo.EsEspecial ? 1m : 0m },
                 { "ES_MENSUAL", periodo.PeriodicidadClave == ClavePeriodicidad.Mensual ? 1m : 0m },
