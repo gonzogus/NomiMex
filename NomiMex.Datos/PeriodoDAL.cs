@@ -480,12 +480,14 @@ namespace NomiMex.Datos
                 "SELECT e.EmpleadoId, e.NumeroEmpleado, " +
                 "       LTRIM(RTRIM(e.ApellidoPaterno + ' ' + ISNULL(e.ApellidoMaterno, '') + ' ' + e.Nombres)) AS NombreCompleto, " +
                 "       ISNULL(p.Descripcion, '') AS Puesto, " +
-                "       ISNULL(imss.SalarioDiario, 0) AS SalarioDiario, " +
+                "       CASE WHEN contrato.TipoRegimenId=6 THEN COALESCE(contrato.RemuneracionDiaria, imss.SalarioDiario, 0) " +
+                "            ELSE ISNULL(imss.SalarioDiario, 0) END AS SalarioDiario, " +
                 "       CASE WHEN EXISTS (SELECT 1 FROM dbo.DocReciboNomina r WHERE r.PeriodoId = @PeriodoId AND r.EmpleadoId = e.EmpleadoId AND r.Estatus <> 'CANCELADO') " +
                 "            THEN CAST(1 AS BIT) ELSE CAST(0 AS BIT) END AS YaAsignado " +
                 "FROM dbo.CatEmpleado e " +
-                "LEFT JOIN dbo.DocContratoEmpleado c ON c.EmpleadoId = e.EmpleadoId AND c.Activo = 1 " +
-                "LEFT JOIN dbo.CatPuesto p ON p.PuestoId = c.PuestoId " +
+                "OUTER APPLY (SELECT TOP 1 c.PuestoId, c.TipoRegimenId, c.RemuneracionDiaria FROM dbo.DocContratoEmpleado c " +
+                "             WHERE c.EmpleadoId=e.EmpleadoId AND c.Activo=1 ORDER BY c.FechaInicio DESC, c.EmpleadoContratoId DESC) contrato " +
+                "LEFT JOIN dbo.CatPuesto p ON p.PuestoId = contrato.PuestoId " +
                 "LEFT JOIN dbo.CatEmpleadoDatosIMSS imss ON imss.EmpleadoId = e.EmpleadoId " +
                 "WHERE e.EmpresaId = @EmpresaId AND e.Estatus = 'ACTIVO' " +
                 "ORDER BY e.NumeroEmpleado, e.ApellidoPaterno, e.Nombres",
@@ -494,8 +496,8 @@ namespace NomiMex.Datos
         }
 
         /// <summary>
-        /// Solo se asigna a quien la nómina podrá calcular: activo, de la empresa del periodo, con datos IMSS y ya ingresado
-        /// a la fecha final. Así un trabajador asignado siempre aparece en la prenómina.
+        /// Solo se asigna a quien la nómina podrá calcular: activo, de la empresa del periodo, con datos salariales para su
+        /// régimen y ya ingresado a la fecha final. Así un trabajador asignado siempre aparece en la prenómina.
         /// </summary>
         private static void ExigirEmpleadoAsignable(SqlConnection cn, SqlTransaction tx, int periodoId, int empleadoId)
         {
@@ -504,10 +506,13 @@ namespace NomiMex.Datos
                 "SELECT LTRIM(RTRIM(e.ApellidoPaterno + ' ' + ISNULL(e.ApellidoMaterno, '') + ' ' + e.Nombres)) AS Nombre, e.Estatus, " +
                 "       CASE WHEN e.EmpresaId = pn.EmpresaId THEN 1 ELSE 0 END AS MismaEmpresa, " +
                 "       CASE WHEN e.FechaIngreso <= pn.FechaFin THEN 1 ELSE 0 END AS YaIngreso, " +
-                "       CASE WHEN d.EmpleadoId IS NULL THEN 0 ELSE 1 END AS TieneIMSS " +
+                "       CASE WHEN d.EmpleadoId IS NULL THEN 0 ELSE 1 END AS TieneIMSS, " +
+                "       contrato.TipoRegimenId, contrato.RemuneracionDiaria " +
                 "FROM dbo.ProcPeriodoNomina pn " +
                 "INNER JOIN dbo.CatEmpleado e ON e.EmpleadoId = @EmpleadoId " +
                 "LEFT JOIN dbo.CatEmpleadoDatosIMSS d ON d.EmpleadoId = e.EmpleadoId " +
+                "OUTER APPLY (SELECT TOP 1 c.TipoRegimenId, c.RemuneracionDiaria FROM dbo.DocContratoEmpleado c " +
+                "             WHERE c.EmpleadoId=e.EmpleadoId AND c.Activo=1 ORDER BY c.FechaInicio DESC, c.EmpleadoContratoId DESC) contrato " +
                 "WHERE pn.PeriodoId = @PeriodoId",
                 AccesoDatos.Parametro("@PeriodoId", periodoId),
                 AccesoDatos.Parametro("@EmpleadoId", empleadoId));
@@ -522,9 +527,12 @@ namespace NomiMex.Datos
             {
                 throw new ExcepcionDatos("No se puede asignar a " + nombre + ": el empleado no está activo.", 0, true, null);
             }
-            if (Fila.Obtener<int>(t.Rows[0], "TieneIMSS") == 0)
+            bool tieneDatosCalculo = Fila.Obtener<int>(t.Rows[0], "TieneIMSS") == 1 ||
+                (Fila.Obtener<int?>(t.Rows[0], "TipoRegimenId") == TipoRegimenSat.AsimiladoSociedadCivilId &&
+                 Fila.Obtener<decimal?>(t.Rows[0], "RemuneracionDiaria") > 0m);
+            if (!tieneDatosCalculo)
             {
-                throw new ExcepcionDatos("No se puede asignar a " + nombre + ": capture primero sus datos IMSS (salario diario, SDI y SBC) " +
+                throw new ExcepcionDatos("No se puede asignar a " + nombre + ": capture los datos salariales requeridos para su régimen " +
                                          "en el catálogo de empleados.", 0, true, null);
             }
             if (Fila.Obtener<int>(t.Rows[0], "YaIngreso") == 0)
@@ -556,8 +564,13 @@ namespace NomiMex.Datos
                 "INSERT INTO dbo.DocReciboNomina " +
                 "(PeriodoId, EmpleadoId, TipoNomina, SnapshotDiasPagados, SnapshotSalarioDiario, SnapshotSBC, " +
                 " TotalPercepciones, TotalGravado, TotalExento, TotalOtrosPagos, TotalDeducciones, NetoPagar, Estatus) " +
-                "SELECT @PeriodoId, d.EmpleadoId, 'E', 0, ISNULL(d.SalarioDiario, 0), ISNULL(d.SBC, 0), 0, 0, 0, 0, 0, 0, 'PRERECIBO' " +
-                "FROM dbo.CatEmpleadoDatosIMSS d WHERE d.EmpleadoId = @EmpleadoId",
+                "SELECT @PeriodoId, e.EmpleadoId, 'E', 0, " +
+                "CASE WHEN c.TipoRegimenId=6 THEN COALESCE(c.RemuneracionDiaria, d.SalarioDiario, 0) ELSE ISNULL(d.SalarioDiario, 0) END, " +
+                "COALESCE(d.SBC, c.SalarioBaseCotizacion, 0), 0, 0, 0, 0, 0, 0, 'PRERECIBO' " +
+                "FROM dbo.CatEmpleado e LEFT JOIN dbo.CatEmpleadoDatosIMSS d ON d.EmpleadoId=e.EmpleadoId " +
+                "OUTER APPLY (SELECT TOP 1 c.TipoRegimenId, c.RemuneracionDiaria, c.SalarioBaseCotizacion FROM dbo.DocContratoEmpleado c " +
+                "             WHERE c.EmpleadoId=e.EmpleadoId AND c.Activo=1 ORDER BY c.FechaInicio DESC, c.EmpleadoContratoId DESC) c " +
+                "WHERE e.EmpleadoId = @EmpleadoId",
                 AccesoDatos.Parametro("@PeriodoId", periodoId),
                 AccesoDatos.Parametro("@EmpleadoId", empleadoId));
             return true;

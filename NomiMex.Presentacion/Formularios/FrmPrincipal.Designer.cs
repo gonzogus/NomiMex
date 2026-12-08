@@ -17,7 +17,9 @@
 
         private void InitializeComponent()
         {
+            this.components = new System.ComponentModel.Container();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FrmPrincipal));
+            this.tmrSesion = new System.Windows.Forms.Timer(this.components);
             this.pnlContenedor = new System.Windows.Forms.Panel();
             this.pnlInicio = new System.Windows.Forms.Panel();
             this.pnlCentroInicio = new System.Windows.Forms.Panel();
@@ -1390,6 +1392,11 @@
             this.picLogoLateral.TabIndex = 0;
             this.picLogoLateral.TabStop = false;
             // 
+            // tmrSesion
+            // 
+            this.tmrSesion.Interval = 30000;
+            this.tmrSesion.Tick += new System.EventHandler(this.tmrSesion_Tick);
+            // 
             // FrmPrincipal
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
@@ -1434,6 +1441,7 @@
         #endregion
 
         private System.Windows.Forms.Panel pnlContenedor;
+        private System.Windows.Forms.Timer tmrSesion;
         private System.Windows.Forms.Panel pnlInicio;
         private System.Windows.Forms.Panel pnlCentroInicio;
         private System.Windows.Forms.Panel pnlTarjetaNomina;

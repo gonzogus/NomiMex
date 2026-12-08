@@ -22,7 +22,7 @@ namespace NomiMex.Negocio
         private static readonly string[] ClavesCuotaObrera = { "EM_EXC", "EM_DIN", "EM_GMP", "IV", "CEV" };
 
         /// <summary>Resultados que el recibo toma de las fórmulas además de sus renglones.</summary>
-        public const string FormulaDiasPagados = "DIAS_TRABAJADOS";
+        public const string FormulaDiasPagados = "DIAS_PAGADOS_RECIBO";
         public const string FormulaDiasSeptimo = "DIAS_SEPTIMO";
 
         private const string PercepcionesGravadas = "PERCEPCIONES_GRAVADAS";
@@ -37,9 +37,10 @@ namespace NomiMex.Negocio
             // Periodo
             "DIAS_PERIODO", "DIAS_CALENDARIO_PERIODO", "DESCANSOS", "FESTIVOS_PERIODO", "ES_ESPECIAL", "ES_MENSUAL", "ANIO_CALCULO", "MES_CALCULO",
             // Trabajador
-            "SD", "SDI", "SBC", "HORAS_JORNADA", "JORNADA_DIARIA", "TIENE_DIAS_SEMANA", "DIAS_SEMANA", "ANIOS_SERVICIO",
+            "SD", "SDI", "SBC", "ES_ASIMILADO_06", "SALARIO_ASIMILADO_06", "DIAS_ASIMILADO_06",
+            "HORAS_JORNADA", "JORNADA_DIARIA", "TIENE_DIAS_SEMANA", "DIAS_SEMANA", "ANIOS_SERVICIO",
             "RETIENE_ISR", "CALCULA_IMSS", "APLICA_SUBSIDIO",
-            "INFONAVIT_CUOTA_FIJA", "INFONAVIT_PORCENTAJE",             "INFONAVIT_VSM", "INFONAVIT_DIAS_VIGENTES", "FONACOT_ABONO", "PRESTAMOS_ABONO",
+            "INFONAVIT_CUOTA_FIJA", "INFONAVIT_PORCENTAJE",             "INFONAVIT_VSM", "INFONAVIT_DIAS_VIGENTES", "INFONAVIT_SALDO", "FONACOT_ABONO", "PRESTAMOS_ABONO",
             // Valores vigentes y política de pagos (con el ajuste por empresa, periodo o trabajador cuando existe)
             "UMA", "UMA_MENSUAL", "SMG", "PORCENTAJE_PRIMA_DOMINICAL", "TOPE_UMA_PRIMA_DOMINICAL", "FACTOR_HORAS_EXTRA_DOBLE",
             "FACTOR_HORAS_EXTRA_TRIPLE", "EXENCION_HORAS_EXTRA_UMAS_SEMANAL", "LIMITE_HORAS_EXTRA_SIN_GRAVAR",
@@ -56,6 +57,16 @@ namespace NomiMex.Negocio
         /// <summary>Funciones que consultan las tablas fiscales del ejercicio y que las fórmulas pueden llamar.</summary>
         public static readonly string[] FuncionesDeTabla = { "TARIFA_ISR", "SUBSIDIO_EMPLEO", "SUBSIDIO_ENTREGABLE", "CUOTA_IMSS_OBRERA", "TARIFA_ISR_ANUAL" };
 
+        /// <summary>
+        /// Datos que salen de la política de pagos de la empresa y que un parámetro de empleado, periodo o empresa puede sustituir.
+        /// La fila global de RelParametroCalculo es solo un valor de respaldo y no le gana a la política.
+        /// </summary>
+        private static readonly string[] ParametrosDePolitica =
+        {
+            "PORCENTAJE_PRIMA_DOMINICAL", "TOPE_UMA_PRIMA_DOMINICAL", "FACTOR_HORAS_EXTRA_DOBLE", "FACTOR_HORAS_EXTRA_TRIPLE",
+            "EXENCION_HORAS_EXTRA_UMAS_SEMANAL", "LIMITE_HORAS_EXTRA_SIN_GRAVAR", "FACTOR_DIA_FESTIVO_LABORADO"
+        };
+
         private static readonly ConditionalWeakTable<ParametrosCalculoNomina, Catalogo> Catalogos =
             new ConditionalWeakTable<ParametrosCalculoNomina, Catalogo>();
 
@@ -70,6 +81,11 @@ namespace NomiMex.Negocio
             IncidenciasEmpleado inc = incidencias ?? new IncidenciasEmpleado();
             var excluidos = new HashSet<string>(conceptosBaseExcluidos ?? new HashSet<string>());
             Dictionary<string, decimal> datos = ReunirDatos(periodo, par, empleado, inc, movimientos, excluidos);
+            foreach (string nombre in ParametrosDePolitica)
+            {
+                decimal? especifico = catalogo.ParametroEspecifico(nombre, periodo.EmpresaId, periodo.PeriodoId, empleado.EmpleadoId);
+                if (especifico.HasValue) datos[nombre] = especifico.Value;
+            }
 
             MotorFormulas.Sesion sesion = null;
             sesion = catalogo.Motor.CrearSesion(
@@ -103,6 +119,7 @@ namespace NomiMex.Negocio
                 NSS = empleado.NSS,
                 Puesto = empleado.Puesto,
                 Departamento = empleado.Departamento,
+                TipoRegimenId = empleado.TipoRegimenId,
                 SalarioDiario = empleado.SalarioDiario,
                 SDI = empleado.SDI,
                 SBC = empleado.SBC,
@@ -139,6 +156,7 @@ namespace NomiMex.Negocio
                     TipoInfonavit = empleado.TipoDescuentoInfonavit,
                     MontoInfonavit = empleado.MontoDescuentoInfonavit,
                     DiasInfonavit = empleado.DiasVigenciaInfonavit,
+                    SaldoInfonavit = empleado.SaldoInfonavit,
                     AbonoFonacot = empleado.DescuentoFonacot,
                     AbonoPrestamos = empleado.DescuentoPrestamos
                 }
@@ -210,6 +228,7 @@ namespace NomiMex.Negocio
         {
             string tipoInfonavit = empleado.TipoDescuentoInfonavit;
             decimal montoInfonavit = empleado.MontoDescuentoInfonavit;
+            bool asimilado06 = empleado.TipoRegimenId == TipoRegimenSat.AsimiladoSociedadCivilId;
             return new Dictionary<string, decimal>(StringComparer.OrdinalIgnoreCase)
             {
                 { "DIAS_PERIODO", periodo.DiasPeriodo },
@@ -221,32 +240,36 @@ namespace NomiMex.Negocio
                 { "ANIO_CALCULO", periodo.FechaPago.Year },
                 { "MES_CALCULO", periodo.FechaPago.Month },
 
-                { "SD", empleado.SalarioDiario },
-                { "SDI", empleado.SDI },
-                { "SBC", empleado.SBC },
+                { "SD", asimilado06 ? 0m : empleado.SalarioDiario },
+                { "SDI", asimilado06 ? 0m : empleado.SDI },
+                { "SBC", asimilado06 ? 0m : empleado.SBC },
+                { "ES_ASIMILADO_06", asimilado06 ? 1m : 0m },
+                { "SALARIO_ASIMILADO_06", asimilado06 ? empleado.SalarioDiario : 0m },
+                { "DIAS_ASIMILADO_06", DiasAsimiladoRegimen06(periodo, empleado) },
                 { "HORAS_JORNADA", empleado.HorasJornada },
                 { "JORNADA_DIARIA", par.JornadaDiariaEstandar > 0m ? par.JornadaDiariaEstandar : HorasPorJornada },
                 { "TIENE_DIAS_SEMANA", empleado.DiasLaboradosSemana.HasValue ? 1m : 0m },
                 { "DIAS_SEMANA", empleado.DiasLaboradosSemana ?? 0 },
                 { "ANIOS_SERVICIO", AniosCumplidos(empleado.FechaIngreso, periodo.FechaFin) },
                 // Checks de la ficha del trabajador (o conceptos base quitados solo en el periodo): "TipoConcepto|ClaveSAT"
-                { "CALCULA_IMSS", excluidos.Contains("D|001") ? 0m : 1m },
-                { "RETIENE_ISR", excluidos.Contains("D|002") ? 0m : 1m },
-                { "APLICA_SUBSIDIO", excluidos.Contains("O|002") ? 0m : 1m },
+                { "CALCULA_IMSS", !asimilado06 && !excluidos.Contains("D|001") ? 1m : 0m },
+                { "RETIENE_ISR", asimilado06 || !excluidos.Contains("D|002") ? 1m : 0m },
+                { "APLICA_SUBSIDIO", !asimilado06 && !excluidos.Contains("O|002") ? 1m : 0m },
                 { "INFONAVIT_CUOTA_FIJA", tipoInfonavit == "CUOTA_FIJA" ? montoInfonavit : 0m },
                 { "INFONAVIT_PORCENTAJE", tipoInfonavit == "PORCENTAJE" ? montoInfonavit : 0m },
                 { "INFONAVIT_VSM", tipoInfonavit == "VSM" ? montoInfonavit : 0m },
                 { "INFONAVIT_DIAS_VIGENTES", empleado.DiasVigenciaInfonavit },
+                { "INFONAVIT_SALDO", empleado.SaldoInfonavit ?? 0m },
                 { "FONACOT_ABONO", empleado.DescuentoFonacot },
                 { "PRESTAMOS_ABONO", empleado.DescuentoPrestamos },
 
                 { "UMA", par.UMADiaria },
                 { "UMA_MENSUAL", par.UMAMensual },
                 { "SMG", par.SalarioMinimoGeneral },
-                // Parámetros resueltos por empresa/periodo/empleado (RelParametroCalculo); si no hay, los de la política de pagos
-                { "PORCENTAJE_PRIMA_DOMINICAL", empleado.PorcentajePrimaDominical > 0m ? empleado.PorcentajePrimaDominical : par.PorcentajePrimaDominical },
-                { "TOPE_UMA_PRIMA_DOMINICAL", empleado.ExencionPrimaDominicalUMAs > 0m ? empleado.ExencionPrimaDominicalUMAs : par.ExencionPrimaDominicalUMAs },
-                { "FACTOR_HORAS_EXTRA_DOBLE", empleado.FactorHoraExtraDoble > 0m ? empleado.FactorHoraExtraDoble : par.FactorHoraExtraDoble },
+                // Política de pagos de la empresa; Calcular la sustituye con el parámetro de empleado, periodo o empresa si existe
+                { "PORCENTAJE_PRIMA_DOMINICAL", par.PorcentajePrimaDominical },
+                { "TOPE_UMA_PRIMA_DOMINICAL", par.ExencionPrimaDominicalUMAs },
+                { "FACTOR_HORAS_EXTRA_DOBLE", par.FactorHoraExtraDoble },
                 { "FACTOR_HORAS_EXTRA_TRIPLE", par.FactorHoraExtraTriple },
                 { "EXENCION_HORAS_EXTRA_UMAS_SEMANAL", par.ExencionHorasExtraUMAsSemanal },
                 { "LIMITE_HORAS_EXTRA_SIN_GRAVAR", par.LimiteHorasExtraSinGravar },
@@ -271,6 +294,16 @@ namespace NomiMex.Negocio
                 { "CONCEPTOS_EXENTOS", movimientos.Where(i => i.Concepto.TipoConcepto == "P" && !i.Concepto.EsGravado).Sum(i => i.ImporteCalculado) },
                 { "CONCEPTOS_DEDUCCIONES", movimientos.Where(i => i.Concepto.TipoConcepto == "D").Sum(i => i.ImporteCalculado) }
             };
+        }
+
+        private static decimal DiasAsimiladoRegimen06(PeriodoResumen periodo, DatosEmpleadoCalculo empleado)
+        {
+            if (empleado.TipoRegimenId != TipoRegimenSat.AsimiladoSociedadCivilId || periodo.EsEspecial)
+                return 0m;
+            DateTime inicio = empleado.FechaIngreso.Date > periodo.FechaInicio.Date
+                ? empleado.FechaIngreso.Date
+                : periodo.FechaInicio.Date;
+            return inicio > periodo.FechaFin.Date ? 0m : (periodo.FechaFin.Date - inicio).Days + 1m;
         }
 
         /// <summary>Años completos de servicio entre ingreso y corte (equivalente a dbo.fn_AniosCumplidos).</summary>
@@ -504,7 +537,7 @@ namespace NomiMex.Negocio
                 if (par.Formulas == null || par.Formulas.Count == 0 || par.Renglones == null || par.Renglones.Count == 0)
                 {
                     throw new ExcepcionNegocio("No están cargadas las fórmulas del recibo (CatFormulaCalculo tipo RECIBO y CatReciboRenglon). " +
-                                               "Ejecute el script NomiMex_Semillas_Formulas_SAT.sql en la base de datos.");
+                                               "Ejecute el script NomiMex_Instalacion.sql en una base nueva.");
                 }
 
                 Motor = new MotorFormulas(par.Formulas);
@@ -556,6 +589,17 @@ namespace NomiMex.Negocio
             /// <summary>Parámetro aplicable al trabajador en el periodo; gana el más específico, como en dbo.fn_ResolverParametro.</summary>
             public decimal? Parametro(string nombre, int empresaId, int? periodoId, int empleadoId)
             {
+                return Resolver(nombre, empresaId, periodoId, empleadoId, false);
+            }
+
+            /// <summary>Igual que <see cref="Parametro"/>, pero ignora la fila global y solo considera las de empleado, periodo o empresa.</summary>
+            public decimal? ParametroEspecifico(string nombre, int empresaId, int? periodoId, int empleadoId)
+            {
+                return Resolver(nombre, empresaId, periodoId, empleadoId, true);
+            }
+
+            private decimal? Resolver(string nombre, int empresaId, int? periodoId, int empleadoId, bool soloEspecificos)
+            {
                 List<ParametroCalculo> lista;
                 if (!_parametros.TryGetValue(nombre, out lista))
                 {
@@ -564,7 +608,8 @@ namespace NomiMex.Negocio
                 ParametroCalculo elegido = lista
                     .Where(p => (!p.EmpleadoId.HasValue || p.EmpleadoId == empleadoId)
                              && (!p.PeriodoId.HasValue || p.PeriodoId == periodoId)
-                             && (!p.EmpresaId.HasValue || p.EmpresaId == empresaId))
+                             && (!p.EmpresaId.HasValue || p.EmpresaId == empresaId)
+                             && (!soloEspecificos || p.EmpleadoId.HasValue || p.PeriodoId.HasValue || p.EmpresaId.HasValue))
                     .OrderBy(p => p.EmpleadoId.HasValue ? 0 : 1)
                     .ThenBy(p => p.PeriodoId.HasValue ? 0 : 1)
                     .ThenBy(p => p.EmpresaId.HasValue ? 0 : 1)

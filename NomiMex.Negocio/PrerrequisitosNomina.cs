@@ -89,23 +89,31 @@ namespace NomiMex.Negocio
         }
 
         /// <summary>
-        /// Paso 4 para un periodo concreto. En un periodo ordinario exige empleados activos con contrato de su periodicidad;
-        /// en uno especial (SAT 99) los trabajadores no dependen del contrato: deben haberse asignado al periodo.
+        /// Paso 4 para un periodo concreto: exige trabajadores elegibles para su cálculo, con datos salariales para su
+        /// régimen y fecha de ingreso válida. En un periodo especial (SAT 99) deben estar asignados al periodo.
         /// </summary>
         public int ExigirEmpleadosDelPeriodo(PeriodoResumen periodo)
         {
             if (!periodo.EsEspecial)
             {
-                return ExigirEmpleadosActivos(periodo.EmpresaId, periodo.PeriodicidadPagoId);
+                ExigirEmpleadosActivos(periodo.EmpresaId, periodo.PeriodicidadPagoId);
+            }
+            else
+            {
+                ExigirPeriodicidadDeEmpresa(periodo.EmpresaId, periodo.PeriodicidadPagoId);
             }
 
-            ExigirPeriodicidadDeEmpresa(periodo.EmpresaId, periodo.PeriodicidadPagoId);
-            int asignados = Ejecutar(() => _nominaDal.ContarEmpleadosElegibles(periodo.PeriodoId));
-            if (asignados == 0)
+            int elegibles = Ejecutar(() => _nominaDal.ContarEmpleadosElegibles(periodo.PeriodoId));
+            return ExigirEmpleadosElegibles(periodo, elegibles);
+        }
+
+        internal static int ExigirEmpleadosElegibles(PeriodoResumen periodo, int cantidad)
+        {
+            if (cantidad <= 0)
             {
                 throw new ExcepcionNegocio(MensajeSinElegibles(periodo));
             }
-            return asignados;
+            return cantidad;
         }
 
         /// <summary>Explica por qué un periodo no tiene trabajadores que calcular y cómo resolverlo.</summary>
@@ -113,11 +121,10 @@ namespace NomiMex.Negocio
         {
             if (periodo.EsEspecial)
             {
-                return "Este periodo especial aún no tiene trabajadores asignados (activos y con datos IMSS). Use " +
+                return "Este periodo especial aún no tiene trabajadores asignados con datos salariales requeridos para su régimen. Use " +
                        "'+ Agregar empleado al periodo' para elegir a quienes se les pagará.";
             }
-            return "No hay empleados activos con datos IMSS y contrato vigente de la periodicidad '" +
-                   periodo.TipoPeriodo + "' en la empresa del periodo.";
+            return "No hay trabajadores elegibles. En Empleados revise los datos salariales requeridos para el régimen, ingreso, estatus y periodicidad del contrato.";
         }
     }
 }

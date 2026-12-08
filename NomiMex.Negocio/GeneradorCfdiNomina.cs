@@ -1,4 +1,5 @@
 using NomiMex.Entidades.Vistas;
+using NomiMex.Entidades.Constantes;
 using Org.BouncyCastle.Crypto;
 using Org.BouncyCastle.Security;
 using System;
@@ -221,7 +222,8 @@ namespace NomiMex.Negocio
             Exigir(c.PeriodicidadPago, "periodicidad de pago", Imss);
             Exigir(c.ClaveEntFed, "entidad federativa de prestación del servicio", Fiscales);
             Exigir(c.TipoNomina, "tipo de nómina", "Periodos de nómina");
-            if (!string.IsNullOrWhiteSpace(c.RegistroPatronal))
+            bool requiereDatosIMSS = !string.Equals(c.TipoRegimen, TipoRegimenSat.AsimiladoSociedadCivil, StringComparison.Ordinal);
+            if (!string.IsNullOrWhiteSpace(c.RegistroPatronal) && requiereDatosIMSS)
             {
                 Exigir(c.NumSeguridadSocial, "NSS del trabajador", Imss);
                 Exigir(c.RiesgoPuesto, "riesgo de puesto", Imss);
@@ -242,7 +244,7 @@ namespace NomiMex.Negocio
                 obs.Add("El código postal fiscal del trabajador debe tener 5 dígitos → " + Fiscales + ".");
             if (!string.IsNullOrWhiteSpace(c.NumSeguridadSocial) && !Validador.EsNSSValido(c.NumSeguridadSocial))
                 obs.Add("El NSS del trabajador debe tener 11 dígitos → " + Imss + ".");
-            if (string.IsNullOrWhiteSpace(c.RegistroPatronal) && !string.IsNullOrWhiteSpace(c.TipoContrato) &&
+            if (requiereDatosIMSS && string.IsNullOrWhiteSpace(c.RegistroPatronal) && !string.IsNullOrWhiteSpace(c.TipoContrato) &&
                 string.CompareOrdinal(c.TipoContrato.Trim(), "01") >= 0 && string.CompareOrdinal(c.TipoContrato.Trim(), "08") <= 0)
                 obs.Add("Con tipo de contrato " + c.TipoContrato + " el SAT exige registro patronal → " + Empresa + ".");
             if (c.FechaInicioRelLaboral.HasValue && c.FechaInicioRelLaboral.Value.Date > c.FechaFinalPago.Date)

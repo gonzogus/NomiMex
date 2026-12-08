@@ -19,7 +19,8 @@ namespace NomiMex.Datos
         private const string SelectListado =
             "SELECT e.EmpleadoId, e.EmpresaId, emp.RazonSocial AS Empresa, e.NumeroEmpleado, " +
             "CONCAT(e.ApellidoPaterno, ' ', ISNULL(e.ApellidoMaterno + ' ', ''), e.Nombres) AS NombreCompleto, " +
-            "e.FechaIngreso, e.Estatus, f.RFC, f.CURP, i.NSS, i.SalarioDiario AS SD, " +
+            "e.FechaIngreso, e.Estatus, f.RFC, f.CURP, i.NSS, " +
+            "CASE WHEN ec.TipoRegimenId = 6 THEN COALESCE(ec.RemuneracionDiaria, i.SalarioDiario) ELSE i.SalarioDiario END AS SD, " +
             "dep.Descripcion AS Departamento, pu.Descripcion AS Puesto, tc.Descripcion AS TipoContrato, tp.Descripcion AS TipoPeriodo " +
             "FROM dbo.CatEmpleado e " +
             "INNER JOIN dbo.CatEmpresa emp ON emp.EmpresaId = e.EmpresaId " +
@@ -70,15 +71,16 @@ namespace NomiMex.Datos
         }
 
         /// <summary>
-        /// Empleados que procesará la nómina de un periodo: activos, con datos IMSS, contrato vigente de la periodicidad
-        /// y que ya habían ingresado a la fecha final del periodo. Es el mismo criterio con que se calcula la nómina.
+        /// Empleados que procesará la nómina de un periodo: activos, con datos salariales para su régimen, contrato vigente
+        /// de la periodicidad y que ya habían ingresado a la fecha final del periodo.
         /// </summary>
         public List<EmpleadoListado> ListarElegibles(int empresaId, int tipoPeriodoId, DateTime fechaFinPeriodo)
         {
             DataTable tabla = AccesoDatos.Consultar(
                 SelectListado +
                 "WHERE e.EmpresaId = @Empresa AND e.Estatus = 'ACTIVO' AND ec.PeriodicidadPagoId = @Tipo " +
-                "AND i.EmpleadoId IS NOT NULL AND e.FechaIngreso <= @Fin " +
+                "AND (i.EmpleadoId IS NOT NULL OR (ec.TipoRegimenId = 6 AND ec.RemuneracionDiaria > 0)) " +
+                "AND e.FechaIngreso <= @Fin " +
                 "ORDER BY e.ApellidoPaterno, e.ApellidoMaterno, e.Nombres",
                 AccesoDatos.Parametro("@Empresa", empresaId),
                 AccesoDatos.Parametro("@Tipo", tipoPeriodoId),
@@ -87,16 +89,20 @@ namespace NomiMex.Datos
         }
 
         /// <summary>
-        /// Indica si la nómina del periodo procesará al trabajador: activo, con datos IMSS, ya ingresado a la fecha final y
-        /// perteneciente al periodo (contrato vigente de su periodicidad o, en un periodo especial, asignado a él).
+        /// Indica si la nómina procesará al trabajador: activo, con datos salariales para su régimen, ya ingresado a la fecha
+        /// final y perteneciente al periodo (contrato vigente o, en un periodo especial, asignado a él).
         /// </summary>
         public bool EsElegibleEnPeriodo(int periodoId, int empleadoId)
         {
             object r = AccesoDatos.Escalar(
                 "SELECT COUNT(1) FROM dbo.ProcPeriodoNomina pn " +
                 "INNER JOIN dbo.CatEmpleado e ON e.EmpresaId = pn.EmpresaId AND e.Estatus = 'ACTIVO' AND e.FechaIngreso <= pn.FechaFin " +
-                "INNER JOIN dbo.CatEmpleadoDatosIMSS d ON d.EmpleadoId = e.EmpleadoId " +
-                "WHERE pn.PeriodoId = @Periodo AND e.EmpleadoId = @Empleado AND " + ConsultasPeriodo.EmpleadoPertenece("e", "pn"),
+                "LEFT JOIN dbo.CatEmpleadoDatosIMSS d ON d.EmpleadoId = e.EmpleadoId " +
+                "OUTER APPLY (SELECT TOP 1 c.TipoRegimenId, c.RemuneracionDiaria FROM dbo.DocContratoEmpleado c " +
+                "             WHERE c.EmpleadoId=e.EmpleadoId AND c.Activo=1 ORDER BY c.FechaInicio DESC, c.EmpleadoContratoId DESC) c " +
+                "WHERE pn.PeriodoId = @Periodo AND e.EmpleadoId = @Empleado " +
+                "AND (d.EmpleadoId IS NOT NULL OR (c.TipoRegimenId = 6 AND c.RemuneracionDiaria > 0)) AND " +
+                ConsultasPeriodo.EmpleadoPertenece("e", "pn"),
                 AccesoDatos.Parametro("@Periodo", periodoId),
                 AccesoDatos.Parametro("@Empleado", empleadoId));
             return Convert.ToInt32(r) > 0;
@@ -194,7 +200,7 @@ namespace NomiMex.Datos
 
             t = AccesoDatos.Consultar(
                 "SELECT TOP 1 EmpleadoContratoId, EmpleadoId, TipoContratoId, DepartamentoId, PuestoId, CentroCostoId, " +
-                "TipoJornadaId, PeriodicidadPagoId, TipoRegimenId, SalarioBaseCotizacion, SalarioDiarioIntegrado, ZonaSMG, DiasLaboradosSemana, " +
+                "TipoJornadaId, PeriodicidadPagoId, TipoRegimenId, RemuneracionDiaria, SalarioBaseCotizacion, SalarioDiarioIntegrado, ZonaSMG, DiasLaboradosSemana, " +
                 "FechaInicio, FechaFin, Activo FROM dbo.DocContratoEmpleado WHERE EmpleadoId = @Id " +
                 "ORDER BY Activo DESC, FechaInicio DESC, EmpleadoContratoId DESC",
                 AccesoDatos.Parametro("@Id", empleadoId));
@@ -212,6 +218,7 @@ namespace NomiMex.Datos
                     TipoJornadaId = Fila.Obtener<int>(f, "TipoJornadaId"),
                     PeriodicidadPagoId = Fila.Obtener<int>(f, "PeriodicidadPagoId"),
                     TipoRegimenId = Fila.Obtener<int>(f, "TipoRegimenId"),
+                    RemuneracionDiaria = Fila.Obtener<decimal?>(f, "RemuneracionDiaria"),
                     SalarioBaseCotizacion = Fila.Obtener<decimal?>(f, "SalarioBaseCotizacion"),
                     SalarioDiarioIntegrado = Fila.Obtener<decimal?>(f, "SalarioDiarioIntegrado"),
                     ZonaSMG = Fila.Obtener<string>(f, "ZonaSMG"),
@@ -263,6 +270,7 @@ namespace NomiMex.Datos
                 CatEmpleado e = x.Empleado;
                 bool esNuevo = e.EmpleadoId == 0;
                 decimal? sdPrevio = null, sdiPrevio = null, sbcPrevio = null;
+                decimal? remuneracionPrevia = null;
 
                 if (e.TurnoId.HasValue)
                 {
@@ -305,6 +313,12 @@ namespace NomiMex.Datos
                         sdiPrevio = Fila.Obtener<decimal>(previo.Rows[0], "SalarioDiarioIntegrado");
                         sbcPrevio = Fila.Obtener<decimal>(previo.Rows[0], "SBC");
                     }
+                    DataTable remuneracion = AccesoDatos.Consultar(cn, tx,
+                        "SELECT TOP 1 RemuneracionDiaria FROM dbo.DocContratoEmpleado " +
+                        "WHERE EmpleadoId = @Id AND Activo = 1 ORDER BY FechaInicio DESC, EmpleadoContratoId DESC",
+                        AccesoDatos.Parametro("@Id", e.EmpleadoId));
+                    if (remuneracion.Rows.Count > 0)
+                        remuneracionPrevia = Fila.Obtener<decimal?>(remuneracion.Rows[0], "RemuneracionDiaria");
 
                     int afectadas = AccesoDatos.EjecutarComando(cn, tx,
                         "UPDATE dbo.CatEmpleado SET EmpresaId = @Empresa, NumeroEmpleado = @Numero, Nombres = @Nombres, " +
@@ -320,13 +334,21 @@ namespace NomiMex.Datos
 
                 int empleadoId = e.EmpleadoId;
                 GuardarFiscales(cn, tx, empleadoId, x.Fiscales);
-                GuardarIMSS(cn, tx, empleadoId, x.IMSS);
+                bool asimilado06 = x.Contrato.TipoRegimenId == TipoRegimenSat.AsimiladoSociedadCivilId;
+                if (!asimilado06)
+                    GuardarIMSS(cn, tx, empleadoId, x.IMSS);
                 GuardarContrato(cn, tx, empleadoId, x.Contrato, x.IMSS, e.Estatus);
                 GuardarCuenta(cn, tx, empleadoId, x.Cuenta);
 
-                bool cambioSalario = esNuevo || sdPrevio != x.IMSS.SalarioDiario ||
-                                     sdiPrevio != x.IMSS.SalarioDiarioIntegrado || sbcPrevio != x.IMSS.SBC;
-                if (cambioSalario)
+                if (asimilado06)
+                {
+                    if (esNuevo || remuneracionPrevia != x.Contrato.RemuneracionDiaria)
+                        RegistrarAuditoria(cn, tx, empleadoId, usuarioId, "RemuneracionDiaria", remuneracionPrevia,
+                            x.Contrato.RemuneracionDiaria.Value,
+                            esNuevo ? "Alta de empleado asimilado SAT 06" : "Actualización de remuneración diaria SAT 06");
+                }
+                else if (esNuevo || sdPrevio != x.IMSS.SalarioDiario ||
+                         sdiPrevio != x.IMSS.SalarioDiarioIntegrado || sbcPrevio != x.IMSS.SBC)
                 {
                     RegistrarHistorialSalario(cn, tx, empleadoId, x.IMSS, factorIntegracion, usuarioId,
                         sdPrevio, sdiPrevio, sbcPrevio, esNuevo ? "Alta de empleado" : "Actualización desde el catálogo de empleados");
@@ -402,13 +424,13 @@ namespace NomiMex.Datos
                 "IF EXISTS (SELECT 1 FROM dbo.DocContratoEmpleado WHERE EmpleadoId = @Id AND Activo = 1) " +
                 "UPDATE dbo.DocContratoEmpleado SET TipoContratoId = @TipoContrato, DepartamentoId = @Depto, PuestoId = @Puesto, CentroCostoId = @CentroCosto, " +
                 "TipoJornadaId = @Jornada, PeriodicidadPagoId = @Periodicidad, " +
-                "TipoRegimenId = @Regimen, SalarioBaseCotizacion = @SBC, SalarioDiarioIntegrado = @SDI, ZonaSMG = @Zona, " +
+                "TipoRegimenId = @Regimen, RemuneracionDiaria = @Remuneracion, SalarioBaseCotizacion = @SBC, SalarioDiarioIntegrado = @SDI, ZonaSMG = @Zona, " +
                 "DiasLaboradosSemana = @DiasSemana, " +
                 "FechaInicio = @Inicio, FechaFin = NULL WHERE EmpleadoId = @Id AND Activo = 1 " +
                 "ELSE INSERT INTO dbo.DocContratoEmpleado (EmpleadoId, TipoContratoId, DepartamentoId, PuestoId, CentroCostoId, TipoJornadaId, " +
-                "PeriodicidadPagoId, TipoRegimenId, SalarioBaseCotizacion, SalarioDiarioIntegrado, ZonaSMG, DiasLaboradosSemana, FechaInicio, Activo) " +
+                "PeriodicidadPagoId, TipoRegimenId, RemuneracionDiaria, SalarioBaseCotizacion, SalarioDiarioIntegrado, ZonaSMG, DiasLaboradosSemana, FechaInicio, Activo) " +
                 "VALUES (@Id, @TipoContrato, @Depto, @Puesto, @CentroCosto, @Jornada, @Periodicidad, " +
-                "@Regimen, @SBC, @SDI, @Zona, @DiasSemana, @Inicio, 1)",
+                "@Regimen, @Remuneracion, @SBC, @SDI, @Zona, @DiasSemana, @Inicio, 1)",
                 AccesoDatos.Parametro("@Id", empleadoId),
                 AccesoDatos.Parametro("@TipoContrato", c.TipoContratoId),
                 AccesoDatos.ParametroEntero("@Depto", c.DepartamentoId),
@@ -417,8 +439,11 @@ namespace NomiMex.Datos
                 AccesoDatos.Parametro("@Periodicidad", c.PeriodicidadPagoId),
                 AccesoDatos.Parametro("@Jornada", c.TipoJornadaId),
                 AccesoDatos.Parametro("@Regimen", c.TipoRegimenId),
-                AccesoDatos.ParametroDecimal("@SBC", imss.SBC, 18, 4),
-                AccesoDatos.ParametroDecimal("@SDI", imss.SalarioDiarioIntegrado, 18, 4),
+                AccesoDatos.ParametroDecimal("@Remuneracion", c.RemuneracionDiaria, 18, 4),
+                AccesoDatos.ParametroDecimal("@SBC", c.TipoRegimenId == TipoRegimenSat.AsimiladoSociedadCivilId
+                    ? c.SalarioBaseCotizacion : imss.SBC, 18, 4),
+                AccesoDatos.ParametroDecimal("@SDI", c.TipoRegimenId == TipoRegimenSat.AsimiladoSociedadCivilId
+                    ? c.SalarioDiarioIntegrado : imss.SalarioDiarioIntegrado, 18, 4),
                 AccesoDatos.Parametro("@Zona", string.IsNullOrEmpty(c.ZonaSMG) ? "GENERAL" : c.ZonaSMG),
                 AccesoDatos.ParametroEntero("@DiasSemana", c.DiasLaboradosSemana),
                 AccesoDatos.Parametro("@Inicio", c.FechaInicio.Date));

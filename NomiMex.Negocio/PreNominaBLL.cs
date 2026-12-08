@@ -54,6 +54,7 @@ namespace NomiMex.Negocio
             {
                 _prerrequisitos.ExigirEmpleadosDelPeriodo(periodo);
                 lista = CalcularPeriodoAbierto(periodo, null, null);
+                PrerrequisitosNomina.ExigirEmpleadosElegibles(periodo, lista.Count);
             }
             MarcarAnomalias(periodo, lista);
             return lista;
@@ -291,10 +292,7 @@ namespace NomiMex.Negocio
         {
             _prerrequisitos.ExigirEmpleadosDelPeriodo(periodo);
             List<PreReciboDTO> recibos = CalcularPeriodoAbierto(periodo, null, null);
-            if (recibos.Count == 0)
-            {
-                throw new ExcepcionNegocio(PrerrequisitosNomina.MensajeSinElegibles(periodo));
-            }
+            PrerrequisitosNomina.ExigirEmpleadosElegibles(periodo, recibos.Count);
             if (periodo.EsEspecial)
             {
                 // Un periodo especial solo paga lo capturado: quien no tiene conceptos no recibe recibo

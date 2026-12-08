@@ -39,7 +39,7 @@ namespace NomiMex.Negocio
 
         public static bool Puede(ModuloSistema modulo, AccionSistema accion)
         {
-            if (!SesionActual.HaySesion)
+            if (!SesionActual.HaySesion || SesionActual.Expirada)
             {
                 return false;
             }
@@ -57,6 +57,10 @@ namespace NomiMex.Negocio
 
         public static void Exigir(ModuloSistema modulo, AccionSistema accion)
         {
+            if (SesionActual.Expirada)
+            {
+                throw new ExcepcionNegocio("La sesión expiró. Cierre sesión e inicie de nuevo para continuar.");
+            }
             if (!Puede(modulo, accion))
             {
                 throw new ExcepcionNegocio("Su rol no tiene permiso para realizar esta operación (" + modulo + " / " + accion + ").");

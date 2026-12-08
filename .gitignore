@@ -32,3 +32,5 @@ Thumbs.db
 *.xlsx
 
 .fake
+# Cargas de datos de clientes (datos personales y material criptografico)
+BaseDatos/Cargas/

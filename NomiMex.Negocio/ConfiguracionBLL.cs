@@ -232,32 +232,15 @@ namespace NomiMex.Negocio
                 throw new ExcepcionNegocio("No se encontró la carpeta de scripts en la ruta: " + carpetaScripts);
             }
 
-            // Orden obligatorio de ejecución
-            var scriptsOrdenados = new[]
+            // Un único script crea la base y carga esquema, procedimientos, catálogos, fórmulas y datos iniciales
+            const string archivoInstalacion = "NomiMex_Instalacion.sql";
+            string rutaInstalacion = Path.Combine(carpetaScripts, archivoInstalacion);
+            if (!File.Exists(rutaInstalacion))
             {
-                new { Archivo = "NomiMex_Instalacion.sql", UsarBD = false },
-                new { Archivo = "NomiMex_Complemento_Procedimientos.sql", UsarBD = true },
-                new { Archivo = "NomiMex_Semillas_SAT_2026.sql", UsarBD = true },
-                new { Archivo = "NomiMex_Semillas_Formulas_SAT.sql", UsarBD = true },
-                new { Archivo = "NomiMex_DatosIniciales.sql", UsarBD = true }
-            };
-
-            // Validar que todos los archivos existan antes de iniciar la instalación
-            foreach (var item in scriptsOrdenados)
-            {
-                string rutaCompleta = Path.Combine(carpetaScripts, item.Archivo);
-                if (!File.Exists(rutaCompleta))
-                {
-                    throw new ExcepcionNegocio("Falta el archivo de script requerido: " + rutaCompleta);
-                }
+                throw new ExcepcionNegocio("Falta el archivo de script requerido: " + rutaInstalacion);
             }
 
-            // Ejecutar secuencialmente
-            foreach (var item in scriptsOrdenados)
-            {
-                string rutaCompleta = Path.Combine(carpetaScripts, item.Archivo);
-                Ejecutar(() => _dal.EjecutarScriptSql(config, rutaCompleta, item.UsarBD, reportarProgreso));
-            }
+            Ejecutar(() => _dal.EjecutarScriptSql(config, rutaInstalacion, false, reportarProgreso));
         }
     }
 }

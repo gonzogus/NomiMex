@@ -34,18 +34,26 @@ namespace NomiMex.Datos
         }
 
         /// <summary>
-        /// Empleados que calculará la nómina del periodo: activos, con datos IMSS y que pertenecen al periodo (por contrato
-        /// vigente de la periodicidad o, en un periodo especial, por haber sido asignados a él).
+        /// Empleados que calculará la nómina del periodo: activos, con datos salariales para su régimen y que pertenecen al
+        /// periodo (por contrato vigente de la periodicidad o, en un periodo especial, por haber sido asignados a él).
         /// </summary>
         public int ContarEmpleadosElegibles(int periodoId)
         {
             object r = AccesoDatos.Escalar(
                 "SELECT COUNT(1) FROM dbo.ProcPeriodoNomina pn " +
                 "INNER JOIN dbo.CatEmpleado e ON e.EmpresaId = pn.EmpresaId AND e.Estatus = 'ACTIVO' AND e.FechaIngreso <= pn.FechaFin " +
-                "INNER JOIN dbo.CatEmpleadoDatosIMSS d ON d.EmpleadoId = e.EmpleadoId " +
-                "WHERE pn.PeriodoId = @Id AND " + ConsultasPeriodo.EmpleadoPertenece("e", "pn"),
+                "LEFT JOIN dbo.CatEmpleadoDatosIMSS d ON d.EmpleadoId = e.EmpleadoId " +
+                "OUTER APPLY (SELECT TOP 1 c.TipoRegimenId, c.RemuneracionDiaria FROM dbo.DocContratoEmpleado c " +
+                "             WHERE c.EmpleadoId=e.EmpleadoId AND c.Activo=1 ORDER BY c.FechaInicio DESC, c.EmpleadoContratoId DESC) c " +
+                "WHERE pn.PeriodoId = @Id AND " + FiltroDatosCalculoEmpleado + " AND " +
+                ConsultasPeriodo.EmpleadoPertenece("e", "pn"),
                 AccesoDatos.Parametro("@Id", periodoId));
             return Convert.ToInt32(r);
+        }
+
+        private static string FiltroDatosCalculoEmpleado
+        {
+            get { return "(d.EmpleadoId IS NOT NULL OR (c.TipoRegimenId = 6 AND c.RemuneracionDiaria > 0))"; }
         }
 
         public int ContarFestivosPrecargados(int periodoId)

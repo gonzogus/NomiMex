@@ -253,8 +253,13 @@ namespace NomiMex.Datos
         public BaseCalculoEmpleado ObtenerBaseCalculo(int empleadoId)
         {
             DataTable t = AccesoDatos.Consultar(
-                "SELECT d.SalarioDiario, " + ConsultasJornada.HorasJornada("e") + " AS HorasJornada " +
-                "FROM dbo.CatEmpleado e JOIN dbo.CatEmpleadoDatosIMSS d ON d.EmpleadoId = e.EmpleadoId WHERE e.EmpleadoId = @Empleado",
+                "SELECT CASE WHEN c.TipoRegimenId=6 THEN COALESCE(c.RemuneracionDiaria, d.SalarioDiario, 0) " +
+                "            ELSE ISNULL(d.SalarioDiario, 0) END AS SalarioDiario, " +
+                ConsultasJornada.HorasJornada("e") + " AS HorasJornada " +
+                "FROM dbo.CatEmpleado e LEFT JOIN dbo.CatEmpleadoDatosIMSS d ON d.EmpleadoId=e.EmpleadoId " +
+                "OUTER APPLY (SELECT TOP 1 c.TipoRegimenId, c.RemuneracionDiaria FROM dbo.DocContratoEmpleado c " +
+                "             WHERE c.EmpleadoId=e.EmpleadoId AND c.Activo=1 ORDER BY c.FechaInicio DESC, c.EmpleadoContratoId DESC) c " +
+                "WHERE e.EmpleadoId=@Empleado AND (d.EmpleadoId IS NOT NULL OR (c.TipoRegimenId=6 AND c.RemuneracionDiaria>0))",
                 AccesoDatos.Parametro("@Empleado", empleadoId));
             if (t.Rows.Count != 1) return null;
             return new BaseCalculoEmpleado
@@ -271,13 +276,17 @@ namespace NomiMex.Datos
             {
                 ExigirPeriodoAbierto(cn, tx, empresaId, i.IdPeriodo);
                 DataTable entrada = AccesoDatos.Consultar(cn, tx,
-                    "SELECT d.SalarioDiario, " + ColumnasConcepto +
+                    "SELECT CASE WHEN contrato.TipoRegimenId=6 THEN COALESCE(contrato.RemuneracionDiaria, d.SalarioDiario, 0) " +
+                    "            ELSE ISNULL(d.SalarioDiario, 0) END AS SalarioDiario, " + ColumnasConcepto +
                     " FROM dbo.CatConcepto c " +
                     "JOIN dbo.CatEmpleado e ON e.EmpleadoId = @Empleado " +
-                    "JOIN dbo.CatEmpleadoDatosIMSS d ON d.EmpleadoId = e.EmpleadoId " +
+                    "LEFT JOIN dbo.CatEmpleadoDatosIMSS d ON d.EmpleadoId = e.EmpleadoId " +
+                    "OUTER APPLY (SELECT TOP 1 ec.TipoRegimenId, ec.RemuneracionDiaria FROM dbo.DocContratoEmpleado ec " +
+                    "             WHERE ec.EmpleadoId=e.EmpleadoId AND ec.Activo=1 ORDER BY ec.FechaInicio DESC, ec.EmpleadoContratoId DESC) contrato " +
                     "JOIN dbo.ProcPeriodoNomina p ON p.PeriodoId = @Periodo " +
                     "WHERE c.ConceptoId = @Concepto AND c.Activo = 1 AND c.EsIncidencia = 1 AND e.Estatus = 'ACTIVO' " +
                     "AND e.EmpresaId = p.EmpresaId AND e.FechaIngreso <= p.FechaFin " +
+                    "AND (d.EmpleadoId IS NOT NULL OR (contrato.TipoRegimenId=6 AND contrato.RemuneracionDiaria>0)) " +
                     "AND " + ConsultasPeriodo.EmpleadoPertenece("e", "p"),
                     AccesoDatos.Parametro("@Empleado", i.IdEmpleado), AccesoDatos.Parametro("@Periodo", i.IdPeriodo),
                     AccesoDatos.Parametro("@Concepto", i.IdConceptoSAT));
@@ -474,8 +483,12 @@ namespace NomiMex.Datos
         private static readonly string ConsultaEmpleadoPeriodo =
             "SELECT COUNT(1) FROM dbo.ProcPeriodoNomina p " +
             "JOIN dbo.CatEmpleado e WITH (UPDLOCK,HOLDLOCK) ON e.EmpresaId = p.EmpresaId AND e.Estatus = 'ACTIVO' AND e.FechaIngreso <= p.FechaFin " +
-            "JOIN dbo.CatEmpleadoDatosIMSS d WITH (HOLDLOCK) ON d.EmpleadoId = e.EmpleadoId " +
-            "WHERE p.PeriodoId = @Periodo AND e.EmpleadoId = @Empleado AND " + ConsultasPeriodo.EmpleadoPertenece("e", "p");
+            "LEFT JOIN dbo.CatEmpleadoDatosIMSS d WITH (HOLDLOCK) ON d.EmpleadoId = e.EmpleadoId " +
+            "OUTER APPLY (SELECT TOP 1 c.TipoRegimenId, c.RemuneracionDiaria FROM dbo.DocContratoEmpleado c WITH (HOLDLOCK) " +
+            "             WHERE c.EmpleadoId=e.EmpleadoId AND c.Activo=1 ORDER BY c.FechaInicio DESC, c.EmpleadoContratoId DESC) c " +
+            "WHERE p.PeriodoId = @Periodo AND e.EmpleadoId = @Empleado " +
+            "AND (d.EmpleadoId IS NOT NULL OR (c.TipoRegimenId=6 AND c.RemuneracionDiaria>0)) AND " +
+            ConsultasPeriodo.EmpleadoPertenece("e", "p");
 
         /// <summary>Excluye (o restaura) un concepto base para un trabajador solo en el periodo indicado.</summary>
         public void ExcluirConceptoPeriodo(int empresaId, int periodoId, int empleadoId, string tipo, string clave, bool excluir)

@@ -38,10 +38,7 @@
   <!-- Scripts que ejecuta "Crear base de datos" (ConfiguracionBLL.CrearBaseDatosDesdeScripts): siempre los vigentes de BaseDatos -->
   <ItemGroup>
     <None Include="..\BaseDatos\NomiMex_Instalacion.sql" Link="script\NomiMex_Instalacion.sql" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="..\BaseDatos\NomiMex_Complemento_Procedimientos.sql" Link="script\NomiMex_Complemento_Procedimientos.sql" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="..\BaseDatos\NomiMex_Semillas_SAT_2026.sql" Link="script\NomiMex_Semillas_SAT_2026.sql" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="..\BaseDatos\NomiMex_Semillas_Formulas_SAT.sql" Link="script\NomiMex_Semillas_Formulas_SAT.sql" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="..\BaseDatos\NomiMex_DatosIniciales.sql" Link="script\NomiMex_DatosIniciales.sql" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\BaseDatos\NomiMex_Actualizar_Asimilado06.sql" Link="script\NomiMex_Actualizar_Asimilado06.sql" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

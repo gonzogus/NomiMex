@@ -63,6 +63,13 @@ namespace NomiMex.Entidades.Constantes
         public const string Otra = "99";
     }
 
+    /// <summary>Claves SAT (c_TipoRegimen) con tratamiento específico dentro del cálculo.</summary>
+    public static class TipoRegimenSat
+    {
+        public const int AsimiladoSociedadCivilId = 6;
+        public const string AsimiladoSociedadCivil = "06";
+    }
+
     /// <summary>Claves SAT (c_OrigenRecurso) que la lógica de negocio necesita conocer.</summary>
     public static class ClaveOrigenRecurso
     {

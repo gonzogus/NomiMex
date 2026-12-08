@@ -62,6 +62,7 @@ namespace NomiMex.Entidades.Vistas
         public string TipoInfonavit { get; set; }
         public decimal MontoInfonavit { get; set; }
         public int DiasInfonavit { get; set; }
+        public decimal? SaldoInfonavit { get; set; }
         public decimal AbonoFonacot { get; set; }
         public decimal AbonoPrestamos { get; set; }
     }
@@ -93,6 +94,7 @@ namespace NomiMex.Entidades.Vistas
         public string NSS { get; set; }
         public string Puesto { get; set; }
         public string Departamento { get; set; }
+        public int TipoRegimenId { get; set; }
 
         public decimal SalarioDiario { get; set; }
         public decimal SDI { get; set; }

@@ -64,14 +64,14 @@ internal static partial class Program
         var directorio = new System.IO.DirectoryInfo(AppDomain.CurrentDomain.BaseDirectory);
         while (directorio != null)
         {
-            string ruta = System.IO.Path.Combine(directorio.FullName, "BaseDatos", "NomiMex_Semillas_Formulas_SAT.sql");
+            string ruta = System.IO.Path.Combine(directorio.FullName, "BaseDatos", "NomiMex_Instalacion.sql");
             if (System.IO.File.Exists(ruta)) return _semillaFormulas = System.IO.File.ReadAllText(ruta);
             directorio = directorio.Parent;
         }
         throw new System.IO.FileNotFoundException("No se encontró la semilla de fórmulas.");
     }
 
-    // Expresión tal como la siembra NomiMex_Semillas_Formulas_SAT.sql (null si no existe la fórmula).
+    // Expresión tal como la siembra NomiMex_Instalacion.sql (null si no existe la fórmula).
     private static string FormulaSemilla(string nombre)
     {
         var m = System.Text.RegularExpressions.Regex.Match(SemillaFormulas(),

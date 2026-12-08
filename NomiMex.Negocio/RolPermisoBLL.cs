@@ -88,7 +88,7 @@ namespace NomiMex.Negocio
                 .Where(c => !catalogo.Contains(c)).ToList();
             if (faltantes.Count > 0)
                 throw new ExcepcionNegocio("Faltan permisos en el catálogo (CatPermiso): " + string.Join(", ", faltantes.Take(5)) +
-                    (faltantes.Count > 5 ? "…" : "") + ". Ejecute el script NomiMex_DatosIniciales.sql.");
+                    (faltantes.Count > 5 ? "…" : "") + ". Ejecute el script NomiMex_Instalacion.sql en una base nueva.");
         }
     }
 }

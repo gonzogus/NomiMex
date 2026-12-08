@@ -560,6 +560,7 @@ namespace NomiMex.Presentacion.Formularios
             string estatus = _periodoActual == null ? string.Empty : _periodoActual.Estatus;
             bool hayPeriodo = _periodoActual != null;
             bool hayTrabajador = _preActual != null;
+            bool hayTrabajadores = _preRecibos.Count > 0;
             bool abierto = hayPeriodo && PeriodoBLL.PermiteCapturarIncidencias(estatus);
             bool puedeEscribir = ControlAcceso.Puede(ModuloSistema.Nomina, AccionSistema.Escribir);
             bool editable = abierto && hayTrabajador && puedeEscribir;
@@ -567,12 +568,13 @@ namespace NomiMex.Presentacion.Formularios
             txtNotasRecibo.ReadOnly = !editable;
             btnAgregarPercepcion.Enabled = editable;
             btnAgregarDeduccion.Enabled = editable;
-            btnCargaIncidencias.Enabled = abierto && puedeEscribir && _preRecibos.Count > 0;
-            EstablecerBoton(btnRecalcularPeriodo, abierto && _preRecibos.Count > 0 && puedeEscribir, Color.FromArgb(217, 119, 6));
+            btnCargaIncidencias.Enabled = abierto && puedeEscribir && hayTrabajadores;
+            btnRecalcularPeriodo.Text = abierto && !hayTrabajadores ? "Actualizar trabajadores" : "Recalcular Periodo";
+            EstablecerBoton(btnRecalcularPeriodo, abierto && puedeEscribir, Color.FromArgb(217, 119, 6));
             EstablecerBoton(btnGuardarPreRecibos, editable, Color.FromArgb(43, 108, 176));
             EstablecerBoton(btnVistaPrevia, hayTrabajador, Color.FromArgb(71, 85, 105));
 
-            bool puedeCerrar = (abierto && _preRecibos.Count > 0) || PeriodoBLL.PermiteAutorizar(estatus) || PeriodoBLL.PermiteCerrar(estatus);
+            bool puedeCerrar = (abierto && hayTrabajadores) || PeriodoBLL.PermiteAutorizar(estatus) || PeriodoBLL.PermiteCerrar(estatus);
             EstablecerBoton(btnCerrarNomina, hayPeriodo && puedeCerrar && ControlAcceso.Puede(ModuloSistema.Nomina, AccionSistema.Autorizar),
                 Color.FromArgb(0, 135, 90));
             EstablecerBoton(btnReabrirCalculo, hayPeriodo && PeriodoBLL.PermiteReabrir(estatus) && ControlAcceso.Puede(ModuloSistema.Nomina, AccionSistema.Autorizar),
@@ -892,6 +894,17 @@ namespace NomiMex.Presentacion.Formularios
                 if (!_periodoActual.EstaAbierto)
                 {
                     Mensajes.Advertencia("Solo se pueden recalcular periodos abiertos.", "Recalcular prenómina");
+                    return;
+                }
+
+                if (_preRecibos.Count == 0)
+                {
+                    Cursor = Cursors.WaitCursor;
+                    RecargarPeriodoActual();
+                    if (_preRecibos.Count == 0)
+                    {
+                        Mensajes.Advertencia(lblAvisoPeriodo.Text, "Actualizar trabajadores");
+                    }
                     return;
                 }
 

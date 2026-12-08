@@ -44,6 +44,7 @@ namespace NomiMex.Presentacion.Formularios
         private List<ItemCatalogo> _bancosTodos = new List<ItemCatalogo>();
         private List<ItemCatalogo> _formasPagoTodas = new List<ItemCatalogo>();
         private int _empleadoIdSeleccionado;
+        private bool _regimenAnteriorAsimilado06;
         private bool _cuentaActiva;
         private ModoFormulario _modoActual = ModoFormulario.Visualizacion;
 
@@ -64,6 +65,7 @@ namespace NomiMex.Presentacion.Formularios
                 lblEmpresaActual.Text = SesionActual.NombreEmpresa;
                 lblEmpresaFiltro.Text = SesionActual.NombreEmpresa;
                 CargarCombos();
+                cmbTipoRegimen.SelectedIndexChanged += cmbTipoRegimen_SelectedIndexChanged;
                 CargarEmpleados();
                 SeleccionarPrimerEmpleadoOVacio();
             }
@@ -410,6 +412,7 @@ namespace NomiMex.Presentacion.Formularios
             chkCalculaIMSS.Enabled = habilitar;
             chkRetieneISR.Enabled = habilitar;
             chkAplicaSubsidio.Enabled = habilitar;
+            ActualizarCamposPorRegimen(habilitar);
 
             // Conceptos / Incidencias fijas (solo aplican si el empleado ya existe guardado)
             bool habilitarFijas = habilitar && _empleadoIdSeleccionado > 0;
@@ -441,6 +444,7 @@ namespace NomiMex.Presentacion.Formularios
         {
             SesionActual.ExigirEmpresa(_empresaId);
             EmpleadoExpediente x = new EmpleadoExpediente();
+            int tipoRegimenId = AyudaCombos.Id(cmbTipoRegimen) ?? 0;
 
             x.Empleado.EmpleadoId = _empleadoIdSeleccionado;
             x.Empleado.EmpresaId = _empresaId;
@@ -464,16 +468,21 @@ namespace NomiMex.Presentacion.Formularios
             x.Fiscales.Email = txtEmail.Text;
             x.Fiscales.Telefono = txtTelefono.Text;
 
-            x.IMSS.NSS = txtNSS.Text;
-            x.IMSS.SalarioDiario = Validador.DecimalRequerido(txtSalarioDiario.Text, "Salario diario");
-            x.IMSS.TipoRiesgo = AyudaCombos.Id(cmbRiesgo) ?? 0;
+            if (tipoRegimenId == TipoRegimenSat.AsimiladoSociedadCivilId)
+                x.Contrato.RemuneracionDiaria = Validador.DecimalRequerido(txtSalarioDiario.Text, "Remuneración diaria");
+            else
+            {
+                x.IMSS.NSS = txtNSS.Text;
+                x.IMSS.SalarioDiario = Validador.DecimalRequerido(txtSalarioDiario.Text, "Salario diario");
+                x.IMSS.TipoRiesgo = AyudaCombos.Id(cmbRiesgo) ?? 0;
+            }
 
             x.Cuenta.BancoId = AyudaCombos.Id(cmbBanco);
             x.Cuenta.ClaveFormaPago = AyudaCombos.Clave(cmbFormaPago);
             x.Cuenta.CLABE = txtCLABE.Text;
 
             x.Contrato.TipoContratoId = AyudaCombos.Id(cmbTipoContrato) ?? 0;
-            x.Contrato.TipoRegimenId = AyudaCombos.Id(cmbTipoRegimen) ?? 0;
+            x.Contrato.TipoRegimenId = tipoRegimenId;
             x.Contrato.TipoJornadaId = AyudaCombos.Id(cmbTipoJornada) ?? 0;
             x.Contrato.PeriodicidadPagoId = AyudaCombos.Id(cmbTipoPeriodo) ?? 0;
             x.Contrato.ZonaSMG = AyudaCombos.Texto(cmbZonaSMG);
@@ -520,7 +529,10 @@ namespace NomiMex.Presentacion.Formularios
             txtTelefono.Text = x.Fiscales.Telefono;
 
             txtNSS.Text = x.IMSS.NSS;
-            txtSalarioDiario.Text = x.IMSS.SalarioDiario > 0m ? x.IMSS.SalarioDiario.ToString("0.00##") : string.Empty;
+            decimal remuneracionDiaria = x.Contrato.TipoRegimenId == TipoRegimenSat.AsimiladoSociedadCivilId
+                ? x.Contrato.RemuneracionDiaria ?? x.IMSS.SalarioDiario
+                : x.IMSS.SalarioDiario;
+            txtSalarioDiario.Text = remuneracionDiaria > 0m ? remuneracionDiaria.ToString("0.00##") : string.Empty;
             txtSDI.Text = x.IMSS.SalarioDiarioIntegrado > 0m ? x.IMSS.SalarioDiarioIntegrado.ToString("N4") : string.Empty;
             txtSBC.Text = x.IMSS.SBC > 0m ? x.IMSS.SBC.ToString("N4") : string.Empty;
             decimal factor = CalculadoraNomina.ObtenerFactorIntegracion(x.IMSS.SalarioDiario, x.IMSS.SalarioDiarioIntegrado);
@@ -549,8 +561,49 @@ namespace NomiMex.Presentacion.Formularios
 
             CargarIncidenciasFijas();
             CargarExclusionesBase();
+            ActualizarCamposPorRegimen(EnEdicion);
             MostrarObservaciones();
             MostrarSituacion();
+        }
+
+        private void cmbTipoRegimen_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            bool asimilado06 = AyudaCombos.Id(cmbTipoRegimen) == TipoRegimenSat.AsimiladoSociedadCivilId;
+            if (_regimenAnteriorAsimilado06 && !asimilado06)
+            {
+                CargarExclusionesBase();
+            }
+            _regimenAnteriorAsimilado06 = asimilado06;
+            ActualizarCamposPorRegimen(EnEdicion);
+        }
+
+        private void ActualizarCamposPorRegimen(bool habilitar)
+        {
+            bool asimilado06 = AyudaCombos.Id(cmbTipoRegimen) == TipoRegimenSat.AsimiladoSociedadCivilId;
+            lblSalarioDiario.Text = asimilado06 ? "Remuneración diaria *" : "Salario diario *";
+            lblNSS.Visible = txtNSS.Visible = !asimilado06;
+            lblRiesgo.Visible = cmbRiesgo.Visible = !asimilado06;
+            lblSDI.Visible = txtSDI.Visible = !asimilado06;
+            lblSBC.Visible = txtSBC.Visible = !asimilado06;
+            btnCalcularSDI.Visible = lblFactor.Visible = !asimilado06;
+            chkCalculaIMSS.Visible = !asimilado06;
+            chkAplicaSubsidio.Visible = !asimilado06;
+            lblConceptosBase.Visible = !asimilado06;
+            chkRetieneISR.Text = asimilado06 ? "Retiene ISR (obligatorio)" : "Retiene ISR";
+
+            if (asimilado06)
+            {
+                chkCalculaIMSS.Checked = false;
+                chkAplicaSubsidio.Checked = false;
+                chkRetieneISR.Checked = true;
+            }
+            chkCalculaIMSS.Enabled = habilitar && !asimilado06;
+            chkAplicaSubsidio.Enabled = habilitar && !asimilado06;
+            chkRetieneISR.Enabled = habilitar && !asimilado06;
+            txtNSS.Enabled = habilitar && !asimilado06;
+            cmbRiesgo.Enabled = habilitar && !asimilado06;
+            btnCalcularSDI.Enabled = habilitar && !asimilado06;
+            tabIMSS.Text = asimilado06 ? "Remuneración y pago" : "IMSS y salario";
         }
 
         // Resumen de vacaciones, créditos, incapacidades y descanso heredado; un error aquí no impide editar el expediente.
@@ -868,12 +921,16 @@ namespace NomiMex.Presentacion.Formularios
                     expediente.Cuenta.ClaveFormaPago = null;
                 }
                 int idGuardado = _empleadoBll.Guardar(expediente);
-                _incidenciaFijaBll.GuardarExclusionesBase(idGuardado, new ExclusionesBaseEmpleado
+                bool asimilado06 = expediente.Contrato.TipoRegimenId == TipoRegimenSat.AsimiladoSociedadCivilId;
+                if (!asimilado06)
                 {
-                    CalculaIMSS = chkCalculaIMSS.Checked,
-                    RetieneISR = chkRetieneISR.Checked,
-                    AplicaSubsidio = chkAplicaSubsidio.Checked
-                });
+                    _incidenciaFijaBll.GuardarExclusionesBase(idGuardado, new ExclusionesBaseEmpleado
+                    {
+                        CalculaIMSS = chkCalculaIMSS.Checked,
+                        RetieneISR = chkRetieneISR.Checked,
+                        AplicaSubsidio = chkAplicaSubsidio.Checked
+                    });
+                }
 
                 CargarEmpleados();
                 SeleccionarEmpleadoPorId(idGuardado);

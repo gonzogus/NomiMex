@@ -102,8 +102,11 @@ namespace NomiMex.Datos
                     "SELECT COUNT(1) FROM dbo.ProcPeriodoNomina pn " +
                     "JOIN dbo.CatEmpleado e WITH (UPDLOCK, HOLDLOCK) ON e.EmpresaId = pn.EmpresaId " +
                     "AND e.Estatus = 'ACTIVO' AND e.FechaIngreso <= pn.FechaFin " +
-                    "JOIN dbo.CatEmpleadoDatosIMSS d WITH (HOLDLOCK) ON d.EmpleadoId = e.EmpleadoId " +
+                    "LEFT JOIN dbo.CatEmpleadoDatosIMSS d WITH (HOLDLOCK) ON d.EmpleadoId = e.EmpleadoId " +
+                    "OUTER APPLY (SELECT TOP 1 c.TipoRegimenId, c.RemuneracionDiaria FROM dbo.DocContratoEmpleado c WITH (HOLDLOCK) " +
+                    "             WHERE c.EmpleadoId=e.EmpleadoId AND c.Activo=1 ORDER BY c.FechaInicio DESC, c.EmpleadoContratoId DESC) c " +
                     "WHERE pn.PeriodoId = @Periodo AND e.EmpleadoId = @Empleado AND " +
+                    "(d.EmpleadoId IS NOT NULL OR (c.TipoRegimenId=6 AND c.RemuneracionDiaria>0)) AND " +
                     ConsultasPeriodo.EmpleadoPertenece("e", "pn"),
                     AccesoDatos.Parametro("@Periodo", i.PeriodoId.Value), AccesoDatos.Parametro("@Empleado", i.EmpleadoId));
                 if (Convert.ToInt32(empleadoValido) != 1)

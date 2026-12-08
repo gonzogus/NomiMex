@@ -14,6 +14,7 @@ namespace NomiMex.Entidades.Vistas
         public string NSS { get; set; }
         public string Puesto { get; set; }
         public string Departamento { get; set; }
+        public int TipoRegimenId { get; set; }
 
         public decimal SalarioDiario { get; set; }
         public decimal SDI { get; set; }
@@ -42,14 +43,11 @@ namespace NomiMex.Entidades.Vistas
         /// <summary>Abono FONACOT del periodo: suma, por crédito activo con saldo, del menor entre el saldo y el descuento pactado.</summary>
         public decimal DescuentoFonacot { get; set; }
 
-        /// <summary>% de prima dominical resuelto para el trabajador (override empresa/periodo/empleado); 0 = usar el de la política.</summary>
-        public decimal PorcentajePrimaDominical { get; set; }
-
-        /// <summary>Factor de horas extra dobles resuelto para el trabajador; 0 = usar el de la política.</summary>
-        public decimal FactorHoraExtraDoble { get; set; }
-
-        /// <summary>Tope de exención de prima dominical (UMA) resuelto para el trabajador; 0 = usar el de la política.</summary>
-        public decimal ExencionPrimaDominicalUMAs { get; set; }
+        /// <summary>
+        /// Saldo vigente del crédito INFONAVIT que se descuenta en el periodo; null si el trabajador no tiene crédito o el saldo
+        /// no se capturó (el descuento no se topa).
+        /// </summary>
+        public decimal? SaldoInfonavit { get; set; }
 
         /// <summary>% de prima vacacional resuelto (override empresa/periodo/empleado).</summary>
         public decimal PorcentajePrimaVacacional { get; set; }

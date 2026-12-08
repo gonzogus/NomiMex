@@ -48,7 +48,30 @@ namespace NomiMex.Datos
             }
             sesion.Roles = ObtenerCodigosRol(sesion.UsuarioId);
             sesion.Permisos = ObtenerCodigosPermiso(sesion.UsuarioId);
+            sesion.ExpiraUtc = ObtenerExpiracion(sesion.Token);
             return sesion;
+        }
+
+        /// <summary>
+        /// Fin de la sesión según ProcSesionUsuario. Se mide contra el reloj del servidor y se traduce al del equipo para que una
+        /// diferencia de horas entre ambos no acorte ni alargue la sesión.
+        /// </summary>
+        private static System.DateTime? ObtenerExpiracion(string token)
+        {
+            if (string.IsNullOrEmpty(token))
+            {
+                return null;
+            }
+            DataTable t = AccesoDatos.Consultar(
+                "SELECT ExpiraUtc, SYSUTCDATETIME() AS AhoraUtc FROM dbo.ProcSesionUsuario WHERE TokenHash = dbo.fn_Auth_HashToken(@Token)",
+                AccesoDatos.Parametro("@Token", token));
+            if (t.Rows.Count == 0)
+            {
+                return null;
+            }
+            System.DateTime expira = Fila.Obtener<System.DateTime>(t.Rows[0], "ExpiraUtc");
+            System.DateTime ahora = Fila.Obtener<System.DateTime>(t.Rows[0], "AhoraUtc");
+            return System.DateTime.UtcNow + (expira - ahora);
         }
 
         /// <summary>Permisos (dbo.CatPermiso.Codigo) que otorgan los roles activos del usuario.</summary>

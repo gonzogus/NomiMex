@@ -220,12 +220,12 @@ namespace NomiMex.Datos
         /// (SAT 99) por haber sido asignados a él. Si se indica el empleado, solo se consulta ese trabajador.
         /// </summary>
         private const string ColumnasCreditosCalculo =
-            "inf.TipoDescuento, inf.MontoDescuento, ISNULL(inf.DiasVigentes, 0) AS DiasInfonavit, " +
+            "inf.TipoDescuento, inf.MontoDescuento, ISNULL(inf.DiasVigentes, 0) AS DiasInfonavit, inf.SaldoPendiente AS SaldoInfonavit, " +
             "ISNULL(pr.Descuento, 0) AS DescuentoPrestamos, " +
             "ISNULL(fon.Descuento, 0) AS DescuentoFonacot, ";
 
         private const string OrigenesCreditosCalculo =
-            "OUTER APPLY (SELECT TOP 1 TipoDescuento, MontoDescuento, " +
+            "OUTER APPLY (SELECT TOP 1 TipoDescuento, MontoDescuento, SaldoPendiente, " +
             "             DATEDIFF(day, CASE WHEN FechaInicio > pn.FechaInicio THEN FechaInicio ELSE pn.FechaInicio END, " +
             "             CASE WHEN FechaFin < pn.FechaFin THEN FechaFin ELSE pn.FechaFin END) + 1 AS DiasVigentes " +
             "             FROM dbo.ProcCreditoInfonavit WITH (HOLDLOCK) " +
@@ -240,8 +240,14 @@ namespace NomiMex.Datos
             "             AND CAST(FechaAlta AS date) <= pn.FechaFin) pr ";
 
         private const string ConsultaSalariosCalculo =
-            "SELECT SalarioDiario, SalarioDiarioIntegrado, SBC FROM dbo.CatEmpleadoDatosIMSS WITH (HOLDLOCK) " +
-            "WHERE EmpleadoId=@Empleado";
+            "SELECT CASE WHEN c.TipoRegimenId=6 THEN COALESCE(c.RemuneracionDiaria, d.SalarioDiario, 0) ELSE ISNULL(d.SalarioDiario, 0) END AS SalarioDiario, " +
+            "COALESCE(d.SalarioDiarioIntegrado, c.SalarioDiarioIntegrado, 0) AS SalarioDiarioIntegrado, " +
+            "COALESCE(d.SBC, c.SalarioBaseCotizacion, 0) AS SBC, c.TipoRegimenId " +
+            "FROM dbo.CatEmpleado e WITH (HOLDLOCK) " +
+            "LEFT JOIN dbo.CatEmpleadoDatosIMSS d WITH (HOLDLOCK) ON d.EmpleadoId=e.EmpleadoId " +
+            "OUTER APPLY (SELECT TOP 1 ec.TipoRegimenId, ec.RemuneracionDiaria, ec.SalarioDiarioIntegrado, ec.SalarioBaseCotizacion " +
+            "             FROM dbo.DocContratoEmpleado ec WITH (HOLDLOCK) WHERE ec.EmpleadoId=e.EmpleadoId AND ec.Activo=1 " +
+            "             ORDER BY ec.FechaInicio DESC, ec.EmpleadoContratoId DESC) c WHERE e.EmpleadoId=@Empleado";
 
         private const string ConsultaPeriodoCalculo =
             "SELECT p.Estatus, p.EmpresaId, p.EjercicioId, ef.Anio, p.PeriodicidadPagoId, pp.Clave AS Periodicidad, " +
@@ -255,8 +261,11 @@ namespace NomiMex.Datos
         private static readonly string ConsultaEmpleadosElegibles =
             "SELECT e.EmpleadoId FROM dbo.CatEmpleado e WITH (HOLDLOCK) " +
             "JOIN dbo.ProcPeriodoNomina pn ON pn.PeriodoId=@Periodo AND pn.EmpresaId=e.EmpresaId " +
-            "JOIN dbo.CatEmpleadoDatosIMSS d WITH (HOLDLOCK) ON d.EmpleadoId=e.EmpleadoId " +
+            "LEFT JOIN dbo.CatEmpleadoDatosIMSS d WITH (HOLDLOCK) ON d.EmpleadoId=e.EmpleadoId " +
+            "OUTER APPLY (SELECT TOP 1 ec.TipoRegimenId, ec.RemuneracionDiaria FROM dbo.DocContratoEmpleado ec WITH (HOLDLOCK) " +
+            "             WHERE ec.EmpleadoId=e.EmpleadoId AND ec.Activo=1 ORDER BY ec.FechaInicio DESC, ec.EmpleadoContratoId DESC) c " +
             "WHERE e.Estatus='ACTIVO' AND e.FechaIngreso<=pn.FechaFin AND " +
+            "(d.EmpleadoId IS NOT NULL OR (c.TipoRegimenId=6 AND c.RemuneracionDiaria>0)) AND " +
             ConsultasPeriodo.EmpleadoPertenece("e", "pn", true);
 
         private static readonly string ConsultaJornadaCalculo =
@@ -275,22 +284,22 @@ namespace NomiMex.Datos
             DataTable t = AccesoDatos.Consultar(
                 "SELECT e.EmpleadoId, e.NumeroEmpleado, " +
                 "CONCAT(e.ApellidoPaterno, ' ', ISNULL(e.ApellidoMaterno + ' ', ''), e.Nombres) AS NombreCompleto, e.FechaIngreso, " +
-                "d.NSS, d.SalarioDiario, d.SalarioDiarioIntegrado AS SDI, d.SBC, f.RFC, f.CURP, " +
+                "d.NSS, CASE WHEN ec.TipoRegimenId=6 THEN COALESCE(ec.RemuneracionDiaria, d.SalarioDiario, 0) ELSE ISNULL(d.SalarioDiario, 0) END AS SalarioDiario, " +
+                "COALESCE(d.SalarioDiarioIntegrado, ec.SalarioDiarioIntegrado, 0) AS SDI, " +
+                "COALESCE(d.SBC, ec.SalarioBaseCotizacion, 0) AS SBC, ec.TipoRegimenId, f.RFC, f.CURP, " +
                 ConsultasJornada.HorasJornada("e") + " AS HorasJornada, " +
                 "COALESCE(ov.DiasSemana, ec.DiasLaboradosSemana, rj.DiasSemana) AS DiasSemana, " +
                 "CASE WHEN ov.DiasSemana IS NULL THEN 0 ELSE 1 END AS DiasSemanaSoloPeriodo, " +
                 "pu.Descripcion AS Puesto, dep.Descripcion AS Departamento, " +
                 ColumnasCreditosCalculo +
-                "ISNULL(dbo.fn_ResolverParametro('PORCENTAJE_PRIMA_DOMINICAL', e.EmpresaId, @Periodo, e.EmpleadoId), 0) AS PctPrimaDom, " +
-                "ISNULL(dbo.fn_ResolverParametro('FACTOR_HORAS_EXTRA_DOBLE', e.EmpresaId, @Periodo, e.EmpleadoId), 0) AS FactorHED, " +
-                "ISNULL(dbo.fn_ResolverParametro('TOPE_UMA_PRIMA_DOMINICAL', e.EmpresaId, @Periodo, e.EmpleadoId), 0) AS TopePrimaDom, " +
                 "ISNULL(dbo.fn_ResolverParametro('PORCENTAJE_PRIMA_VACACIONAL', e.EmpresaId, @Periodo, e.EmpleadoId), 0) AS PctPrimaVac, " +
                 "ISNULL(dbo.fn_ResolverParametro('TOPE_UMA_AGUINALDO', e.EmpresaId, @Periodo, e.EmpleadoId), 0) AS TopeAgui, " +
                 "ISNULL(dbo.fn_ResolverParametro('TOPE_UMA_PRIMA_VACACIONAL', e.EmpresaId, @Periodo, e.EmpleadoId), 0) AS TopePrimaVac " +
                 "FROM dbo.CatEmpleado e " +
                 "INNER JOIN dbo.ProcPeriodoNomina pn ON pn.PeriodoId = @Periodo AND pn.EmpresaId = e.EmpresaId " +
-                "INNER JOIN dbo.CatEmpleadoDatosIMSS d ON d.EmpleadoId = e.EmpleadoId " +
-                "OUTER APPLY (SELECT TOP 1 c.PuestoId, c.DepartamentoId, c.DiasLaboradosSemana, c.TipoJornadaId FROM dbo.DocContratoEmpleado c " +
+                "LEFT JOIN dbo.CatEmpleadoDatosIMSS d ON d.EmpleadoId = e.EmpleadoId " +
+                "OUTER APPLY (SELECT TOP 1 c.PuestoId, c.DepartamentoId, c.DiasLaboradosSemana, c.TipoJornadaId, c.TipoRegimenId, " +
+                "             c.RemuneracionDiaria, c.SalarioDiarioIntegrado, c.SalarioBaseCotizacion FROM dbo.DocContratoEmpleado c " +
                 "             WHERE c.EmpleadoId = e.EmpleadoId AND c.Activo = 1 " +
                 "             ORDER BY c.FechaInicio DESC) ec " +
                 "LEFT JOIN dbo.CatReglaTipoJornada rj ON rj.TipoJornadaId = ec.TipoJornadaId " +
@@ -300,6 +309,7 @@ namespace NomiMex.Datos
                 "LEFT JOIN dbo.CatDepartamento dep ON dep.DepartamentoId = ec.DepartamentoId " +
                 OrigenesCreditosCalculo +
                 "WHERE e.EmpresaId = @Empresa AND e.Estatus = 'ACTIVO' AND e.FechaIngreso <= @Fin " +
+                "AND (d.EmpleadoId IS NOT NULL OR (ec.TipoRegimenId=6 AND ec.RemuneracionDiaria>0)) " +
                 "AND " + ConsultasPeriodo.EmpleadoPertenece("e", "pn") + " " +
                 "AND (@Empleado IS NULL OR e.EmpleadoId = @Empleado) " +
                 "ORDER BY e.ApellidoPaterno, e.ApellidoMaterno, e.Nombres",
@@ -320,6 +330,7 @@ namespace NomiMex.Datos
                     NSS = Fila.Obtener<string>(f, "NSS"),
                     RFC = Fila.Obtener<string>(f, "RFC"),
                     CURP = Fila.Obtener<string>(f, "CURP"),
+                    TipoRegimenId = Fila.Obtener<int>(f, "TipoRegimenId"),
                     Puesto = Fila.Obtener<string>(f, "Puesto"),
                     Departamento = Fila.Obtener<string>(f, "Departamento"),
                     SalarioDiario = Fila.Obtener<decimal>(f, "SalarioDiario"),
@@ -331,11 +342,9 @@ namespace NomiMex.Datos
                     TipoDescuentoInfonavit = Fila.Obtener<string>(f, "TipoDescuento"),
                     MontoDescuentoInfonavit = Fila.Obtener<decimal>(f, "MontoDescuento"),
                     DiasVigenciaInfonavit = Fila.Obtener<int>(f, "DiasInfonavit"),
+                    SaldoInfonavit = Fila.Obtener<decimal?>(f, "SaldoInfonavit"),
                     DescuentoPrestamos = Fila.Obtener<decimal>(f, "DescuentoPrestamos"),
                     DescuentoFonacot = Fila.Obtener<decimal>(f, "DescuentoFonacot"),
-                    PorcentajePrimaDominical = Fila.Obtener<decimal>(f, "PctPrimaDom"),
-                    FactorHoraExtraDoble = Fila.Obtener<decimal>(f, "FactorHED"),
-                    ExencionPrimaDominicalUMAs = Fila.Obtener<decimal>(f, "TopePrimaDom"),
                     PorcentajePrimaVacacional = Fila.Obtener<decimal>(f, "PctPrimaVac"),
                     TopeUMAAguinaldo = Fila.Obtener<decimal>(f, "TopeAgui"),
                     TopeUMAPrimaVacacional = Fila.Obtener<decimal>(f, "TopePrimaVac")
@@ -709,7 +718,8 @@ namespace NomiMex.Datos
             if (salarios.Rows.Count != 1 ||
                 pre.SalarioDiario != Fila.Obtener<decimal>(salarios.Rows[0], "SalarioDiario") ||
                 pre.SDI != Fila.Obtener<decimal>(salarios.Rows[0], "SalarioDiarioIntegrado") ||
-                pre.SBC != Fila.Obtener<decimal>(salarios.Rows[0], "SBC"))
+                pre.SBC != Fila.Obtener<decimal>(salarios.Rows[0], "SBC") ||
+                pre.TipoRegimenId != Fila.Obtener<int>(salarios.Rows[0], "TipoRegimenId"))
                 throw new ExcepcionDatos("Los salarios del trabajador cambiaron durante el cálculo. Recargue la nómina.", 50000, true, null);
         }
 
@@ -722,6 +732,7 @@ namespace NomiMex.Datos
             if (antes.TipoInfonavit != Fila.Obtener<string>(actual, "TipoDescuento") ||
                 antes.MontoInfonavit != Fila.Obtener<decimal>(actual, "MontoDescuento") ||
                 antes.DiasInfonavit != Fila.Obtener<int>(actual, "DiasInfonavit") ||
+                antes.SaldoInfonavit != Fila.Obtener<decimal?>(actual, "SaldoInfonavit") ||
                 antes.AbonoFonacot != Fila.Obtener<decimal>(actual, "DescuentoFonacot") ||
                 antes.AbonoPrestamos != Fila.Obtener<decimal>(actual, "DescuentoPrestamos"))
                 throw new ExcepcionDatos("Los créditos cambiaron mientras se calculaba el recibo. Recargue la nómina.", 50000, true, null);

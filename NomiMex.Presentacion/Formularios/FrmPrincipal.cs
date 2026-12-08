@@ -26,6 +26,7 @@ namespace NomiMex.Presentacion.Formularios
         private Button _seccionAbierta;
         private Form _formularioActual;
         private Button _botonActivo;
+        private bool _atendiendoExpiracion;
 
         public FrmPrincipal()
         {
@@ -159,6 +160,7 @@ namespace NomiMex.Presentacion.Formularios
             SesionUsuario sesion = SesionActual.Usuario;
             lblUsuarioSesion.Text = sesion.NombreMostrar + "  (" + sesion.NombreUsuario + ")";
             lblRolSesion.Text = "Rol: " + sesion.RolesTexto;
+            tmrSesion.Start();
 
             bool accesoNomina = ControlAcceso.PuedeAcceder(ModuloSistema.Nomina);
             bool accesoPeriodos = ControlAcceso.PuedeAcceder(ModuloSistema.Periodos);
@@ -710,6 +712,27 @@ namespace NomiMex.Presentacion.Formularios
                 return;
             }
 
+            ReiniciarSesion();
+        }
+
+        // La sesión dura SeguridadMinutosSesion minutos desde el inicio; al vencer se cierra y se pide iniciar de nuevo
+        private void tmrSesion_Tick(object sender, EventArgs e)
+        {
+            if (_atendiendoExpiracion || !SesionActual.Expirada) return;
+            _atendiendoExpiracion = true;
+            try
+            {
+                Mensajes.Advertencia("Su sesión expiró. Inicie sesión de nuevo para continuar.", "Sesión expirada");
+                ReiniciarSesion();
+            }
+            finally
+            {
+                _atendiendoExpiracion = false;
+            }
+        }
+
+        private void ReiniciarSesion()
+        {
             try
             {
                 CerrarFormularioActual();

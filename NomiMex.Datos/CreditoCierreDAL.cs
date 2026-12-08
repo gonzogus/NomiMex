@@ -39,8 +39,12 @@ namespace NomiMex.Datos
             "WHERE pr.EmpleadoId=r.EmpleadoId AND pr.Estatus='ACTIVO' AND CAST(pr.FechaAlta AS date)<=p.FechaFin) pre " +
             "WHERE r.PeriodoId=@Periodo";
 
+        // Un crédito sin saldo queda liquidado: deja de descontarse y de amortizarse en los periodos siguientes
         private const string ActualizarSaldoInfonavit =
-            "UPDATE c SET SaldoPendiente=a.SaldoNuevo " +
+            "UPDATE c SET SaldoPendiente=a.SaldoNuevo, " +
+            "Estatus=CASE WHEN a.SaldoNuevo<=0 THEN 'LIQUIDADO' ELSE c.Estatus END, " +
+            "Activo=CASE WHEN a.SaldoNuevo<=0 THEN 0 ELSE c.Activo END, " +
+            "FechaFin=CASE WHEN a.SaldoNuevo<=0 THEN ISNULL(c.FechaFin, (SELECT p.FechaFin FROM dbo.ProcPeriodoNomina p WHERE p.PeriodoId=@Periodo)) ELSE c.FechaFin END " +
             "FROM dbo.ProcCreditoInfonavit c JOIN dbo.ProcAmortizacionCredito a " +
             "ON a.ReferenciaId=c.CreditoId AND a.TipoCredito='INFONAVIT' " +
             "WHERE a.PeriodoId=@Periodo AND a.SaldoAnterior>0 AND c.SaldoPendiente=a.SaldoAnterior";

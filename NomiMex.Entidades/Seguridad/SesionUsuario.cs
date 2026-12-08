@@ -13,6 +13,8 @@ namespace NomiMex.Entidades.Seguridad
         }
 
         public string Token { get; set; }
+        /// <summary>Fin de la sesión según la duración configurada (UTC, ajustado al reloj local); null si no se conoce.</summary>
+        public System.DateTime? ExpiraUtc { get; set; }
         public int UsuarioId { get; set; }
         public string NombreUsuario { get; set; }
         public string NombreMostrar { get; set; }

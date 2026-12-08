@@ -88,7 +88,7 @@ namespace NomiMex.Negocio
                 Codigo = r.Codigo,
                 Mensaje = r.Codigo == CodigoCredencialesInvalidas
                     ? "Finkok rechazó el usuario o la contraseña (código 300). Verifique que sean del ambiente seleccionado."
-                    : "Conexión correcta: Finkok aceptó las credenciales (respuesta de prueba: " + r.Codigo + " " + r.Mensaje + ")."
+                    : "Conexión correcta: Finkok aceptó el usuario y la contraseña. No se timbró nada: el comprobante vacío de prueba se rechaza a propósito (código " + r.Codigo + ")."
             };
         }
 

@@ -14,6 +14,7 @@ namespace NomiMex.Entidades.Documentos
         public int TipoJornadaId { get; set; }
         public int PeriodicidadPagoId { get; set; }
         public int TipoRegimenId { get; set; }
+        public decimal? RemuneracionDiaria { get; set; }
         public decimal? SalarioBaseCotizacion { get; set; }
         public decimal? SalarioDiarioIntegrado { get; set; }
         public string ZonaSMG { get; set; }

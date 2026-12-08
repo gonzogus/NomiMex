@@ -45,6 +45,11 @@ namespace NomiMex.Presentacion
             {
                 return true;
             }
+            if (SesionActual.Expirada)
+            {
+                Mensajes.Advertencia("La sesión expiró. Cierre sesión e inicie de nuevo para continuar.", titulo);
+                return false;
+            }
             Mensajes.SinPermiso(titulo);
             return false;
         }

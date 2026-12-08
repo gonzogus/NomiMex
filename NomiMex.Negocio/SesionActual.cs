@@ -1,5 +1,6 @@
 using NomiMex.Entidades.Catalogos;
 using NomiMex.Entidades.Seguridad;
+using System;
 using System.Collections.Generic;
 
 namespace NomiMex.Negocio
@@ -24,6 +25,15 @@ namespace NomiMex.Negocio
         public static bool HaySesion
         {
             get { return Usuario != null; }
+        }
+
+        /// <summary>La sesión ya pasó su duración configurada (SeguridadMinutosSesion): hay que cerrarla y volver a iniciar.</summary>
+        public static bool Expirada
+        {
+            get
+            {
+                return HaySesion && Usuario.ExpiraUtc.HasValue && DateTime.UtcNow >= Usuario.ExpiraUtc.Value;
+            }
         }
 
         internal static void Iniciar(SesionUsuario sesion)

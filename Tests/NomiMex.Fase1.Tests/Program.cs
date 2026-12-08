@@ -37,10 +37,15 @@ namespace NomiMex.Fase1.Tests
             Probar("Cuota IMSS y exclusión", CuotaIMSS);
             Probar("Expresión de subsidio editable", FormulaEditable);
             Probar("Jerarquía y duplicados de parámetros", ParametrosJerarquicos);
+            Probar("Política de la empresa frente a parámetros de cálculo", PoliticaYParametrosEspecificos);
+            Probar("Descuento INFONAVIT topado al saldo del crédito", InfonavitTopadoAlSaldo);
+            Probar("La sesión expira según su duración configurada", SesionExpira);
             Probar("Cambios concurrentes en reglas y salarios", ReglasYSalariosVigentes);
             Probar("Plantilla completa y recibos del periodo", PlantillaVigente);
             Probar("Periodo y jornada usados en el cálculo", PeriodoYJornadaVigentes);
             Probar("Tablas fiscales y política usadas en el cálculo", ValoresFiscalesVigentes);
+            Probar("Régimen SAT 06 sin datos IMSS", AsimiladoSociedadCivil);
+            Probar("Salario mínimo exento y cuota obrera de la cédula IMSS", SalarioMinimoYCedulaImss);
             Probar("Incidencias y festivos en fórmulas editables", IncidenciasEnFormulas);
             Probar("Conciliación respeta fórmulas editadas", ConciliacionConFormulasEditadas);
             Probar("Importes y bases de fórmulas", ImportesDeFormulas);
@@ -88,6 +93,7 @@ namespace NomiMex.Fase1.Tests
             Probar("Aviso de pago en otro ejercicio", AvisoPagoOtroEjercicio);
             Probar("Validación y permisos de turnos", ValidacionTurnos);
             Probar("Etapas guiadas del proceso de nómina", EtapasFlujoNomina);
+            Probar("Trabajadores elegibles y controles de nómina", TrabajadoresElegiblesYControlesNomina);
             Probar("Situación del trabajador en el expediente", SituacionTrabajador);
             Probar("Validación en vivo del editor de fórmulas", EditorFormulas);
             Probar("Filtros y subtotales de la lista de raya", FiltrosListaRaya);
@@ -624,7 +630,7 @@ namespace NomiMex.Fase1.Tests
             if (raiz == null) throw new Exception("No se encontró la raíz del repositorio.");
             string carpeta = Path.Combine(raiz, "NomiMex.Presentacion", "Formularios");
             var prefijos = new HashSet<string> { "bs", "btn", "chk", "clb", "cmb", "cms", "col", "dgv", "dtp", "err", "fbd", "grp",
-                "lbl", "lnk", "lst", "mnu", "nud", "ofd", "pdg", "pic", "pnl", "ppd", "prn", "rdo", "spl", "tab", "tlp", "txt" };
+                "lbl", "lnk", "lst", "mnu", "nud", "ofd", "pdg", "pic", "pnl", "ppd", "prn", "rdo", "spl", "tab", "tlp", "tmr", "txt" };
             var fallas = new List<string>();
 
             foreach (string disenador in Directory.GetFiles(carpeta, "*.Designer.cs"))
@@ -1417,6 +1423,94 @@ namespace NomiMex.Fase1.Tests
                 calculo, editado), "vuelva a calcularlo");
         }
 
+        private static void PoliticaYParametrosEspecificos()
+        {
+            PeriodoResumen periodo = Periodo(new DateTime(2026, 3, 31));
+            periodo.EmpresaId = 1;
+            periodo.PeriodoId = 5;
+            var empleado = new DatosEmpleadoCalculo
+            {
+                EmpleadoId = 10, FechaIngreso = new DateTime(2020, 1, 1), SalarioDiario = 500m, SDI = 500m, SBC = 500m
+            };
+            var incidencias = new IncidenciasEmpleado { DiasPrimaDominical = 2m };
+            Func<ParametrosCalculoNomina, decimal> prima = p =>
+                Importe(CalculadoraPreRecibo.Calcular(periodo, p, empleado, incidencias).Percepciones, "P", "020");
+
+            ParametrosCalculoNomina par = Parametros();
+            Igual(250m, prima(par), "prima dominical con la política de ley");
+
+            par = Parametros();
+            par.PorcentajePrimaDominical = 30m;
+            Igual(300m, prima(par), "la política de la empresa gana a la fila global");
+
+            par = Parametros();
+            par.PorcentajePrimaDominical = 30m;
+            par.Parametros.Add(new ParametroCalculo { Nombre = "PORCENTAJE_PRIMA_DOMINICAL", Valor = 50m, EmpresaId = 1 });
+            Igual(500m, prima(par), "el parámetro de la empresa gana a la política");
+
+            par = Parametros();
+            par.PorcentajePrimaDominical = 30m;
+            par.Parametros.Add(new ParametroCalculo { Nombre = "PORCENTAJE_PRIMA_DOMINICAL", Valor = 0m, EmpresaId = 1, EmpleadoId = 10 });
+            Igual(0m, prima(par), "un parámetro específico en cero se respeta");
+
+            par = Parametros();
+            par.PorcentajePrimaDominical = 30m;
+            par.Parametros.Add(new ParametroCalculo { Nombre = "PORCENTAJE_PRIMA_DOMINICAL", Valor = 50m, EmpresaId = 2 });
+            Igual(300m, prima(par), "un parámetro de otra empresa no aplica");
+
+            // Los datos de la política que antes se tomaban solo de ella también admiten el parámetro específico
+            par = Parametros();
+            par.FactorDiaFestivoLaborado = 2m;
+            periodo.TotalFestivos = 1;
+            var festivos = new IncidenciasEmpleado { DiasFestivosLaborados = 1m };
+            decimal normal = Importe(CalculadoraPreRecibo.Calcular(periodo, par, empleado, festivos).Percepciones, "P", "038");
+            par = Parametros();
+            par.Parametros.Add(new ParametroCalculo { Nombre = "FACTOR_DIA_FESTIVO_LABORADO", Valor = 3m, EmpresaId = 1 });
+            par.FactorDiaFestivoLaborado = 2m;
+            decimal triple = Importe(CalculadoraPreRecibo.Calcular(periodo, par, empleado, festivos).Percepciones, "P", "038");
+            if (triple <= normal) throw new Exception("El parámetro de la empresa del factor de festivo laborado no se aplicó.");
+        }
+
+        private static void SesionExpira()
+        {
+            ConSesion(RolesSistema.SuperAdmin, () =>
+            {
+                SesionUsuario usuario = SesionActual.Usuario;
+                usuario.ExpiraUtc = null;
+                if (SesionActual.Expirada || !ControlAcceso.Puede(ModuloSistema.Empleados, AccionSistema.Consultar))
+                    throw new Exception("Una sesión sin fecha de fin conocida no debe expirar.");
+
+                usuario.ExpiraUtc = DateTime.UtcNow.AddMinutes(10);
+                if (SesionActual.Expirada || !ControlAcceso.Puede(ModuloSistema.Empleados, AccionSistema.Consultar))
+                    throw new Exception("Una sesión vigente no debe expirar.");
+
+                usuario.ExpiraUtc = DateTime.UtcNow.AddSeconds(-1);
+                if (!SesionActual.Expirada) throw new Exception("La sesión vencida debe marcarse como expirada.");
+                if (ControlAcceso.Puede(ModuloSistema.Empleados, AccionSistema.Consultar))
+                    throw new Exception("Una sesión expirada no debe conservar permisos, ni siquiera SUPERADMIN.");
+                ExigeError(() => ControlAcceso.Exigir(ModuloSistema.Empleados, AccionSistema.Consultar), "sesión expiró");
+            });
+        }
+
+        private static void InfonavitTopadoAlSaldo()
+        {
+            PeriodoResumen periodo = Periodo(new DateTime(2026, 1, 30));
+            var empleado = new DatosEmpleadoCalculo
+            {
+                EmpleadoId = 1, FechaIngreso = new DateTime(2020, 1, 1), SalarioDiario = 300m, SDI = 300m, SBC = 300m,
+                TipoDescuentoInfonavit = "CUOTA_FIJA", MontoDescuentoInfonavit = 800m, DiasVigenciaInfonavit = 30
+            };
+            Func<decimal?, decimal> descuento = saldo =>
+            {
+                empleado.SaldoInfonavit = saldo;
+                return Importe(CalculadoraPreRecibo.Calcular(periodo, Parametros(), empleado, null).Deducciones, "D", "010");
+            };
+            Igual(800m, descuento(5000m), "saldo mayor que el descuento");
+            Igual(500m, descuento(500m), "el último descuento no rebasa el saldo");
+            Igual(120.5m, descuento(120.5m), "saldo menor que el descuento");
+            Igual(800m, descuento(null), "saldo no capturado: no se topa");
+        }
+
         private static void ParametrosPrestacionesRecibo()
         {
             PeriodoResumen periodo = Periodo(new DateTime(2026, 12, 31));
@@ -1652,7 +1746,8 @@ namespace NomiMex.Fase1.Tests
             salarios.Columns.Add("SalarioDiario", typeof(decimal));
             salarios.Columns.Add("SalarioDiarioIntegrado", typeof(decimal));
             salarios.Columns.Add("SBC", typeof(decimal));
-            salarios.Rows.Add(300m, 300m, 300m);
+            salarios.Columns.Add("TipoRegimenId", typeof(int));
+            salarios.Rows.Add(300m, 300m, 300m, 0);
             VerificarSalarios(pre, salarios, false);
             salarios.Rows[0]["SalarioDiarioIntegrado"] = 310m;
             VerificarSalarios(pre, salarios, true);
@@ -1891,6 +1986,53 @@ namespace NomiMex.Fase1.Tests
             ExigeError(() => CalculadoraPreRecibo.CalcularISRMensual(20000m, tarifa.Take(1)), "no cubre");
         }
 
+        private static void SalarioMinimoYCedulaImss()
+        {
+            ParametrosCalculoNomina par = Parametros();
+            par.SalarioMinimoGeneral = 315.04m;
+            PeriodoResumen periodo = Periodo(new DateTime(2026, 3, 31));
+
+            PreReciboDTO minimo = Calcular(periodo, par, 315.04m);
+            Igual(0m, minimo.TotalGravado, "sueldo gravado del salario mínimo");
+            Igual(Importe(minimo.Percepciones, "P", "001"), minimo.TotalExento, "sueldo exento del salario mínimo");
+            Igual(0m, Importe(minimo.Deducciones, "D", "002"), "ISR del salario mínimo");
+            Igual(0m, Importe(minimo.Deducciones, "D", "001"), "cuota obrera pagada por el patrón");
+
+            PreReciboDTO superior = Calcular(periodo, par, 350m);
+            if (superior.TotalGravado <= 0m || Importe(superior.Deducciones, "D", "002") <= 0m ||
+                Importe(superior.Deducciones, "D", "001") <= 0m)
+                throw new Exception("Un salario superior al mínimo debe gravar ISR y descontar la cuota obrera.");
+
+            // Cédula del IMSS (EMA julio 2026): SDI 330.57 por 31 días; la cuota obrera mensual sin CEV (bimestral) es 128.10.
+            decimal obrera = CalculadoraPreRecibo.CalcularCuotaObrera(330.57m, 117.31m, 31m,
+                par.CuotasIMSS.Where(c => c.ClaveConcepto != "CEV"));
+            Igual(128.10m, Math.Round(obrera, 2), "cuota obrera de la cédula del IMSS");
+        }
+
+        private static void AsimiladoSociedadCivil()
+        {
+            PeriodoResumen periodo = Periodo(new DateTime(2026, 3, 15));
+            var empleado = new DatosEmpleadoCalculo
+            {
+                EmpleadoId = 1,
+                TipoRegimenId = TipoRegimenSat.AsimiladoSociedadCivilId,
+                FechaIngreso = new DateTime(2026, 3, 10),
+                SalarioDiario = 100m
+            };
+            PreReciboDTO recibo = CalculadoraPreRecibo.Calcular(periodo, Parametros(), empleado, null);
+
+            Igual(6m, recibo.DiasPagados, "días calendario desde la fecha de ingreso");
+            Igual(600m, Importe(recibo.Percepciones, "P", "046"), "percepción de asimilados");
+            Igual(0m, Importe(recibo.Percepciones, "P", "001"), "sueldo ordinario");
+            Igual(0m, Importe(recibo.Deducciones, "D", "001"), "cuota obrera IMSS");
+            Igual(0m, Importe(recibo.Percepciones, "O", "002"), "subsidio al empleo");
+
+            periodo.PeriodicidadClave = ClavePeriodicidad.Otra;
+            PreReciboDTO especial = CalculadoraPreRecibo.Calcular(periodo, Parametros(), empleado, null);
+            Igual(0m, especial.DiasPagados, "días automáticos en periodo especial");
+            Igual(0m, Importe(especial.Percepciones, "P", "046"), "percepción automática en periodo especial");
+        }
+
         private static void SubsidioEneroFebrero()
         {
             ParametrosCalculoNomina enero = Parametros();
@@ -1930,6 +2072,7 @@ namespace NomiMex.Fase1.Tests
         {
             PeriodoResumen periodo = Periodo(new DateTime(2026, 2, 28));
             ParametrosCalculoNomina par = Parametros();
+            par.SalarioMinimoGeneral = 90m; // el caso modela un ingreso bajo que no es de salario mínimo
             PreReciboDTO noEntregado = Calcular(periodo, par, 100m);
             Igual(0m, Importe(noEntregado.Deducciones, "D", "002"), "ISR no negativo");
             Igual(0m, Importe(noEntregado.Percepciones, "O", "002"), "excedente no entregable");
@@ -2221,7 +2364,8 @@ namespace NomiMex.Fase1.Tests
                     "CREATE TABLE #Empleados (EmpleadoId int, EmpresaId int, Estatus nvarchar(20), FechaIngreso date); " +
                     "CREATE TABLE #DatosIMSS (EmpleadoId int); " +
                     "CREATE TABLE #Periodicidades (PeriodicidadPagoId int, Clave nvarchar(2)); " +
-                    "CREATE TABLE #Contratos (EmpleadoId int, PeriodicidadPagoId int, Activo bit); " +
+                    "CREATE TABLE #Contratos (EmpleadoContratoId int IDENTITY, EmpleadoId int, PeriodicidadPagoId int, Activo bit, " +
+                    "FechaInicio date NULL, TipoRegimenId int NULL, RemuneracionDiaria decimal(18,4) NULL); " +
                     "CREATE TABLE #Recibos (PeriodoId int, EmpleadoId int, Estatus nvarchar(20)); " +
                     "CREATE TABLE #Exclusiones (EmpleadoId int, ConceptoId int, PeriodoId int NULL); " +
                     "CREATE TABLE #Conceptos (ConceptoId int, ClaveSAT nvarchar(20), TipoConcepto char(1), Descripcion nvarchar(100), " +
@@ -2236,7 +2380,7 @@ namespace NomiMex.Fase1.Tests
                     "INSERT #Empleados VALUES (10,1,'ACTIVO','2025-01-01'),(11,1,'ACTIVO','2025-01-01')," +
                     "(12,2,'ACTIVO','2025-01-01'),(13,1,'BAJA','2025-01-01'),(14,1,'ACTIVO','2026-02-01'); " +
                     "INSERT #DatosIMSS VALUES (10),(11),(12),(13),(14); INSERT #Periodicidades VALUES (1,'02'),(2,'99'); " +
-                    "INSERT #Contratos VALUES (10,1,1),(12,1,1),(13,1,1),(14,1,1); " +
+                    "INSERT #Contratos (EmpleadoId,PeriodicidadPagoId,Activo) VALUES (10,1,1),(12,1,1),(13,1,1),(14,1,1); " +
                     "INSERT #Recibos VALUES (2,11,'PRERECIBO'),(2,10,'CANCELADO'); " +
                     "INSERT #Conceptos VALUES (1,'001','D','IMSS',1,'MONTO_FIJO',1,1,1,1,1)," +
                     "(2,'002','D','ISR',1,'MONTO_FIJO',1,1,1,1,1),(3,'010','P','Premio',1,'MONTO_FIJO',1,1,0,1,1)," +
@@ -2407,6 +2551,17 @@ namespace NomiMex.Fase1.Tests
                 }
                 ExigirSql(cn, "SELECT CASE WHEN SaldoPendiente=1000 THEN 1 ELSE 0 END FROM #Infonavit WHERE CreditoId=1");
                 ExigirSql(cn, "SELECT CASE WHEN COUNT(*)=0 THEN 1 ELSE 0 END FROM #Amortizaciones");
+
+                using (SqlTransaction tx = cn.BeginTransaction())
+                {
+                    AccesoDatos.EjecutarComando(cn, tx, "INSERT #Amortizaciones VALUES(1,1,'INFONAVIT',1000,0)");
+                    AccesoDatos.EjecutarComando(cn, tx, SqlTemporal(tipo, "ActualizarSaldoInfonavit"),
+                        AccesoDatos.Parametro("@Periodo", 1));
+                    Igual(1m, Convert.ToDecimal(AccesoDatos.Escalar(cn, tx,
+                        "SELECT CASE WHEN Estatus='LIQUIDADO' AND Activo=0 AND FechaFin='2026-01-15' AND SaldoPendiente=0 THEN 1 ELSE 0 END " +
+                        "FROM #Infonavit WHERE CreditoId=1")), "crédito INFONAVIT liquidado al llegar a cero");
+                    tx.Rollback();
+                }
             }
         }
 
@@ -2485,7 +2640,7 @@ namespace NomiMex.Fase1.Tests
                 var empleado = new DatosEmpleadoCalculo
                 {
                     EmpleadoId = 1, FechaIngreso = new DateTime(2020, 1, 1), SalarioDiario = 300m, SDI = 300m, SBC = 300m,
-                    TipoDescuentoInfonavit = "CUOTA_FIJA", MontoDescuentoInfonavit = 100m, DiasVigenciaInfonavit = 30,
+                    TipoDescuentoInfonavit = "CUOTA_FIJA", MontoDescuentoInfonavit = 100m, DiasVigenciaInfonavit = 30, SaldoInfonavit = 900m,
                     DescuentoFonacot = 200m, DescuentoPrestamos = 70m
                 };
                 PreReciboDTO pre = CalculadoraPreRecibo.Calcular(Periodo(new DateTime(2026, 1, 30)), Parametros(), empleado, null);
@@ -2568,7 +2723,7 @@ namespace NomiMex.Fase1.Tests
                     "CREATE TABLE " + periodos + " (PeriodoId int, EmpresaId int, FechaInicio date, FechaFin date); " +
                     "CREATE TABLE " + empleados + " (EmpleadoId int, EmpresaId int); " +
                     "CREATE TABLE " + infonavit + " (CreditoId int, EmpleadoId int, TipoDescuento nvarchar(20), MontoDescuento decimal(18,4), " +
-                    "FechaInicio date, FechaFin date NULL, Activo bit, Estatus nvarchar(20)); " +
+                    "SaldoPendiente decimal(18,4) NULL, FechaInicio date, FechaFin date NULL, Activo bit, Estatus nvarchar(20)); " +
                     "CREATE TABLE " + fonacot + " (EmpleadoId int, SaldoActual decimal(18,2), DescuentoPeriodo decimal(18,2), FechaInicio date, Activo bit); " +
                     "CREATE TABLE " + prestamos + " (EmpleadoId int, SaldoRestante decimal(18,2), DescuentoPorPeriodo decimal(18,2), FechaAlta datetime, Estatus nvarchar(20)); " +
                     "CREATE INDEX IX_I ON " + infonavit + "(EmpleadoId,Activo,Estatus); " +
@@ -2612,10 +2767,17 @@ namespace NomiMex.Fase1.Tests
             string renglones = prefijo + "_r";
             string parametros = prefijo + "_p";
             string salarios = prefijo + "_s";
+            string empleadosSal = prefijo + "_e";
+            string contratosSal = prefijo + "_k";
             using (SqlConnection primera = AbrirConexionTemporal())
             using (SqlConnection segunda = AbrirConexionTemporal())
             {
                 EjecutarSql(primera,
+                    "CREATE TABLE " + empleadosSal + " (EmpleadoId int); " +
+                    "CREATE TABLE " + contratosSal + " (EmpleadoContratoId int IDENTITY, EmpleadoId int, Activo bit, FechaInicio date NULL, " +
+                    "TipoRegimenId int NULL, RemuneracionDiaria decimal(18,4) NULL, SalarioDiarioIntegrado decimal(18,4) NULL, " +
+                    "SalarioBaseCotizacion decimal(18,4) NULL); " +
+                    "INSERT " + empleadosSal + " VALUES (1); " +
                     "CREATE TABLE " + tipos + " (TipoFormulaId int, Codigo nvarchar(30)); " +
                     "CREATE TABLE " + formulas + " (TipoFormulaId int, Nombre nvarchar(100), ExpresionCalculo nvarchar(1000), Descripcion nvarchar(300), Activa bit); " +
                     "CREATE TABLE " + conceptos + " (ConceptoId int, TipoConcepto char(1), ClaveSAT nvarchar(20)); " +
@@ -2633,7 +2795,7 @@ namespace NomiMex.Fase1.Tests
                 string sqlParametros = SqlTemporal(typeof(FormulaDAL), "ConsultaParametros")
                     .Replace("dbo.RelParametroCalculo", parametros);
                 string sqlSalarios = SqlTemporal(typeof(PreNominaDAL), "ConsultaSalariosCalculo")
-                    .Replace("#DatosIMSS", salarios);
+                    .Replace("#DatosIMSS", salarios).Replace("#Empleados", empleadosSal).Replace("#Contratos", contratosSal);
                 using (SqlTransaction tx = primera.BeginTransaction())
                 {
                     if (AccesoDatos.Consultar(primera, tx, sqlFormulas, AccesoDatos.Parametro("@Tipo", "RECIBO")).Rows.Count != 1 ||
@@ -2664,7 +2826,7 @@ namespace NomiMex.Fase1.Tests
             }
             using (SqlConnection verificar = AbrirConexionTemporal())
             {
-                foreach (string tabla in new[] { formulas, tipos, conceptos, renglones, parametros, salarios })
+                foreach (string tabla in new[] { formulas, tipos, conceptos, renglones, parametros, salarios, empleadosSal, contratosSal })
                     if (AccesoDatos.Escalar(verificar, null, "SELECT OBJECT_ID(@Nombre)",
                         AccesoDatos.Parametro("@Nombre", "tempdb.." + tabla)) != null)
                         throw new Exception("No se liberó una tabla temporal de la prueba de reglas.");
@@ -2687,7 +2849,8 @@ namespace NomiMex.Fase1.Tests
                     "CREATE TABLE " + empleados + " (EmpleadoId int PRIMARY KEY, EmpresaId int, Estatus varchar(20), FechaIngreso date); " +
                     "CREATE TABLE " + periodos + " (PeriodoId int PRIMARY KEY, EmpresaId int, PeriodicidadPagoId int, FechaFin date); " +
                     "CREATE TABLE " + datos + " (EmpleadoId int PRIMARY KEY); " +
-                    "CREATE TABLE " + contratos + " (EmpleadoId int, PeriodicidadPagoId int, Activo bit); " +
+                    "CREATE TABLE " + contratos + " (EmpleadoContratoId int IDENTITY, EmpleadoId int, PeriodicidadPagoId int, Activo bit, " +
+                    "FechaInicio date NULL, TipoRegimenId int NULL, RemuneracionDiaria decimal(18,4) NULL); " +
                     "CREATE TABLE " + periodicidades + " (PeriodicidadPagoId int PRIMARY KEY, Clave nvarchar(10)); " +
                     "CREATE TABLE " + recibos + " (PeriodoId int, EmpleadoId int, Estatus varchar(20)); " +
                     "INSERT " + periodicidades + " VALUES (1,'04'),(2,'99'); " +
@@ -2696,7 +2859,7 @@ namespace NomiMex.Fase1.Tests
                     "(3,1,'BAJA','2026-01-01'),(4,1,'ACTIVO','2026-02-01'),(5,2,'ACTIVO','2026-01-01')," +
                     "(6,1,'ACTIVO','2026-01-01'); " +
                     "INSERT " + datos + " VALUES (1),(2),(3),(4),(5); " +
-                    "INSERT " + contratos + " VALUES (1,1,1),(3,1,1),(4,1,1),(5,1,1),(6,1,1); " +
+                    "INSERT " + contratos + " (EmpleadoId,PeriodicidadPagoId,Activo) VALUES (1,1,1),(3,1,1),(4,1,1),(5,1,1),(6,1,1); " +
                     "INSERT " + recibos + " VALUES (2,1,'CANCELADO'),(2,2,'PRERECIBO')");
                 string sql = SqlTemporal(typeof(PreNominaDAL), "ConsultaEmpleadosElegibles")
                     .Replace("#Empleados", empleados).Replace("#Periodos", periodos)
@@ -2728,14 +2891,27 @@ namespace NomiMex.Fase1.Tests
                     };
                     comprobarBloqueo("UPDATE " + contratos + " SET Activo=0 WHERE EmpleadoId=1");
                     comprobarBloqueo("INSERT " + empleados + " VALUES (7,1,'ACTIVO','2026-01-01'); " +
-                        "INSERT " + datos + " VALUES (7); INSERT " + contratos + " VALUES (7,1,1)");
+                        "INSERT " + datos + " VALUES (7); INSERT " + contratos + " (EmpleadoId,PeriodicidadPagoId,Activo) VALUES (7,1,1)");
                     tx.Commit();
                 }
                 EjecutarSql(segunda, "INSERT " + empleados + " VALUES (7,1,'ACTIVO','2026-01-01'); " +
-                    "INSERT " + datos + " VALUES (7); INSERT " + contratos + " VALUES (7,1,1)");
+                    "INSERT " + datos + " VALUES (7); INSERT " + contratos + " (EmpleadoId,PeriodicidadPagoId,Activo) VALUES (7,1,1)");
                 DataTable actualizada = AccesoDatos.Consultar(primera, null, sql, AccesoDatos.Parametro("@Periodo", 1));
                 VerificarPlantilla(new List<PreReciboDTO> { new PreReciboDTO { PeriodoId = 1, EmpleadoId = 1 } }, actualizada, true);
                 if (actualizada.Rows.Count != 2) throw new Exception("La plantilla no reflejó el alta posterior al cierre.");
+
+                EjecutarSql(segunda, "INSERT " + periodos + " VALUES (3,3,1,'2026-01-31'); " +
+                    "INSERT " + empleados + " VALUES (8,3,'ACTIVO','2026-01-01'); " +
+                    "INSERT " + contratos + " (EmpleadoId,PeriodicidadPagoId,Activo) VALUES (8,1,1)");
+                var ordinario = new PeriodoResumen { PeriodicidadClave = "04" };
+                DataTable sinImss = AccesoDatos.Consultar(primera, null, sql, AccesoDatos.Parametro("@Periodo", 3));
+                if (sinImss.Rows.Count != 0) throw new Exception("Un empleado sin datos IMSS no debe calcularse.");
+                ExigeError(() => InvocarEstatico(typeof(PrerrequisitosNomina), "ExigirEmpleadosElegibles", ordinario, sinImss.Rows.Count), "datos salariales");
+                EjecutarSql(segunda, "INSERT " + datos + " VALUES (8)");
+                DataTable conImss = AccesoDatos.Consultar(primera, null, sql, AccesoDatos.Parametro("@Periodo", 3));
+                if (conImss.Rows.Count != 1 || Convert.ToInt32(conImss.Rows[0]["EmpleadoId"]) != 8 ||
+                    (int)InvocarEstatico(typeof(PrerrequisitosNomina), "ExigirEmpleadosElegibles", ordinario, conImss.Rows.Count) != 1)
+                    throw new Exception("El empleado debe ser elegible tras capturar sus datos IMSS.");
             }
         }
 
@@ -3490,13 +3666,13 @@ namespace NomiMex.Fase1.Tests
 
         private static ParametrosCalculoNomina Parametros()
         {
-            string formulasSql = File.ReadAllText(RutaScript("NomiMex_Semillas_Formulas_SAT.sql"));
+            string formulasSql = File.ReadAllText(RutaScript("NomiMex_Instalacion.sql"));
             string formulas = Entre(formulasSql, "-- Fórmulas del motor del recibo.", ") v (Nombre, Descripcion, Expresion)");
             var par = new ParametrosCalculoNomina
             {
                 UMADiaria = 117.31m,
                 UMAMensual = 3566.22m,
-                SalarioMinimoGeneral = 315.04m
+                SalarioMinimoGeneral = 278.80m // anterior al 2026: los casos de prueba usan salarios de 300 y 400, por encima del mínimo
             };
             foreach (Match m in Regex.Matches(formulas,
                 @"\(N'(?<nombre>[^']+)',\s*N'(?<descripcion>[^']*)',\s*N'(?<expresion>[^']*)'\s*\)"))
@@ -3523,14 +3699,14 @@ namespace NomiMex.Fase1.Tests
                     VariableCantidad = TextoSql(m.Groups["cantidad"].Value),
                     CodigosOrigen = TextoSql(m.Groups["origen"].Value)
                 });
-            if (par.Renglones.Count != 20) throw new Exception("No se pudieron leer los 20 renglones del recibo.");
+            if (par.Renglones.Count != 21) throw new Exception("No se pudieron leer los 21 renglones del recibo.");
 
             string parametros = Entre(formulasSql, "INSERT INTO dbo.RelParametroCalculo", ") v (Nombre, Valor)");
             foreach (Match m in Regex.Matches(parametros, @"\('(?<nombre>[^']+)',\s*CAST\((?<valor>[\d.]+)\s+AS"))
                 par.Parametros.Add(new ParametroCalculo { Nombre = m.Groups["nombre"].Value, Valor = Numero(m, "valor") });
             if (par.Parametros.Count == 0) throw new Exception("No se pudieron leer los parámetros globales.");
 
-            string fiscalSql = File.ReadAllText(RutaScript("NomiMex_Complemento_Procedimientos.sql"));
+            string fiscalSql = File.ReadAllText(RutaScript("NomiMex_Instalacion.sql"));
             string tarifa = Entre(fiscalSql, "IF @Anio = 2026", "-- Tarifa ISR anual");
             foreach (Match m in Regex.Matches(tarifa,
                 @"\(@EjercicioId,\s*(?<renglon>\d+),\s*(?<inferior>[\d.]+),\s*(?<superior>[\d.]+),\s*(?<cuota>[\d.]+),\s*(?<tasa>[\d.]+)\s*\)"))
@@ -3735,6 +3911,21 @@ namespace NomiMex.Fase1.Tests
                 throw new Exception("La revisión previa debe indicar el régimen 605 y dónde corregirlo: " + string.Join(" | ", observaciones));
             if (GeneradorCfdiNomina.Revisar(ComprobanteDePrueba(), false).Count != 0)
                 throw new Exception("Un comprobante correcto no debe tener observaciones.");
+
+            ComprobanteNomina asimilado = ComprobanteDePrueba();
+            asimilado.RegistroPatronal = null;
+            asimilado.NumSeguridadSocial = null;
+            asimilado.RiesgoPuesto = null;
+            asimilado.FechaInicioRelLaboral = null;
+            asimilado.SalarioDiarioIntegrado = 0m;
+            asimilado.SalarioBaseCotApor = 0m;
+            asimilado.TipoContrato = "09";
+            asimilado.TipoRegimen = TipoRegimenSat.AsimiladoSociedadCivil;
+            asimilado.TotalDeducciones = 230.25m;
+            asimilado.Partidas.Clear();
+            asimilado.Partidas.Add(new PartidaCfdiNomina { TipoConcepto = 'P', ClaveSAT = "046", Concepto = "Asimilados", ImporteGravado = 4500m });
+            asimilado.Partidas.Add(new PartidaCfdiNomina { TipoConcepto = 'D', ClaveSAT = "002", Concepto = "ISR", ImporteGravado = 230.25m });
+            GeneradorCfdiNomina.Construir(asimilado);
         }
 
         private static void IdentificadoresOficiales()
@@ -3891,7 +4082,7 @@ namespace NomiMex.Fase1.Tests
         private static void AjusteAnualConFormulas()
         {
             ParametrosCalculoNomina par = Parametros();
-            string fiscalSql = File.ReadAllText(RutaScript("NomiMex_Complemento_Procedimientos.sql"));
+            string fiscalSql = File.ReadAllText(RutaScript("NomiMex_Instalacion.sql"));
             string anual = Entre(fiscalSql, "-- Tarifa ISR anual", "-- Subsidio para el Empleo");
             var tarifa = new List<TramoISR>();
             foreach (Match m in Regex.Matches(anual,
@@ -4070,6 +4261,91 @@ namespace NomiMex.Fase1.Tests
                 if (!incidencias.Text.StartsWith("✓") || revision.Text.StartsWith("✓") || !revision.Font.Underline)
                     throw new Exception("La franja de etapas no marca concluidas y actual.");
             }
+        }
+
+        private static void TrabajadoresElegiblesYControlesNomina()
+        {
+            var ordinario = new PeriodoResumen
+            {
+                Estatus = EstatusPeriodo.Creado,
+                PeriodicidadClave = "04",
+                TipoPeriodo = "Quincenal"
+            };
+            var especial = new PeriodoResumen { PeriodicidadClave = ClavePeriodicidad.Otra };
+            foreach (PeriodoResumen periodo in new[] { ordinario, especial })
+            {
+                bool rechazo = false;
+                try
+                {
+                    InvocarEstatico(typeof(PrerrequisitosNomina), "ExigirEmpleadosElegibles", periodo, 0);
+                }
+                catch (ExcepcionNegocio ex)
+                {
+                    rechazo = true;
+                    if (ex.Message.IndexOf("datos salariales", StringComparison.OrdinalIgnoreCase) < 0 ||
+                        ex.Message.IndexOf("emplead", StringComparison.OrdinalIgnoreCase) < 0)
+                        throw new Exception("El aviso debe explicar cómo corregir la falta de trabajadores: " + ex.Message);
+                }
+                if (!rechazo) throw new Exception("Un periodo sin trabajadores elegibles debe informar el problema.");
+                if ((int)InvocarEstatico(typeof(PrerrequisitosNomina), "ExigirEmpleadosElegibles", periodo, 2) != 2)
+                    throw new Exception("Un periodo con trabajadores elegibles debe conservar su cantidad.");
+            }
+
+            SinConexion(() => ConSesion(RolesSistema.SuperAdmin, () =>
+            {
+                using (var formulario = new FrmProcNomina())
+                {
+                    Type tipo = typeof(FrmProcNomina);
+                    Action actualizar = () => tipo.GetMethod("ActualizarControles", BindingFlags.Instance | BindingFlags.NonPublic)
+                        .Invoke(formulario, null);
+                    Func<string, Control> control = nombre => formulario.Controls.Find(nombre, true).Single();
+                    tipo.GetField("_periodoActual", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(formulario, ordinario);
+                    actualizar();
+                    if (!control("btnRecalcularPeriodo").Enabled ||
+                        control("btnRecalcularPeriodo").Text != "Actualizar trabajadores")
+                        throw new Exception("Un periodo abierto sin trabajadores debe permitir actualizar la lista.");
+                    if (control("btnAgregarPercepcion").Enabled || control("btnAgregarDeduccion").Enabled ||
+                        control("btnCargaIncidencias").Enabled || control("btnGuardarPreRecibos").Enabled ||
+                        control("btnCerrarNomina").Enabled)
+                        throw new Exception("No se deben operar ni cerrar recibos sin trabajadores.");
+
+                    var trabajador = new PreReciboDTO { EmpleadoId = 1 };
+                    tipo.GetField("_preRecibos", BindingFlags.Instance | BindingFlags.NonPublic)
+                        .SetValue(formulario, new List<PreReciboDTO> { trabajador });
+                    tipo.GetField("_preActual", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(formulario, trabajador);
+                    foreach (string estatus in new[] { EstatusPeriodo.Creado, EstatusPeriodo.Prenomina })
+                    {
+                        ordinario.Estatus = estatus;
+                        actualizar();
+                        if (!control("btnRecalcularPeriodo").Enabled ||
+                            control("btnRecalcularPeriodo").Text != "Recalcular Periodo" ||
+                            !control("btnAgregarPercepcion").Enabled || !control("btnAgregarDeduccion").Enabled ||
+                            !control("btnCargaIncidencias").Enabled || !control("btnGuardarPreRecibos").Enabled ||
+                            !control("btnVistaPrevia").Enabled || !control("btnCerrarNomina").Enabled)
+                            throw new Exception("Las acciones del periodo abierto con trabajador deben estar habilitadas.");
+                    }
+
+                    ordinario.Estatus = EstatusPeriodo.Cerrado;
+                    actualizar();
+                    if (control("btnRecalcularPeriodo").Enabled || control("btnAgregarPercepcion").Enabled ||
+                        control("btnCargaIncidencias").Enabled || control("btnGuardarPreRecibos").Enabled ||
+                        control("btnCerrarNomina").Enabled || !control("btnVistaPrevia").Enabled)
+                        throw new Exception("Un periodo cerrado debe conservarse en solo lectura.");
+                }
+            }));
+
+            SinConexion(() => ConSesion(RolesSistema.Consulta, () =>
+            {
+                using (var formulario = new FrmProcNomina())
+                {
+                    ordinario.Estatus = EstatusPeriodo.Creado;
+                    Type tipo = typeof(FrmProcNomina);
+                    tipo.GetField("_periodoActual", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(formulario, ordinario);
+                    tipo.GetMethod("ActualizarControles", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(formulario, null);
+                    if (formulario.Controls.Find("btnRecalcularPeriodo", true).Single().Enabled)
+                        throw new Exception("Actualizar trabajadores debe respetar el permiso de escritura.");
+                }
+            }));
         }
 
         private static void SituacionTrabajador()

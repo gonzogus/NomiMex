@@ -244,19 +244,25 @@ namespace NomiMex.Negocio
             f.Email = Validador.Correo(f.Email, "Correo electrónico", false, 100);
             f.Telefono = Validador.Opcional(f.Telefono, "Teléfono", 20);
 
-            // IMSS y salario
-            i.NSS = Validador.NSS(i.NSS, "NSS");
-            i.TipoRiesgo = Validador.SeleccionRequerida(i.TipoRiesgo, "Clase de riesgo");
-            if (i.SalarioDiario <= 0m)
-            {
-                throw new ExcepcionNegocio("El salario diario debe ser mayor a cero.");
-            }
-
             // Contrato
             c.TipoContratoId = Validador.SeleccionRequerida(c.TipoContratoId, "Tipo de contrato");
             c.PeriodicidadPagoId = Validador.SeleccionRequerida(c.PeriodicidadPagoId, "Tipo de periodo de pago");
             c.TipoJornadaId = Validador.SeleccionRequerida(c.TipoJornadaId, "Tipo de jornada");
             c.TipoRegimenId = Validador.SeleccionRequerida(c.TipoRegimenId, "Régimen de contratación");
+            bool asimilado06 = c.TipoRegimenId == TipoRegimenSat.AsimiladoSociedadCivilId;
+            if (asimilado06)
+            {
+                if (!c.RemuneracionDiaria.HasValue || c.RemuneracionDiaria.Value <= 0m)
+                    throw new ExcepcionNegocio("La remuneración diaria del régimen SAT 06 debe ser mayor a cero.");
+            }
+            else
+            {
+                i.NSS = Validador.NSS(i.NSS, "NSS");
+                i.TipoRiesgo = Validador.SeleccionRequerida(i.TipoRiesgo, "Clase de riesgo");
+                if (i.SalarioDiario <= 0m)
+                    throw new ExcepcionNegocio("El salario diario debe ser mayor a cero.");
+                c.RemuneracionDiaria = null;
+            }
             if (c.DiasLaboradosSemana.HasValue && (c.DiasLaboradosSemana.Value < 1 || c.DiasLaboradosSemana.Value > 7))
             {
                 throw new ExcepcionNegocio("Los días laborados por semana deben estar entre 1 y 7.");
@@ -280,8 +286,9 @@ namespace NomiMex.Negocio
                 c.ZonaSMG = "GENERAL";
             }
 
-            decimal salarioMinimo = Ejecutar(() => _catalogoDal.ObtenerSalarioMinimoDiario(DateTime.Today.Year, c.ZonaSMG));
-            if (salarioMinimo > 0m && i.SalarioDiario < salarioMinimo)
+            decimal salarioDiario = asimilado06 ? c.RemuneracionDiaria.Value : i.SalarioDiario;
+            decimal salarioMinimo = asimilado06 ? 0m : Ejecutar(() => _catalogoDal.ObtenerSalarioMinimoDiario(DateTime.Today.Year, c.ZonaSMG));
+            if (salarioMinimo > 0m && salarioDiario < salarioMinimo)
             {
                 throw new ExcepcionNegocio("El salario diario no puede ser menor al salario mínimo vigente (" +
                                            salarioMinimo.ToString("C2") + " zona " + c.ZonaSMG + ").");
@@ -310,13 +317,18 @@ namespace NomiMex.Negocio
                 throw new ExcepcionNegocio("Ya existe un empleado con el número '" + e.NumeroEmpleado + "' en la empresa seleccionada.");
             }
 
-            // El SDI y el SBC siempre se recalculan en el servidor de negocio; no se confía en lo capturado en pantalla.
-            IntegracionSalarial integracion = CalcularIntegracion(e.EmpresaId, e.FechaIngreso, i.SalarioDiario);
-            i.SalarioDiarioIntegrado = integracion.SDI;
-            i.SBC = integracion.SBC;
+            decimal factorIntegracion = 0m;
+            if (!asimilado06)
+            {
+                // El SDI y el SBC siempre se recalculan en el servidor de negocio; no se confía en lo capturado en pantalla.
+                IntegracionSalarial integracion = CalcularIntegracion(e.EmpresaId, e.FechaIngreso, i.SalarioDiario);
+                i.SalarioDiarioIntegrado = integracion.SDI;
+                i.SBC = integracion.SBC;
+                factorIntegracion = integracion.FactorIntegracion;
+            }
 
             int? usuarioId = SesionActual.HaySesion ? SesionActual.Usuario.UsuarioId : (int?)null;
-            int idGuardado = Ejecutar(() => _dal.Guardar(x, usuarioId, integracion.FactorIntegracion));
+            int idGuardado = Ejecutar(() => _dal.Guardar(x, usuarioId, factorIntegracion));
             return idGuardado;
         }
 

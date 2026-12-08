@@ -86,11 +86,8 @@ namespace NomiMex.Negocio
                 throw new ExcepcionNegocio("El periodo tiene estatus " + periodo.Estatus + " y no puede calcularse.");
             }
 
-            int elegibles = Ejecutar(() => _dal.ContarEmpleadosElegibles(periodoId));
-            if (elegibles == 0)
-            {
-                throw new ExcepcionNegocio(PrerrequisitosNomina.MensajeSinElegibles(periodo));
-            }
+            int elegibles = PrerrequisitosNomina.ExigirEmpleadosElegibles(periodo,
+                Ejecutar(() => _dal.ContarEmpleadosElegibles(periodoId)));
 
             new PreNominaBLL().EmitirRecibos(periodoId);
             ResultadoCalculo resultado = ObtenerResultado(periodoId);
