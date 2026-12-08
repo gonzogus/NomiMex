@@ -32,6 +32,7 @@ namespace NomiMex.Presentacion.Formularios
             this.btnExportar = new System.Windows.Forms.Button();
             this.btnTimbrar = new System.Windows.Forms.Button();
             this.btnSustituto = new System.Windows.Forms.Button();
+            this.btnConfigurarPac = new System.Windows.Forms.Button();
             this.lblMotivo = new System.Windows.Forms.Label();
             this.cmbMotivo = new System.Windows.Forms.ComboBox();
             this.lblUuid = new System.Windows.Forms.Label();
@@ -125,6 +126,7 @@ namespace NomiMex.Presentacion.Formularios
             this.pnlAcciones.Controls.Add(this.lblUuid);
             this.pnlAcciones.Controls.Add(this.txtUuidSustitucion);
             this.pnlAcciones.Controls.Add(this.btnCancelar);
+            this.pnlAcciones.Controls.Add(this.btnConfigurarPac);
             this.pnlAcciones.AutoSize = true;
             this.pnlAcciones.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
             this.pnlAcciones.Dock = System.Windows.Forms.DockStyle.Top;
@@ -193,6 +195,19 @@ namespace NomiMex.Presentacion.Formularios
             this.btnTimbrar.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.btnTimbrar.ForeColor = System.Drawing.Color.White;
             this.btnTimbrar.UseVisualStyleBackColor = false;
+            // 
+            // btnConfigurarPac
+            // 
+            this.btnConfigurarPac.BackColor = System.Drawing.Color.White;
+            this.btnConfigurarPac.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnConfigurarPac.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnConfigurarPac.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.btnConfigurarPac.Name = "btnConfigurarPac";
+            this.btnConfigurarPac.Size = new System.Drawing.Size(120, 30);
+            this.btnConfigurarPac.TabIndex = 11;
+            this.btnConfigurarPac.Text = "Configurar PAC...";
+            this.btnConfigurarPac.UseVisualStyleBackColor = false;
+            this.btnConfigurarPac.Click += new System.EventHandler(this.btnConfigurarPac_Click);
             // 
             // btnSustituto
             // 
@@ -537,6 +552,7 @@ namespace NomiMex.Presentacion.Formularios
         private System.Windows.Forms.Button btnExportar;
         private System.Windows.Forms.Button btnTimbrar;
         private System.Windows.Forms.Button btnSustituto;
+        private System.Windows.Forms.Button btnConfigurarPac;
         private System.Windows.Forms.Label lblMotivo;
         private System.Windows.Forms.ComboBox cmbMotivo;
         private System.Windows.Forms.Label lblUuid;

@@ -441,6 +441,15 @@ namespace NomiMex.Presentacion.Formularios
             }
         }
 
+        private void btnTimbradoPac_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                using (FrmConfiguracionPac frm = new FrmConfiguracionPac()) frm.ShowDialog(this);
+            }
+            catch (Exception ex) { Mensajes.Mostrar(ex, "Timbrado (PAC)"); }
+        }
+
         private void btnGuardar_Click(object sender, EventArgs e)
         {
 

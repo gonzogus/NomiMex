@@ -1,3 +1,4 @@
+using Org.BouncyCastle.Crypto.Parameters;
 using System;
 
 namespace NomiMex.Negocio
@@ -17,25 +18,35 @@ namespace NomiMex.Negocio
         public string Acuse { get; set; }
     }
 
-    /// <summary>Contrato de timbrado y cancelación que implementará cada PAC (fase 2).</summary>
+    /// <summary>Certificado (DER) y llave privada del CSD vigente del emisor, que el PAC necesita para solicitar la cancelación.</summary>
+    public class CsdCancelacion
+    {
+        public byte[] CertificadoDer { get; set; }
+        public RsaPrivateCrtKeyParameters Llave { get; set; }
+    }
+
+    /// <summary>Contrato de timbrado y cancelación que implementa cada PAC.</summary>
     public interface IProveedorPac
     {
         ResultadoPac Timbrar(string xmlSellado);
-        ResultadoPac Cancelar(string rfcEmisor, Guid uuid, string motivo, Guid? uuidSustitucion);
+        ResultadoPac Cancelar(string rfcEmisor, Guid uuid, string motivo, Guid? uuidSustitucion, CsdCancelacion csd);
     }
 
-    /// <summary>Punto único donde la fase 2 registrará el PAC configurado; mientras devuelva null el timbrado queda deshabilitado.</summary>
+    /// <summary>
+    /// PAC configurado en CatParametrosSistema (Configuración › Timbrado). Mientras no haya proveedor configurado el timbrado
+    /// queda deshabilitado; <see cref="Fabrica"/> se puede sustituir en pruebas.
+    /// </summary>
     public static class ProveedoresPac
     {
-        public static Func<IProveedorPac> Fabrica { get; set; } = () => null;
+        public static Func<IProveedorPac> Fabrica { get; set; } = ConfiguracionPacBLL.CrearProveedorConfigurado;
 
         internal static IProveedorPac Exigir()
         {
             IProveedorPac pac = Fabrica?.Invoke();
             if (pac == null)
             {
-                throw new ExcepcionNegocio("No hay un PAC configurado. El timbrado y la cancelación ante el SAT se habilitan en la fase 2; " +
-                    "por ahora puede sellar los CFDI y exportar su XML.");
+                throw new ExcepcionNegocio("No hay un PAC configurado. Capture el proveedor, el ambiente y las credenciales en " +
+                    "Configuración › Timbrado (PAC); mientras tanto puede sellar los CFDI y exportar su XML.");
             }
             return pac;
         }

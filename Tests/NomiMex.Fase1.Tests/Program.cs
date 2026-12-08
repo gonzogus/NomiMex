@@ -81,6 +81,7 @@ namespace NomiMex.Fase1.Tests
             Probar("Lectura de la carga masiva de incidencias", LecturaCargaIncidencias);
             Probar("Alertas automáticas de la prenómina", AlertasPrenomina);
             Probar("Permisos por rol administrados en la base", PermisosPorRol);
+            Probar("Timbrado y cancelación con Finkok", ClienteFinkok);
             Probar("Reparto de PTU con fórmulas y en el recibo", PtuConFormulas);
             Probar("Ajuste anual de ISR con tarifa anual", AjusteAnualConFormulas);
             Probar("Cancelación segura de horas extra agrupadas", HorasExtraAgrupadas);
@@ -3938,6 +3939,89 @@ namespace NomiMex.Fase1.Tests
             FilaAjusteAnual separado = calcular(6, new DateTime(2020, 1, 1), new DateTime(2026, 11, 30), 200000m, 0m);
             if (separado.Aplica || !separado.Motivo.Contains("diciembre"))
                 throw new Exception("Quien dejó de laborar antes de diciembre no tiene ajuste: " + separado.Motivo);
+        }
+
+        private static void ClienteFinkok()
+        {
+            const string ns = "xmlns:senv=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:s0=\"apps.services.soap.core.views\"";
+            var pac = new FinkokPac(FinkokPac.UrlTimbradoDemo, FinkokPac.UrlCancelacionDemo, "usuario@demo.mx", "clave<&>");
+            var enviados = new List<string>();
+            PropertyInfo transporte = typeof(FinkokPac).GetProperty("Transporte", BindingFlags.Instance | BindingFlags.NonPublic);
+
+            // Respuesta real del ambiente demo con credenciales inválidas
+            transporte.SetValue(pac, (Func<string, string, string, string>)((url, accion, sobre) =>
+            {
+                enviados.Add(accion + "|" + url + "|" + sobre);
+                return "<senv:Envelope " + ns + " xmlns:tns=\"http://facturacion.finkok.com/stamp\"><senv:Body><tns:stampResponse><tns:stampResult>" +
+                       "<s0:xml></s0:xml><s0:Incidencias><s0:Incidencia><s0:CodigoError>300</s0:CodigoError>" +
+                       "<s0:MensajeIncidencia>El usuario o contraseña son inválidos</s0:MensajeIncidencia></s0:Incidencia></s0:Incidencias>" +
+                       "</tns:stampResult></tns:stampResponse></senv:Body></senv:Envelope>";
+            }));
+            ResultadoPac rechazo = pac.Timbrar("<cfdi:Comprobante xmlns:cfdi=\"http://www.sat.gob.mx/cfd/4\" Total=\"10\"/>");
+            if (rechazo.Exito || rechazo.Codigo != "300" || !rechazo.Mensaje.Contains("contraseña")) throw new Exception("No se interpretó el rechazo 300.");
+            if (pac.ProbarCredenciales().Exito) throw new Exception("La prueba de credenciales debe fallar con el código 300.");
+            var sobreTimbrado = new System.Xml.XmlDocument();
+            sobreTimbrado.LoadXml(enviados[0].Split(new[] { '|' }, 3)[2]);
+            string xmlEnviado = System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(
+                sobreTimbrado.GetElementsByTagName("xml", "http://facturacion.finkok.com/stamp")[0].InnerText));
+            if (!enviados[0].StartsWith("stamp|" + FinkokPac.UrlTimbradoDemo, StringComparison.Ordinal) || !xmlEnviado.Contains("Total=\"10\"") ||
+                sobreTimbrado.GetElementsByTagName("password", "http://facturacion.finkok.com/stamp")[0].InnerText != "clave<&>")
+                throw new Exception("El sobre de timbrado no lleva el XML en Base64 o las credenciales escapadas.");
+
+            // Timbrado exitoso: los datos salen del TimbreFiscalDigital del XML devuelto
+            string timbrado = "<cfdi:Comprobante xmlns:cfdi=\"http://www.sat.gob.mx/cfd/4\" xmlns:tfd=\"http://www.sat.gob.mx/TimbreFiscalDigital\"><cfdi:Complemento>" +
+                "<tfd:TimbreFiscalDigital Version=\"1.1\" UUID=\"6F1B6C1E-3C2A-4C5B-9C7E-1A2B3C4D5E6F\" FechaTimbrado=\"2026-12-07T10:15:30\" " +
+                "RfcProvCertif=\"CVD110412TF6\" SelloCFD=\"abc\" NoCertificadoSAT=\"30001000000500003456\" SelloSAT=\"SATSELLO\"/></cfdi:Complemento></cfdi:Comprobante>";
+            transporte.SetValue(pac, (Func<string, string, string, string>)((url, accion, sobre) =>
+                "<senv:Envelope " + ns + " xmlns:tns=\"http://facturacion.finkok.com/stamp\"><senv:Body><tns:stampResponse><tns:stampResult>" +
+                "<s0:xml>" + System.Security.SecurityElement.Escape(timbrado) + "</s0:xml><s0:UUID>6F1B6C1E-3C2A-4C5B-9C7E-1A2B3C4D5E6F</s0:UUID>" +
+                "<s0:CodEstatus>Comprobante timbrado satisfactoriamente</s0:CodEstatus></tns:stampResult></tns:stampResponse></senv:Body></senv:Envelope>"));
+            ResultadoPac ok = pac.Timbrar("<x/>");
+            if (!ok.Exito || ok.UUID != new Guid("6F1B6C1E-3C2A-4C5B-9C7E-1A2B3C4D5E6F") || ok.FechaTimbrado != new DateTime(2026, 12, 7, 10, 15, 30) ||
+                ok.SelloSAT != "SATSELLO" || ok.NoCertificadoSAT != "30001000000500003456" || ok.RfcProvCertif != "CVD110412TF6" || ok.XmlTimbrado != timbrado)
+                throw new Exception("No se leyó el timbre fiscal del XML devuelto.");
+
+            // Cancelación: llave PEM cifrada con la contraseña de Finkok y estatus 201 aceptado
+            var generador = new Org.BouncyCastle.Crypto.Generators.RsaKeyPairGenerator();
+            generador.Init(new Org.BouncyCastle.Crypto.KeyGenerationParameters(new Org.BouncyCastle.Security.SecureRandom(), 1024));
+            var llave = (Org.BouncyCastle.Crypto.Parameters.RsaPrivateCrtKeyParameters)generador.GenerateKeyPair().Private;
+            string pem = (string)InvocarEstatico(typeof(FinkokPac), "LlavePemCifrada", llave, "clave<&>");
+            if (!pem.Contains("Proc-Type: 4,ENCRYPTED") || !pem.Contains("DEK-Info: DES-EDE3-CBC"))
+                throw new Exception("La llave debe ir en PEM cifrada con DES-EDE3-CBC: " + pem.Substring(0, 80));
+            var lector = new Org.BouncyCastle.OpenSsl.PemReader(new StringReader(pem), new ContrasenaPem("clave<&>"));
+            var leida = (Org.BouncyCastle.Crypto.AsymmetricCipherKeyPair)lector.ReadObject();
+            if (!((Org.BouncyCastle.Crypto.Parameters.RsaKeyParameters)leida.Private).Modulus.Equals(llave.Modulus))
+                throw new Exception("La llave PEM no se descifra con la contraseña de Finkok.");
+
+            Guid uuid = Guid.NewGuid();
+            string sobreCancelacion = null;
+            transporte.SetValue(pac, (Func<string, string, string, string>)((url, accion, sobre) =>
+            {
+                sobreCancelacion = accion + "|" + sobre;
+                return "<senv:Envelope " + ns + " xmlns:tns=\"http://facturacion.finkok.com/cancel\"><senv:Body><tns:cancelResponse><tns:cancelResult>" +
+                       "<s0:Folios><s0:Folio><s0:EstatusUUID>201</s0:EstatusUUID><s0:UUID>" + uuid.ToString().ToUpperInvariant() + "</s0:UUID>" +
+                       "<s0:EstatusCancelacion>Cancelado sin aceptación</s0:EstatusCancelacion></s0:Folio></s0:Folios>" +
+                       "<s0:Acuse>&lt;Acuse/&gt;</s0:Acuse><s0:RfcEmisor>EKU9003173C9</s0:RfcEmisor></tns:cancelResult></tns:cancelResponse></senv:Body></senv:Envelope>";
+            }));
+            var csd = new CsdCancelacion { CertificadoDer = new byte[] { 1, 2, 3 }, Llave = llave };
+            ExigeError(() => pac.Cancelar("EKU9003173C9", uuid, "01", null, csd), "sustituye");
+            ResultadoPac cancelado = pac.Cancelar("eku9003173c9", uuid, "02", Guid.NewGuid(), csd);
+            if (!cancelado.Exito || cancelado.Acuse != "<Acuse/>" || !cancelado.Mensaje.Contains("Cancelado sin aceptación"))
+                throw new Exception("No se interpretó la cancelación aceptada.");
+            if (!sobreCancelacion.StartsWith("cancel|", StringComparison.Ordinal) || !sobreCancelacion.Contains("<can:taxpayer_id>EKU9003173C9<") ||
+                !sobreCancelacion.Contains("Motivo=\"02\" FolioSustitucion=\"\"") || !sobreCancelacion.Contains("UUID=\"" + uuid.ToString().ToUpperInvariant() + "\""))
+                throw new Exception("El sobre de cancelación no cumple el WSDL de Finkok: " + sobreCancelacion);
+
+            string rechazada = "<senv:Envelope " + ns + "><senv:Body><cancelResult><s0:CodEstatus>Invalid Username or Password</s0:CodEstatus></cancelResult></senv:Body></senv:Envelope>";
+            var r = (ResultadoPac)InvocarEstatico(typeof(FinkokPac), "LeerCancelacion", rechazada, uuid);
+            if (r.Exito || !r.Mensaje.Contains("Invalid Username")) throw new Exception("Un rechazo sin folios no debe tomarse como cancelado.");
+        }
+
+        private sealed class ContrasenaPem : Org.BouncyCastle.OpenSsl.IPasswordFinder
+        {
+            private readonly string _clave;
+            public ContrasenaPem(string clave) { _clave = clave; }
+            public char[] GetPassword() { return _clave.ToCharArray(); }
         }
 
         private static void AlertasPrenomina()

@@ -69,6 +69,8 @@
             this.btnVerBitacoras = new System.Windows.Forms.Button();
             this.lblReglasCalculo = new System.Windows.Forms.Label();
             this.btnFormulasCalculo = new System.Windows.Forms.Button();
+            this.lblTimbradoPac = new System.Windows.Forms.Label();
+            this.btnTimbradoPac = new System.Windows.Forms.Button();
             this.lblDiasRetencion = new System.Windows.Forms.Label();
             this.cmbNivelLog = new System.Windows.Forms.ComboBox();
             this.lblNivelLog = new System.Windows.Forms.Label();
@@ -669,6 +671,8 @@
             // tabBitacoras
             // 
             this.tabBitacoras.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(244)))), ((int)(((byte)(246)))), ((int)(((byte)(249)))));
+            this.tabBitacoras.Controls.Add(this.btnTimbradoPac);
+            this.tabBitacoras.Controls.Add(this.lblTimbradoPac);
             this.tabBitacoras.Controls.Add(this.btnFormulasCalculo);
             this.tabBitacoras.Controls.Add(this.lblReglasCalculo);
             this.tabBitacoras.Controls.Add(this.btnExaminarExport);
@@ -773,6 +777,33 @@
             this.lblReglasCalculo.Size = new System.Drawing.Size(162, 17);
             this.lblReglasCalculo.TabIndex = 12;
             this.lblReglasCalculo.Text = "Reglas de cálculo (motor)";
+            // 
+            // lblTimbradoPac
+            // 
+            this.lblTimbradoPac.AutoSize = true;
+            this.lblTimbradoPac.Font = new System.Drawing.Font("Segoe UI", 9.75F);
+            this.lblTimbradoPac.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.lblTimbradoPac.Location = new System.Drawing.Point(20, 264);
+            this.lblTimbradoPac.Name = "lblTimbradoPac";
+            this.lblTimbradoPac.Size = new System.Drawing.Size(110, 17);
+            this.lblTimbradoPac.TabIndex = 14;
+            this.lblTimbradoPac.Text = "Timbrado CFDI";
+            // 
+            // btnTimbradoPac
+            // 
+            this.btnTimbradoPac.BackColor = System.Drawing.Color.White;
+            this.btnTimbradoPac.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnTimbradoPac.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(203)))), ((int)(((byte)(213)))), ((int)(((byte)(225)))));
+            this.btnTimbradoPac.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnTimbradoPac.Font = new System.Drawing.Font("Segoe UI", 9.75F);
+            this.btnTimbradoPac.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.btnTimbradoPac.Location = new System.Drawing.Point(200, 259);
+            this.btnTimbradoPac.Name = "btnTimbradoPac";
+            this.btnTimbradoPac.Size = new System.Drawing.Size(292, 28);
+            this.btnTimbradoPac.TabIndex = 15;
+            this.btnTimbradoPac.Text = "Proveedor de timbrado (PAC)...";
+            this.btnTimbradoPac.UseVisualStyleBackColor = false;
+            this.btnTimbradoPac.Click += new System.EventHandler(this.btnTimbradoPac_Click);
             // 
             // btnFormulasCalculo
             // 
@@ -1135,6 +1166,8 @@
         private System.Windows.Forms.Button btnVerBitacoras;
         private System.Windows.Forms.Label lblReglasCalculo;
         private System.Windows.Forms.Button btnFormulasCalculo;
+        private System.Windows.Forms.Label lblTimbradoPac;
+        private System.Windows.Forms.Button btnTimbradoPac;
         private System.Windows.Forms.Label lblRutaExport;
         private System.Windows.Forms.TextBox txtRutaExportRecibos;
         private System.Windows.Forms.Button btnExaminarExport;

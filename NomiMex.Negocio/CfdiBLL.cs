@@ -17,7 +17,7 @@ namespace NomiMex.Negocio
         public string Mensaje { get; set; }
     }
 
-    /// <summary>CFDI de nómina (M10): sellado CSD, XML 4.0 + Nómina 1.2, timbrado/cancelación vía PAC (fase 2).</summary>
+    /// <summary>CFDI de nómina (M10): sellado CSD, XML 4.0 + Nómina 1.2, timbrado y cancelación con el PAC configurado.</summary>
     public class CfdiBLL : BllBase
     {
         private readonly CfdiDAL _dal = new CfdiDAL();
@@ -172,8 +172,9 @@ namespace NomiMex.Negocio
             ComprobanteNomina c = Ejecutar(() => _dal.ObtenerComprobante(empresaId, cfdiId));
             if (c == null || !c.UUID.HasValue) throw new ExcepcionNegocio("Solo se pueden cancelar CFDI timbrados.");
 
+            CsdCancelacion csd = CsdParaCancelar(empresaId);
             Ejecutar(() => _dal.SolicitarCancelacion(empresaId, cfdiId, motivo.Id, uuidSustitucion, DispersionBLL.Usuario()));
-            ResultadoPac p = pac.Cancelar(c.EmisorRfc, c.UUID.Value, motivo.Clave, uuidSustitucion);
+            ResultadoPac p = pac.Cancelar(c.EmisorRfc, c.UUID.Value, motivo.Clave, uuidSustitucion, csd);
             Ejecutar(() => _dal.ResolverCancelacion(empresaId, cfdiId, p.Exito, p.Acuse, p.Codigo + " " + p.Mensaje, DispersionBLL.Usuario()));
             if (!p.Exito) throw new ExcepcionNegocio("El SAT rechazó la cancelación: " + p.Mensaje);
         }
@@ -184,6 +185,17 @@ namespace NomiMex.Negocio
             ControlAcceso.Exigir(ModuloSistema.Nomina, AccionSistema.Autorizar);
             SesionActual.ExigirEmpresa(empresaId);
             return Ejecutar(() => _dal.CrearSustituto(empresaId, cfdiId, DispersionBLL.Usuario()));
+        }
+
+        // El SAT exige que la solicitud de cancelación se firme con un CSD vigente del emisor
+        private CsdCancelacion CsdParaCancelar(int empresaId)
+        {
+            CsdEmpresa csd = Ejecutar(() => _dal.ObtenerCsdVigente(empresaId, DateTime.Now));
+            if (csd == null || csd.Certificado == null || csd.Llave == null)
+                throw new ExcepcionNegocio("La empresa no tiene un CSD vigente con llave privada para firmar la cancelación.");
+            X509Certificate2 certificado = ValidadorCsd.LeerCertificado(csd.Certificado);
+            string password = ProtectorSecretos.Descifrar(csd.PasswordCifrado, csd.PasswordIV);
+            return new CsdCancelacion { CertificadoDer = certificado.RawData, Llave = ValidadorCsd.AbrirLlave(certificado, csd.Llave, password) };
         }
 
         private string XmlSellado(int empresaId, ComprobanteNomina c)

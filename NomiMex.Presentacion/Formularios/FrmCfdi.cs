@@ -107,6 +107,7 @@ namespace NomiMex.Presentacion.Formularios
             btnExportar.Enabled = seleccion.Any(c => c.Sellado || c.UUID.HasValue);
             btnCancelar.Enabled = actual != null && actual.EstadoCFDI == 2;
             btnSustituto.Enabled = actual != null && actual.EstadoCFDI == 2;
+            btnConfigurarPac.Enabled = ControlAcceso.Puede(ModuloSistema.Configuracion, AccionSistema.Escribir);
         }
 
         private void dgvCfdi_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
@@ -226,6 +227,15 @@ namespace NomiMex.Presentacion.Formularios
                 Mensajes.Mostrar(ex, Titulo);
                 try { Refrescar(CfdiActual?.CFDIId); } catch (Exception recarga) { Mensajes.Mostrar(recarga, Titulo); }
             }
+        }
+
+        private void btnConfigurarPac_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                using (var frm = new FrmConfiguracionPac()) frm.ShowDialog(this);
+            }
+            catch (Exception ex) { Mensajes.Mostrar(ex, Titulo); }
         }
 
         private void btnSustituto_Click(object sender, EventArgs e)
